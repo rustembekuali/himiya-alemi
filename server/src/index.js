@@ -9,6 +9,7 @@ const TOPICS = 36;
 
 const ALLOWED = [
   /^https:\/\/rustembekuali\.github\.io$/,
+  /^https:\/\/([a-z0-9-]+\.)?himiya-alemi\.pages\.dev$/,
   /^http:\/\/localhost(:\d+)?$/,
   /^http:\/\/127\.0\.0\.1(:\d+)?$/,
   /^https:\/\/[a-z0-9-]+\.claudeusercontent\.com$/,

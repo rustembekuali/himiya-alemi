@@ -64,7 +64,132 @@ async function juzSignin(username, password) {
   if (!p.ok) return { err: 502 };
   const u = await p.json().catch(() => null);
   if (!u || typeof u.id !== 'string' || !u.id) return { err: 502 };
-  return { id: u.id, fn: str(u.firstname, 40) || 'Оқушы', ln: str(u.lastname, 40) };
+  return { id: u.id, fn: str(u.firstname, 40) || 'Оқушы', ln: str(u.lastname, 40), token, keys: identifiers(u, username) };
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const isUuid = (v) => typeof v === 'string' && UUID.test(v);
+// Пошта → кіші әріп; телефон → 7XXXXXXXXXX; UUID → кіші әріп (Химлабтағыдай).
+function normId(value) {
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
+  const v = String(value).trim().toLowerCase();
+  if (!v || v.length > 254) return '';
+  if (UUID.test(v)) return v;
+  if (v.includes('@')) return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? v : '';
+  if (!/^[+\d\s()-]+$/.test(v)) return '';
+  let d = v.replace(/\D/g, '');
+  if (d.length === 10) d = '7' + d;
+  if (d.length === 11 && d.startsWith('8')) d = '7' + d.slice(1);
+  return d.length >= 11 && d.length <= 15 ? d : '';
+}
+// Профильдегі пошта / телефон / логин / ID — куратор мен оқушыны тану белгілері.
+function identifiers(p, login) {
+  const out = new Set([String(p.id).toLowerCase()]);
+  const l = normId(login); if (l) out.add(l);
+  const walk = (o, depth) => {
+    for (const [k, v] of Object.entries(o || {})) {
+      if (v && typeof v === 'object' && !Array.isArray(v) && depth < 1) walk(v, depth + 1);
+      else if (/mail|phone|user ?name|login/i.test(k)) { const n = normId(v); if (n) out.add(n); }
+    }
+  };
+  walk(p, 0);
+  return [...out].slice(0, 8);
+}
+const userIdOf = async (juzId) => (await sha('himiya:' + String(juzId).toLowerCase())).slice(0, 32);
+const identHash = (k) => sha('hid:' + k);
+
+// Кураторлардың JUZ40 токені сессияда тек шифрланған күйде тұрады (AES-GCM, кілт — TOKEN_KEY құпиясы).
+async function aesKey(env) {
+  const raw = new Uint8Array((env.TOKEN_KEY || '').match(/../g).map((h) => parseInt(h, 16)));
+  return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+async function seal(env, text) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aesKey(env), new TextEncoder().encode(text));
+  return hex(iv) + '.' + hex(ct);
+}
+async function unseal(env, box) {
+  try {
+    const [iv, ct] = String(box || '').split('.').map((h) => new Uint8Array(h.match(/../g).map((x) => parseInt(x, 16))));
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, await aesKey(env), ct));
+  } catch { return null; }
+}
+const juzGet = (path, token) => fetch(JUZ40 + path, { headers: { ...JH, Authorization: 'Bearer ' + token }, redirect: 'manual', signal: AbortSignal.timeout(12000) });
+
+async function roleOf(env, keys) {
+  const admins = String(env.ADMINS || '').split(',').map(normId).filter(Boolean);
+  const groups = new Set();
+  for (const k of keys) {
+    const r = await env.DB.prepare('SELECT groups FROM curators WHERE k = ?').bind(k).first();
+    for (const g of safeJSON(r?.groups) || []) if (isUuid(g)) groups.add(g.toLowerCase());
+  }
+  const role = keys.some((k) => admins.includes(k)) ? 'admin' : groups.size ? 'curator' : '';
+  return { role, groups: [...groups] };
+}
+
+const rowsOf = (data) => (Array.isArray(data) ? data
+  : [data?.students, data?.content, data?.items, data?.results, data?.data, data?.data?.students, data?.data?.items, data?.data?.content].find(Array.isArray) || []);
+async function groupStudents(token, group) {
+  const path = `/v3/curator/groups/${group}/students`;
+  const first = await juzGet(path, token);
+  if (!first.ok) return { group, error: first.status, rows: [] };
+  const data = await first.json().catch(() => ({}));
+  const rows = [...rowsOf(data)];
+  const pages = Math.min(20, Number(data?.totalPages) || 1);
+  for (let p = 1; p < pages; p++) {
+    const r = await juzGet(`${path}?page=${p}`, token);
+    if (!r.ok) break;
+    rows.push(...rowsOf(await r.json().catch(() => ({}))));
+  }
+  return { group, rows: rows.filter((r) => r && typeof r === 'object' && !Array.isArray(r)) };
+}
+function nameOf(row) {
+  for (const o of [row, row.user, row.student, row.profile, row.userDto].filter((x) => x && typeof x === 'object')) {
+    const first = o.firstname ?? o.firstName ?? o.first_name, last = o.lastname ?? o.lastName ?? o.last_name;
+    const full = [first, last].filter((x) => typeof x === 'string' && x.trim()).join(' ');
+    if (full) return full.slice(0, 80);
+    for (const k of ['fullName', 'fullname', 'full_name', 'name', 'fio']) if (typeof o[k] === 'string' && o[k].trim()) return o[k].trim().slice(0, 80);
+  }
+  return '';
+}
+function idsOf(row, exclude) {
+  const found = [], other = new Set();
+  let contact = '';
+  const rank = (path) => /(^|\.)(user|student)_?id$/i.test(path) ? 0 : /^(user|student|profile)\.id$/i.test(path) ? 1 : path === 'id' ? 2 : 3;
+  const walk = (o, depth, prefix) => {
+    for (const [k, v] of Object.entries(o)) {
+      const path = prefix ? prefix + '.' + k : k;
+      if (v && typeof v === 'object') { if (depth < 3) walk(v, depth + 1, path); continue; }
+      if (isUuid(v)) { const u = v.toLowerCase(); if (!exclude.has(u)) found.push([rank(path), u]); continue; }
+      if (/mail|phone|user ?name|login/i.test(k)) { const n = normId(v); if (n) { other.add(n); if (!contact) contact = String(v).trim().slice(0, 60); } }
+    }
+  };
+  walk(row, 0, '');
+  return { uuids: [...new Set(found.sort((a, b) => a[0] - b[0]).map((x) => x[1]))], other: [...other], contact };
+}
+const brief = (u) => u && ({ cls: u.cls || '', avatar: safeJSON(u.avatar), built: u.built || 0, stars: u.stars || 0, acc: u.acc || 0, score: u.score || 0, created: u.created || 0, seen: u.seen || 0, logins: u.logins || 0 });
+
+async function rosterFor(env, token, groups, selfId) {
+  const results = await Promise.all(groups.map((g) => groupStudents(token, g)));
+  if (results.length && results.every((r) => r.error === 401)) return { juz: 401 };
+  const exclude = new Set([selfId, ...groups]);
+  const seen = new Set(), students = [];
+  for (const { group, rows } of results) {
+    for (const row of rows) {
+      const { uuids, other, contact } = idsOf(row, exclude);
+      const primary = uuids[0] || other[0];
+      if (!primary || seen.has(group + primary)) continue;
+      seen.add(group + primary);
+      let u = null;
+      for (const id of uuids) { u = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(await userIdOf(id)).first(); if (u) break; }
+      if (!u) for (const k of other) {
+        const m = await env.DB.prepare('SELECT u.* FROM ident i JOIN users u ON u.id = i.user_id WHERE i.h = ?').bind(await identHash(k)).first();
+        if (m) { u = m; break; }
+      }
+      students.push({ group, name: nameOf(row) || (u ? (u.fn + ' ' + (u.ln || '')).trim() : contact || 'Аты белгісіз'), contact, joined: !!u, ...(brief(u) || {}) });
+    }
+  }
+  return { groups: results.map((r) => ({ id: r.group, count: r.rows.length, error: r.error || null })), students };
 }
 
 const LOGIN_ERR = {
@@ -98,14 +223,14 @@ async function auth(req, env) {
   const t = h.startsWith('Bearer ') ? h.slice(7) : '';
   if (!/^[a-f0-9]{64}$/.test(t)) return null;
   const row = await env.DB.prepare(
-    'SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires > ?'
+    'SELECT u.*, s.juz AS juz, s.token_hash AS th FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires > ?'
   ).bind(await sha(t), Date.now()).first();
   return row || null;
 }
 
 const pub = (u) => ({
   id: u.id, fn: u.fn, ln: u.ln, cls: u.cls || '', avatar: safeJSON(u.avatar),
-  built: u.built || 0, stars: u.stars || 0, acc: u.acc || 0, score: u.score || 0,
+  built: u.built || 0, stars: u.stars || 0, acc: u.acc || 0, score: u.score || 0, role: u.role || '',
 });
 function safeJSON(s) { try { return JSON.parse(s || 'null'); } catch { return null; } }
 
@@ -152,12 +277,15 @@ export default {
         let j;
         try { j = await juzSignin(login, pw); } catch { return json(req, 502, { error: 'JUZ40-пен байланысу мүмкін болмады. Кейінірек қайталап көр.' }); }
         if (j.err) return json(req, j.err >= 500 ? 502 : j.err, { error: j.err >= 500 ? 'JUZ40 кіру қызметі қазір қолжетімсіз. Кейінірек қайталап көр.' : LOGIN_ERR[j.err] || LOGIN_ERR[401] });
-        const id = (await sha('himiya:' + j.id)).slice(0, 32);
+        const id = await userIdOf(j.id);
+        const r = await roleOf(env, j.keys);
         await env.DB.prepare(
-          'INSERT INTO users (id, fn, ln, cls, created, seen) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET fn = excluded.fn, ln = excluded.ln, seen = excluded.seen'
-        ).bind(id, j.fn, j.ln, '', now, now).run();
+          'INSERT INTO users (id, fn, ln, cls, created, seen, role, cgroups, logins) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1) ON CONFLICT(id) DO UPDATE SET fn = excluded.fn, ln = excluded.ln, seen = excluded.seen, role = excluded.role, cgroups = excluded.cgroups, logins = COALESCE(users.logins, 0) + 1'
+        ).bind(id, j.fn, j.ln, '', now, now, r.role, JSON.stringify(r.groups)).run();
+        for (const k of j.keys) await env.DB.prepare('INSERT INTO ident (h, user_id) VALUES (?, ?) ON CONFLICT(h) DO UPDATE SET user_id = excluded.user_id').bind(await identHash(k), id).run();
         const token = rnd(32);
-        await env.DB.prepare('INSERT INTO sessions (token_hash, user_id, expires) VALUES (?, ?, ?)').bind(await sha(token), id, now + SESSION_DAYS * 864e5).run();
+        await env.DB.prepare('INSERT INTO sessions (token_hash, user_id, expires, juz) VALUES (?, ?, ?, ?)')
+          .bind(await sha(token), id, now + SESSION_DAYS * 864e5, r.role ? await seal(env, j.token) : null).run();
         const u = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(id).first();
         return json(req, 200, { token, user: pub(u), save: safeJSON(u.save), rank: await rank(env, u) });
       }
@@ -195,6 +323,92 @@ export default {
         await env.DB.prepare(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`).bind(...vals, me.id).run();
         const u = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(me.id).first();
         return json(req, 200, { user: pub(u), rank: await rank(env, u) });
+      }
+
+      // ---------- куратор / әкімші ----------
+      if (p.startsWith('/api/staff')) {
+        if (me.role !== 'curator' && me.role !== 'admin') return json(req, 403, { error: 'Бұл бөлім тек кураторлар мен әкімшіге арналған.' });
+
+        if (p === '/api/staff/juz' && req.method === 'POST') {
+          // JUZ40 сессиясы ескірсе, куратор құпиясөзін қайта енгізеді (сақталмайды).
+          const body = await req.json().catch(() => null);
+          const pw = typeof body?.password === 'string' ? body.password : '';
+          const login = normLogin(body?.login);
+          if (!pw || !login) return json(req, 400, { error: 'Логин мен құпиясөзді жаз.' });
+          let j;
+          try { j = await juzSignin(login, pw); } catch { return json(req, 502, { error: 'JUZ40-пен байланысу мүмкін болмады.' }); }
+          if (j.err) return json(req, j.err >= 500 ? 502 : 400, { error: LOGIN_ERR[j.err] || LOGIN_ERR[401] });
+          if ((await userIdOf(j.id)) !== me.id) return json(req, 403, { error: 'Бұл басқа аккаунт. Өз JUZ40 аккаунтыңмен раста.' });
+          await env.DB.prepare('UPDATE sessions SET juz = ? WHERE token_hash = ?').bind(await seal(env, j.token), me.th).run();
+          return json(req, 200, { ok: true });
+        }
+
+        if (p === '/api/staff/roster' && req.method === 'GET') {
+          let groups = safeJSON(me.cgroups) || [];
+          if (me.role === 'admin') {
+            const { results } = await env.DB.prepare('SELECT groups FROM curators').all();
+            const all = new Set(groups);
+            for (const r of results) for (const g of safeJSON(r.groups) || []) if (isUuid(g)) all.add(g.toLowerCase());
+            groups = [...all];
+          }
+          const only = str(url.searchParams.get('group') || '', 40).toLowerCase();
+          if (only) { if (!groups.includes(only)) return json(req, 403, { error: 'Бұл топқа рұқсат жоқ.' }); groups = [only]; }
+          if (!groups.length) return json(req, 200, { groups: [], students: [], note: 'Саған әлі топ бекітілмеген.' });
+          const tok = await unseal(env, me.juz);
+          if (!tok) return json(req, 409, { error: 'JUZ40 сессиясын растау керек.', juz: true });
+          const out = await rosterFor(env, tok, groups, me.id);
+          if (out.juz) return json(req, 409, { error: 'JUZ40 сессиясы ескірді. Құпиясөзді қайта енгізіп раста.', juz: true });
+          const { results: cur } = await env.DB.prepare('SELECT k, groups, note FROM curators').all();
+          const names = {};
+          for (const c of cur) for (const g of safeJSON(c.groups) || []) names[g] = names[g] || c.note || '';
+          out.groups.forEach((g) => { g.name = names[g.id] || ''; });
+          return json(req, 200, { ...out, at: Date.now() });
+        }
+
+        if (me.role !== 'admin') return json(req, 403, { error: 'Бұл бөлім тек әкімшіге арналған.' });
+
+        if (p === '/api/staff/admin' && req.method === 'GET') {
+          const now = Date.now();
+          const n = async (q, ...b) => (await env.DB.prepare(q).bind(...b).first()).n;
+          const totals = {
+            users: await n('SELECT COUNT(*) AS n FROM users'),
+            day: await n('SELECT COUNT(*) AS n FROM users WHERE seen > ?', now - 864e5),
+            week: await n('SELECT COUNT(*) AS n FROM users WHERE seen > ?', now - 7 * 864e5),
+            fresh: await n('SELECT COUNT(*) AS n FROM users WHERE created > ?', now - 7 * 864e5),
+            built: await n('SELECT COALESCE(SUM(built), 0) AS n FROM users'),
+          };
+          const { results } = await env.DB.prepare('SELECT * FROM users ORDER BY seen DESC LIMIT 1000').all();
+          const { results: cur } = await env.DB.prepare('SELECT k, groups, note, created FROM curators ORDER BY created DESC').all();
+          return json(req, 200, {
+            totals,
+            users: results.map((u) => ({ id: u.id, name: (u.fn + ' ' + (u.ln || '')).trim(), role: u.role || '', ...brief(u) })),
+            curators: cur.map((c) => ({ k: c.k, groups: safeJSON(c.groups) || [], note: c.note || '' })),
+          });
+        }
+
+        if (p === '/api/staff/curator' && req.method === 'POST') {
+          const body = await req.json().catch(() => null);
+          const k = normId(body?.key);
+          if (!k) return json(req, 400, { error: 'Куратордың JUZ40 поштасын, телефонын не ID-ін дұрыс жаз.' });
+          if (body?.remove) {
+            await env.DB.prepare('DELETE FROM curators WHERE k = ?').bind(k).run();
+          } else {
+            const groups = [...new Set((Array.isArray(body?.groups) ? body.groups : []).map((g) => String(g).trim().toLowerCase()).filter(isUuid))].slice(0, 20);
+            if (!groups.length) return json(req, 400, { error: 'Кемінде бір JUZ40 топ ID-ін жаз (UUID форматында).' });
+            await env.DB.prepare('INSERT INTO curators (k, groups, note, created) VALUES (?, ?, ?, ?) ON CONFLICT(k) DO UPDATE SET groups = excluded.groups, note = excluded.note')
+              .bind(k, JSON.stringify(groups), str(body?.note, 60), Date.now()).run();
+          }
+          // Куратор бұрын кірген болса, рөлін бірден жаңартамыз (JUZ40 сессиясы келесі кіруде қосылады).
+          const m = await env.DB.prepare('SELECT user_id FROM ident WHERE h = ?').bind(await identHash(k)).first();
+          if (m) {
+            const keys = [k];
+            const r = await roleOf(env, keys);
+            const u = await env.DB.prepare('SELECT role FROM users WHERE id = ?').bind(m.user_id).first();
+            if (u && u.role !== 'admin') await env.DB.prepare('UPDATE users SET role = ?, cgroups = ? WHERE id = ?').bind(r.role, JSON.stringify(r.groups), m.user_id).run();
+          }
+          return json(req, 200, { ok: true });
+        }
+        return json(req, 404, { error: 'Табылмады.' });
       }
 
       if (p === '/api/logout' && req.method === 'POST') {

@@ -1,0 +1,217 @@
+// Химия әлемі — сервер (Cloudflare Worker + D1).
+// Оқушы Химлабтағыдай JUZ40 аккаунтымен кіреді: құпиясөз тек JUZ40-қа жіберіледі, біз оны сақтамаймыз.
+// Кіргеннен кейін өз сессия токенімізді береміз (Bearer), прогресс пен рейтинг D1-де сақталады.
+
+const JUZ40 = 'https://api.juz40-edu.kz';
+const JH = { Accept: 'application/json', 'X-Device-Name': 'WEB', 'Accept-Language': 'kk' };
+const SESSION_DAYS = 60;
+const TOPICS = 36;
+
+const ALLOWED = [
+  /^https:\/\/rustembekuali\.github\.io$/,
+  /^http:\/\/localhost(:\d+)?$/,
+  /^http:\/\/127\.0\.0\.1(:\d+)?$/,
+  /^https:\/\/[a-z0-9-]+\.claudeusercontent\.com$/,
+  /^https:\/\/claude\.ai$/,
+];
+
+function cors(req) {
+  const o = req.headers.get('origin') || '';
+  const ok = ALLOWED.some((r) => r.test(o)) || o === 'null';
+  return {
+    'Access-Control-Allow-Origin': ok ? o || '*' : 'https://rustembekuali.github.io',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Max-Age': '86400',
+    Vary: 'Origin',
+  };
+}
+const json = (req, status, data) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...cors(req) },
+  });
+
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+const sha = async (s) => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+const rnd = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
+const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const int = (v, max) => (Number.isFinite(+v) ? Math.max(0, Math.min(max, Math.round(+v))) : 0);
+
+function normLogin(v) {
+  let u = str(v, 254);
+  if (!u) return '';
+  if (u.includes('@')) return u.toLowerCase();
+  let d = u.replace(/\D/g, '');
+  if (d.length === 10) d = '7' + d;
+  if (d.length === 11 && d.startsWith('8')) d = '7' + d.slice(1);
+  return d;
+}
+
+async function juzSignin(username, password) {
+  const r = await fetch(JUZ40 + '/v1/auth/signin', {
+    method: 'POST',
+    headers: { ...JH, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password, fcmToken: '' }),
+    redirect: 'manual',
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!r.ok) return { err: r.status };
+  const s = await r.json().catch(() => null);
+  const token = s && s.token;
+  if (typeof token !== 'string' || token.length > 3800) return { err: 502 };
+  const p = await fetch(JUZ40 + '/v1/users/profile', { headers: { ...JH, Authorization: 'Bearer ' + token }, redirect: 'manual', signal: AbortSignal.timeout(12000) });
+  if (!p.ok) return { err: 502 };
+  const u = await p.json().catch(() => null);
+  if (!u || typeof u.id !== 'string' || !u.id) return { err: 502 };
+  return { id: u.id, fn: str(u.firstname, 40) || 'Оқушы', ln: str(u.lastname, 40) };
+}
+
+const LOGIN_ERR = {
+  401: 'Логин немесе құпиясөз қабылданбады. JUZ40 сайтында қолданатын деректерді тексер.',
+  400: 'Логин немесе құпиясөз қабылданбады. JUZ40 сайтында қолданатын деректерді тексер.',
+  403: 'JUZ40 бұл кіруге рұқсат бермеді. Аккаунтыңды JUZ40 сайтында тексер.',
+  409: 'JUZ40-та белсенді сессияға байланысты кіру шектелді. JUZ40 сайтындағы ескертуді тексер.',
+  429: 'Сұраулар тым көп. Біраз күтіп, қайталап көр.',
+};
+
+// Сақталған ойыннан рейтинг ұпайын серверде есептейміз (клиент жіберген санға сенбейміз).
+function statsFrom(save) {
+  const st = Array.isArray(save?.st) ? save.st.slice(0, 60) : [];
+  let built = 0, stars = 0, frames = 0;
+  for (const x of st) {
+    if (!Array.isArray(x)) continue;
+    const stage = int(x[1], 2), lv = int(x[2], 3);
+    if (stage >= 1) frames++;
+    if (stage >= 2) { built++; stars += 1 + lv; }
+  }
+  built = Math.min(built, TOPICS);
+  const chk = int(save?.chk, 1e6), ok = Math.min(int(save?.chkOk, 1e6), chk);
+  const found = Array.isArray(save?.found) ? Math.min(save.found.length, 20) : 0;
+  const acc = chk ? Math.round((ok / chk) * 100) : 0;
+  const score = built * 100 + stars * 25 + frames * 10 + ok * 3 + found * 15;
+  return { built, stars, acc, score, chk };
+}
+
+async function auth(req, env) {
+  const h = req.headers.get('authorization') || '';
+  const t = h.startsWith('Bearer ') ? h.slice(7) : '';
+  if (!/^[a-f0-9]{64}$/.test(t)) return null;
+  const row = await env.DB.prepare(
+    'SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires > ?'
+  ).bind(await sha(t), Date.now()).first();
+  return row || null;
+}
+
+const pub = (u) => ({
+  id: u.id, fn: u.fn, ln: u.ln, cls: u.cls || '', avatar: safeJSON(u.avatar),
+  built: u.built || 0, stars: u.stars || 0, acc: u.acc || 0, score: u.score || 0,
+});
+function safeJSON(s) { try { return JSON.parse(s || 'null'); } catch { return null; } }
+
+function cleanAvatar(a) {
+  if (!a || typeof a !== 'object') return null;
+  const o = {};
+  for (const k of ['skin', 'hair', 'hc', 'eyes', 'top', 'tc', 'pants', 'shoes', 'acc', 'g']) {
+    if (a[k] != null) o[k] = str(String(a[k]), 16).replace(/[^#a-zA-Z0-9_-]/g, '');
+  }
+  return o;
+}
+
+async function rank(env, u) {
+  const all = await env.DB.prepare('SELECT COUNT(*) AS n FROM users WHERE score > ?').bind(u.score || 0).first();
+  const tot = await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first();
+  let cls = null, clsTot = null;
+  if (u.cls) {
+    cls = (await env.DB.prepare('SELECT COUNT(*) AS n FROM users WHERE cls = ? AND score > ?').bind(u.cls, u.score || 0).first()).n + 1;
+    clsTot = (await env.DB.prepare('SELECT COUNT(*) AS n FROM users WHERE cls = ?').bind(u.cls).first()).n;
+  }
+  return { all: all.n + 1, total: tot.n, cls, clsTot };
+}
+
+export default {
+  async fetch(req, env) {
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
+    const url = new URL(req.url);
+    const p = url.pathname.replace(/\/+$/, '');
+    try {
+      if (p === '' || p === '/api') return json(req, 200, { ok: true, name: 'himiya-alemi' });
+
+      if (p === '/api/login' && req.method === 'POST') {
+        const body = await req.json().catch(() => null);
+        const login = normLogin(body?.login);
+        const pw = typeof body?.password === 'string' ? body.password : '';
+        if (!login || !pw || pw.length > 512) return json(req, 400, { error: 'Логин мен құпиясөзді жаз.' });
+        const ip = req.headers.get('cf-connecting-ip') || '';
+        const key = await sha('rl:' + ip);
+        const now = Date.now();
+        const rl = await env.DB.prepare('SELECT n, t FROM ratelimit WHERE k = ?').bind(key).first();
+        if (rl && now - rl.t < 600000 && rl.n >= 20) return json(req, 429, { error: LOGIN_ERR[429] });
+        await env.DB.prepare('INSERT INTO ratelimit (k, n, t) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN ? - t > 600000 THEN 1 ELSE n + 1 END, t = CASE WHEN ? - t > 600000 THEN ? ELSE t END')
+          .bind(key, now, now, now, now).run();
+        let j;
+        try { j = await juzSignin(login, pw); } catch { return json(req, 502, { error: 'JUZ40-пен байланысу мүмкін болмады. Кейінірек қайталап көр.' }); }
+        if (j.err) return json(req, j.err >= 500 ? 502 : j.err, { error: j.err >= 500 ? 'JUZ40 кіру қызметі қазір қолжетімсіз. Кейінірек қайталап көр.' : LOGIN_ERR[j.err] || LOGIN_ERR[401] });
+        const id = (await sha('himiya:' + j.id)).slice(0, 32);
+        await env.DB.prepare(
+          'INSERT INTO users (id, fn, ln, cls, created, seen) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET fn = excluded.fn, ln = excluded.ln, seen = excluded.seen'
+        ).bind(id, j.fn, j.ln, '', now, now).run();
+        const token = rnd(32);
+        await env.DB.prepare('INSERT INTO sessions (token_hash, user_id, expires) VALUES (?, ?, ?)').bind(await sha(token), id, now + SESSION_DAYS * 864e5).run();
+        const u = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(id).first();
+        return json(req, 200, { token, user: pub(u), save: safeJSON(u.save), rank: await rank(env, u) });
+      }
+
+      if (p === '/api/rating' && req.method === 'GET') {
+        const cls = str(url.searchParams.get('cls') || '', 12);
+        const q = cls
+          ? env.DB.prepare('SELECT * FROM users WHERE cls = ? ORDER BY score DESC, seen DESC LIMIT 50').bind(cls)
+          : env.DB.prepare('SELECT * FROM users ORDER BY score DESC, seen DESC LIMIT 50');
+        const { results } = await q.all();
+        const me = await auth(req, env);
+        return json(req, 200, { list: results.map(pub), me: me ? { id: me.id, rank: await rank(env, me) } : null });
+      }
+
+      const me = await auth(req, env);
+      if (!me) return json(req, 401, { error: 'Сессия аяқталды. Қайта кір.' });
+
+      if (p === '/api/me' && req.method === 'GET') {
+        return json(req, 200, { user: pub(me), save: safeJSON(me.save), rank: await rank(env, me) });
+      }
+
+      if (p === '/api/progress' && req.method === 'PUT') {
+        const raw = await req.text();
+        if (raw.length > 60000) return json(req, 413, { error: 'Тым үлкен.' });
+        const body = safeJSON(raw) || {};
+        const sets = [], vals = [];
+        if (body.save && typeof body.save === 'object' && body.save.ver === 3) {
+          const s = statsFrom(body.save);
+          sets.push('save = ?', 'built = ?', 'stars = ?', 'acc = ?', 'score = ?');
+          vals.push(JSON.stringify(body.save).slice(0, 50000), s.built, s.stars, s.acc, s.score);
+        }
+        if (body.avatar) { sets.push('avatar = ?'); vals.push(JSON.stringify(cleanAvatar(body.avatar))); }
+        if (typeof body.cls === 'string') { sets.push('cls = ?'); vals.push(str(body.cls, 12)); }
+        sets.push('seen = ?'); vals.push(Date.now());
+        await env.DB.prepare(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`).bind(...vals, me.id).run();
+        const u = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(me.id).first();
+        return json(req, 200, { user: pub(u), rank: await rank(env, u) });
+      }
+
+      if (p === '/api/logout' && req.method === 'POST') {
+        const t = (req.headers.get('authorization') || '').slice(7);
+        await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha(t)).run();
+        return json(req, 200, { ok: true });
+      }
+
+      return json(req, 404, { error: 'Табылмады.' });
+    } catch (e) {
+      console.error(e);
+      return json(req, 500, { error: 'Сервер қатесі.' });
+    }
+  },
+
+  async scheduled(_, env) {
+    await env.DB.prepare('DELETE FROM sessions WHERE expires < ?').bind(Date.now()).run();
+    await env.DB.prepare('DELETE FROM ratelimit WHERE t < ?').bind(Date.now() - 864e5).run();
+  },
+};

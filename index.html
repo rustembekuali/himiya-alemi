@@ -417,7 +417,9 @@ details.trap p{margin:6px 0 2px;font-size:16px}
 }
 /* ===== accounts / who ===== */
 #who{position:absolute;top:max(18px,env(safe-area-inset-top));right:clamp(16px,4vw,48px);display:flex;align-items:center;gap:10px;padding:7px 8px 7px 7px;border:1px solid #8c6d30;border-radius:40px;background:rgba(246,236,210,.94);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.3)}
-#who .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#2c5649;color:var(--gold2);font:700 17px "Alegreya SC",serif;border:1px solid #c9a65a}
+#who{cursor:pointer;transition:transform .15s}#who:hover{transform:translateY(-1px)}#who:active{transform:scale(.98)}
+#who .av{width:42px;height:42px;border-radius:50%;overflow:hidden;display:block;background:#f6ecd4;border:1.5px solid #c9a65a}.av svg,.ra svg,#bProf svg{width:100%;height:100%;display:block}
+#who .wst{display:block;margin-top:2px;font-size:11px;letter-spacing:.04em;color:#7a5a1e}
 #who b{display:block;font-size:15px;line-height:1.1}#who small{font-size:12px;color:var(--muted)}
 #who button{margin-left:4px;padding:6px 12px;border-radius:20px;border:1px solid #8c6d30;background:#efe0b6;color:var(--ink);font-size:13px;cursor:pointer}
 #auth{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at center,rgba(24,16,9,.55),rgba(24,16,9,.88));overflow:auto}
@@ -436,6 +438,69 @@ details.trap p{margin:6px 0 2px;font-size:16px}
 .alink{background:none;border:0;color:#2c5649;font-weight:700;cursor:pointer;padding:4px 0;font-size:14px}
 #aUs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:#6a5a3e}#aUs:empty{display:none}
 #aUs button{padding:5px 10px;border-radius:14px;border:1px solid #a88a4c;background:#fff6dc;cursor:pointer;font:inherit;font-size:13px;color:var(--ink)}
+/* ===== profile / rating / author ===== */
+#bProf{overflow:hidden;padding:0;background:#f6ecd4}
+.sheet.prof{width:min(760px,100%);padding-top:clamp(14px,3vw,24px)}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:8px}.phead .kick{text-align:left}
+.ptabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid #8c6d30;border-radius:4px;overflow:hidden;margin:8px 0 18px}
+.ptabs button,.rscope button{padding:10px;min-height:44px;border:0;background:#ecdcae;color:#5a4a32;font-size:16px}.ptabs button.on,.rscope button.on{background:#2c5649;color:var(--gold2)}
+.phero{display:grid;grid-template-columns:minmax(170px,240px) 1fr;gap:clamp(14px,3vw,30px);align-items:center}
+.pav{position:relative;text-align:center}.pav .avsvg{width:100%;max-height:380px;filter:drop-shadow(0 6px 10px rgba(60,40,20,.12))}
+.pav::before{content:"";position:absolute;inset:6% 4% 10%;border-radius:46% 54% 40% 60%/50% 44% 56% 50%;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--sc) 22%,transparent),transparent 70%);z-index:-1}
+.pav .go{margin:6px auto 0;padding:10px 18px;font-size:14px}
+.pinfo h2{text-align:left;margin:0 0 6px;font-size:clamp(28px,4.4vw,40px)}
+.pcls select{font:inherit;font-size:15px;padding:6px 10px;border:1px solid #a88a4c;border-radius:4px;background:#fffaf0;color:var(--ink);min-height:40px}
+.ribbon{display:flex;align-items:center;gap:12px;margin:14px 0 8px;padding:10px 14px;border-radius:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 16%,#fbf3de),#fbf3de);border-left:5px solid var(--sc)}
+.rseal{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:800 20px Alegreya,serif;color:#fff;background:var(--sc);box-shadow:0 0 0 3px #fbf3de,0 0 0 4.5px var(--sc)}
+.ribbon small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.ribbon b{font-size:22px;color:var(--sc)}
+.pbar{height:8px;border-radius:5px;background:#e4d4ac;overflow:hidden}.pbar i{display:block;height:100%;background:var(--sc);border-radius:5px;transition:width .6s}
+.pnext{margin:5px 0 12px;font-size:14px;color:var(--muted);font-style:italic}
+.pstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pstats div,.rk div{text-align:center;padding:8px 4px;border:1px solid #d6c08c;border-radius:6px;background:rgba(255,250,236,.7)}
+.pstats b{display:block;font-size:20px;line-height:1.1}.pstats small,.rk small,.rk span{display:block;font-size:12px;color:var(--muted)}
+.rk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 0}.rk b{display:block;font-size:26px;color:#2c5649;line-height:1.1}
+.psec{font:700 13px "Alegreya SC",serif;letter-spacing:.1em;color:var(--muted);margin:22px 0 10px;display:flex;align-items:center;gap:10px}.psec::after{content:"";flex:1;height:1px;background:#c9b07a}
+.sline{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;position:relative}
+.sline div{text-align:center;opacity:.45;filter:grayscale(.8)}.sline div.on{opacity:1;filter:none}
+.sline i{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 4px;border-radius:50%;font:800 15px Alegreya,serif;font-style:normal;color:#fff;background:var(--c)}
+.sline b{display:block;font-size:13px;line-height:1.15;color:var(--c)}.sline small{font-size:11px;color:var(--muted)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bdg{display:grid;grid-template-columns:34px 1fr;column-gap:8px;align-items:center;padding:8px 10px;border:1px dashed #c9b07a;border-radius:6px;opacity:.5;filter:grayscale(1)}
+.bdg.ok{opacity:1;filter:none;border-style:solid;background:rgba(255,250,236,.8);box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.bdg span{grid-row:span 2;font-size:24px;text-align:center}.bdg b{font-size:14px;line-height:1.15}.bdg small{font-size:11.5px;color:var(--muted);line-height:1.25}
+.aved{display:grid;grid-template-columns:150px 1fr;gap:16px;margin-top:20px;padding:14px;border:1px solid #c9b07a;border-radius:8px;background:rgba(255,250,236,.75)}
+.avprev{align-self:start;position:sticky;top:0}.avprev .avsvg{width:100%}
+.avrow{margin-bottom:10px}.avrow small{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}.avrow>div{display:flex;flex-wrap:wrap;gap:6px}
+.swc{width:34px;height:34px;border-radius:50%;border:2px solid #fffaf0;background:var(--c);box-shadow:0 0 0 1px #a88a4c;cursor:pointer}.swc.on{box-shadow:0 0 0 3px #2c5649}
+.chp{padding:7px 12px;min-height:36px;border-radius:18px;border:1px solid #a88a4c;background:#fff6dc;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}.chp.on{background:#2c5649;color:var(--gold2);border-color:#2c5649}
+.rscope{display:grid;grid-template-columns:1fr 1fr;border:1px solid #8c6d30;border-radius:4px;overflow:hidden;margin-bottom:12px}.rscope button:disabled{opacity:.5}
+.rlist2{display:grid;gap:6px}
+.rr{display:grid;grid-template-columns:34px 46px 1fr auto;gap:10px;align-items:center;padding:6px 10px;border-radius:8px;background:rgba(255,250,236,.65);border:1px solid #e0cd9e}
+.rr.me{background:#e6efe0;border-color:#2c5649;box-shadow:0 0 0 1px #2c5649}
+.rn{text-align:center;font:800 18px Alegreya,serif;color:var(--muted)}.ra{width:46px;height:46px;border-radius:50%;overflow:hidden;background:#f6ecd4;border:1px solid #c9a65a}
+.rt{min-width:0}.rt b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rt small{font-size:12.5px}
+.rv{text-align:right}.rv b{display:block;font-size:18px;color:#2c5649}.rv small{font-size:12px;color:var(--muted);white-space:nowrap}
+.rsep{text-align:center;color:var(--muted);letter-spacing:.3em}
+.author{margin-top:26px;padding:18px;border-radius:10px;background:linear-gradient(160deg,#2c5649,#1d3b32);color:#f3e6c4;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.author .ah{display:flex;align-items:center;gap:14px}.author img{width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 25%;border:3px solid var(--gold2);flex:none}
+.author .sc{font-size:12px;letter-spacing:.12em;color:var(--gold2)}.author h3{margin:2px 0 0;font-size:clamp(20px,3vw,26px);line-height:1.15;color:#fff}
+.author ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}.author li{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start}
+.author li small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);opacity:.85}.author li b{font-weight:400;font-size:15px;line-height:1.3}
+.aq{margin:14px 0 8px;font-style:italic;color:var(--gold2)}.ac{display:flex;flex-wrap:wrap;gap:8px}
+.ac a{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;min-height:44px;border-radius:22px;background:#f3e6c4;color:#1d3b32;text-decoration:none;font-weight:700;font-size:15px}.ac a:hover{background:#fff}
+.ajuz{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 12px;border-radius:6px;background:#e6efe0;border:1px solid #9fbf9a;font-size:14px;color:#23463c;line-height:1.35}
+.ajuz b{flex:none;padding:4px 8px;border-radius:4px;background:#23463c;color:var(--gold2);font:700 13px "Alegreya SC",serif;letter-spacing:.06em}
+.aalt{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:640px){
+  .sheet.prof{padding:14px 14px 18px}
+  .phero{grid-template-columns:1fr;gap:10px}.pav{width:min(180px,50vw);margin:0 auto}.pav .avsvg{max-height:250px}.pinfo h2{text-align:center}.pcls{text-align:center}
+  .pstats{grid-template-columns:repeat(2,1fr)}.rk b{font-size:22px}
+  .sline{grid-template-columns:repeat(3,1fr);row-gap:12px}
+  .badges{grid-template-columns:1fr 1fr}.bdg{grid-template-columns:28px 1fr;padding:7px}.bdg span{font-size:20px}
+  .aved{grid-template-columns:1fr}.avprev{position:static;width:140px;margin:0 auto}
+  .rr{grid-template-columns:26px 40px 1fr auto;gap:8px;padding:6px 8px}.ra{width:40px;height:40px}.rt b{font-size:15px}
+  .author{padding:14px}.author img{width:68px;height:68px}.ac a{flex:1;justify-content:center}
+  #who .av{width:36px;height:36px}
+}
 /* ===== cinema ===== */
 #cine{position:fixed;inset:0;z-index:12;cursor:pointer}
 #cine .lb{position:absolute;left:0;right:0;height:0;background:#120c07;transition:height .6s cubic-bezier(.3,.7,.2,1)}
@@ -453,25 +518,12 @@ body.intro #menu,body.intro #auth{display:none}
 #cv{transition:filter 3.2s ease}
 .fogL{position:absolute;inset:-20%;opacity:0;transition:opacity 3.5s ease;pointer-events:none}
 #intro.fog .fogL{opacity:1}
-/* Opening shot: mist sheets separate at different speeds as the map comes into view. */
+/* Opening shot: the camera flies through painted watercolor clouds that part around it. */
 .introMist{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:none}
-#intro.arrival .introMist{display:block}
-.introMist i{position:absolute;inset:-23%;opacity:0;animation:introMistPass var(--mist-time) cubic-bezier(.29,.31,.24,1) both}
-.introMist i:nth-child(1){--mist-time:4.4s;--mist-x:22%;--mist-y:-16%;
-  background:radial-gradient(ellipse at 49% 39%,#e8dec6 7%,#d7d0ba 26%,#c9c9b995 48%,transparent 69%)}
-.introMist i:nth-child(2){--mist-time:3.9s;--mist-x:-39%;--mist-y:8%;
-  background:radial-gradient(ellipse at 36% 51%,#d3d8cc 3%,#d9ded6cd 30%,transparent 64%),
-             radial-gradient(ellipse at 48% 69%,#b7c3bb99 5%,transparent 49%)}
-.introMist i:nth-child(3){--mist-time:3.15s;--mist-x:33%;--mist-y:32%;
-  background:radial-gradient(ellipse at 66% 67%,#f4e9d2 9%,#ede6d6d9 31%,transparent 65%),
-             radial-gradient(ellipse at 24% 76%,#f7ecd9b3 4%,transparent 42%)}
-@keyframes introMistPass{
-  0%{opacity:1;transform:translate(0,0) scale(1)}
-  33%{opacity:.88}
-  72%{opacity:.37}
-  100%{opacity:0;transform:translate(var(--mist-x),var(--mist-y)) scale(1.35)}
-}
-@media(prefers-reduced-motion:reduce){#intro.arrival .introMist{display:none}}
+#intro.clouded .introMist{display:block}
+.introMist canvas{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform,opacity}
+#intro.clouded .istart{background:radial-gradient(ellipse at center,rgba(255,250,238,.35),transparent 65%)}#intro.clouded .istart small{color:#4a3a24;text-shadow:0 1px 0 rgba(255,255,255,.7)}#intro.clouded .istart #iSilent{color:#3a2a1e;background:rgba(255,250,238,.7);border-color:#a88a4c}
+.introMist .cwash{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,#fdf8ec 0,#f3ead6 55%,#e3d7bf 100%)}
 #intro.dim .icap{opacity:0;transition:opacity .25s}#intro.dim .fogL{opacity:.7}
 .fogL i{position:absolute;width:70%;height:70%;border-radius:50%;background:radial-gradient(closest-side,rgba(205,200,190,.75),rgba(190,185,175,.35) 55%,transparent);filter:blur(8px);animation:fogd 16s ease-in-out infinite alternate}
 .fogL i:nth-child(1){left:-10%;top:5%}.fogL i:nth-child(2){left:40%;top:-5%;animation-duration:19s;animation-delay:-4s}.fogL i:nth-child(3){left:10%;top:45%;animation-duration:22s;animation-delay:-9s}.fogL i:nth-child(4){left:50%;top:40%;animation-duration:17s;animation-delay:-2s}
@@ -514,7 +566,7 @@ body.intro #menu,body.intro #auth{display:none}
 #waterCount{padding:10px;text-align:center}
 @media(max-width:699px){
   #intro .fogL i{filter:none}
-  #intro .fogL i:nth-child(n+3),#intro .introMist i:nth-child(3){display:none}
+  #intro .fogL i:nth-child(n+3){display:none}
   #intro .istart{padding:16px;text-align:center}
   #intro .istart .mbtn{font-size:clamp(15px,4.8vw,20px);padding:14px 18px}
 }
@@ -525,7 +577,7 @@ body.intro #menu,body.intro #auth{display:none}
 <div id="vig"></div>
 
 <div id="menu">
-  <div id="who" class="hide"><span class="av" id="whoA">?</span><div><b id="whoN"></b><small id="whoC"></small></div><button id="bOut" class="sc">Шығу</button></div>
+  <div id="who" class="hide"><span class="av" id="whoA"></span><div><b id="whoN"></b><small id="whoC"></small><span class="wst sc">Профиль · рейтинг ›</span></div><button id="bOut" class="sc">Шығу</button></div>
   <h1>Химия <i>әлемі</i></h1>
   <div class="rule"></div>
   <p class="tag">«Ұмыт» тұманы Химия әлемін сұр сызбаға айналдырды. Формулаларды қайта меңгер: әр тақырып бір ғимаратты тұрғызып, әлемге түс пен тұрғындарды қайтарады.</p>
@@ -550,6 +602,7 @@ body.intro #menu,body.intro #auth{display:none}
   <div id="acc"><b class="sc">Дәлдік</b><span id="sc2">—</span></div>
   <div class="sp"></div>
   <div id="tr">
+    <button class="rb" id="bProf" aria-label="Профиль және рейтинг"></button>
     <button class="rb" id="bBook" aria-label="Формулалар кітабы"><svg viewBox="0 0 20 20" fill="none" stroke="#2b2118" stroke-width="1.6"><rect x="4" y="2.5" width="12" height="15" rx="1.5"/><path d="M7 7h6M7 10h6M7 13h4"/></svg></button>
     <button class="rb" id="bHelp" aria-label="Нұсқаулық"><svg viewBox="0 0 20 20" fill="none" stroke="#2b2118" stroke-width="1.6" stroke-linejoin="round"><path d="M10 5c-2-1.5-4.5-1.5-7-1v11c2.5-.5 5-.5 7 1 2-1.5 4.5-1.5 7-1V4c-2.5-.5-5-.5-7 1zM10 5v11"/></svg></button>
     <button class="rb" id="bSnd" aria-label="Дыбыс"><svg viewBox="0 0 20 20" fill="none" stroke="#2b2118" stroke-width="1.6" stroke-linejoin="round"><path d="M3 8h3l4-3.5v11L6 12H3z" fill="#2b2118"/><path id="sndW" d="M13 7.5a3.5 3.5 0 0 1 0 5M15 5.5a6 6 0 0 1 0 9"/></svg></button>
@@ -574,24 +627,16 @@ body.intro #menu,body.intro #auth{display:none}
 <div id="cine" class="hide"><i class="lb t"></i><i class="lb b"></i><div class="ccap"><b class="sc" id="cK"></b><span id="cS"></span></div><small class="ctap">Жалғастыру үшін бас</small></div>
 <div id="auth" class="hide"><div class="acard">
   <h1>Химия <i>әлемі</i></h1>
-  <p class="asub">Әр оқушының өз әлемі бар. Кір немесе тіркел.</p>
-  <div class="atabs"><button type="button" id="aT1" class="sc on">Кіру</button><button type="button" id="aT2" class="sc">Тіркелу</button></div>
+  <p class="asub">JUZ40 аккаунтыңмен кір — прогресің мен рейтингің кез келген құрылғыда сақталады.</p>
+  <div class="ajuz"><b>JUZ40</b><span>Химлабқа қалай кірсең, осында да солай кір: логин — поштаң немесе телефон нөмірің.</span></div>
   <form id="aF1" autocomplete="on">
-    <label>Логин<input id="aL" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24"></label>
-    <label>Құпиясөз<input id="aP" name="password" type="password" autocomplete="current-password" maxlength="64"></label>
-    <div id="aUs"></div>
+    <label>Логин (пошта немесе телефон)<input id="aL" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="80" inputmode="email" placeholder="example@mail.kz немесе 8 7xx xxx xx xx"></label>
+    <label>Құпиясөз<input id="aP" name="password" type="password" autocomplete="current-password" maxlength="128"></label>
     <p class="aerr" id="aE1" role="alert"></p>
-    <button class="mbtn pri sc" type="submit">Кіру</button>
+    <button class="mbtn pri sc" type="submit" id="aGo">Кіру</button>
   </form>
-  <form id="aF2" class="hide" autocomplete="on">
-    <div class="a2"><label>Аты<input id="rF" autocomplete="given-name" maxlength="24"></label><label>Тегі<input id="rS" autocomplete="family-name" maxlength="24"></label></div>
-    <div class="a2"><label>Сынып<select id="rC"><option>7</option><option>8</option><option>9</option><option>10</option><option selected>11</option><option>Түлек</option></select></label><label>Логин<input id="rL" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24"></label></div>
-    <div class="a2"><label>Құпиясөз<input id="rP" type="password" autocomplete="new-password" maxlength="64"></label><label>Қайталау<input id="rP2" type="password" autocomplete="new-password" maxlength="64"></label></div>
-    <p class="aerr" id="aE2" role="alert"></p>
-    <button class="mbtn pri sc" type="submit">Тіркеліп, ойынға кіру</button>
-  </form>
-  <p class="anote">Әзірге аккаунттар осы құрылғыда (браузерде) сақталады. Бір компьютерде бірнеше оқушы ойнай алады — әрқайсысының прогресі бөлек.</p>
-  <button type="button" class="alink" id="aIntro">Сюжетті көру ›</button>
+  <p class="anote">Құпиясөзің сақталмайды: ол тек JUZ40-қа тексеруге жіберіледі. Кіргеннен кейін ойын өз сессиясын ашады.</p>
+  <div class="aalt"><button type="button" class="alink" id="aGuest">Қонақ ретінде ойнау ›</button><button type="button" class="alink" id="aIntro">Сюжетті көру ›</button></div>
 </div></div>
 <div id="intro" class="hide">
   <div class="introMist" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -1088,6 +1133,41 @@ const TP=[
   const d=Math.round(g[1]/29*100)/100;return NUMQ(`${g[0]} газының ауа бойынша тығыздығы қанша? (0,01-ге дейін)`,d,'',`D(ауа) = ${g[1]} / 29 ≈ ${fmt(d)}.`,{tol:.015})}}
 ];
 const TPI={};TP.forEach((t,i)=>{t.i=i;TPI[t.id]=t});
+/* harder variants for topics that were too easy: mixed into gen() with probability .45 */
+const HARD={
+ '1.1':()=>{if(R()<.6){const c=pk([['CuSO₄·5H₂O',250,'160 + 5·18'],['Al₂(SO₄)₃',342,'2·27 + 3·(32 + 4·16)'],['Ca₃(PO₄)₂',310,'3·40 + 2·(31 + 4·16)'],['(NH₄)₂SO₄',132,'2·(14 + 4) + 32 + 4·16'],['Fe₂(SO₄)₃',400,'2·56 + 3·96'],['Na₂CO₃·10H₂O',286,'106 + 10·18'],['Mg(NO₃)₂',148,'24 + 2·(14 + 3·16)'],['Ca(H₂PO₄)₂',234,'40 + 2·(2 + 31 + 64)'],['(NH₄)₃PO₄',149,'3·18 + 31 + 64'],['FeSO₄·7H₂O',278,'152 + 7·18'],['Cu(NO₃)₂',188,'64 + 2·62'],['Ba(OH)₂',171,'137 + 2·17']]);
+   return NUMQ(`${c[0]} затының молярлық массасы неге тең?`,c[1],'г/моль',`M = ${c[2]} = ${c[1]} г/моль. Жақша мен кристаллогидрат суын ұмытпа.`)}
+  const o=pk([['E₂O₃',160,56,'Fe','2x + 3·16 = 160'],['E₂O₃',102,27,'Al','2x + 48 = 102'],['EO',40,24,'Mg','x + 16 = 40'],['E₂O',62,23,'Na','2x + 16 = 62'],['E₂O₅',142,31,'P','2x + 80 = 142'],['EO',81,65,'Zn','x + 16 = 81'],['E₂O',94,39,'K','2x + 16 = 94'],['EO₃',80,32,'S','x + 48 = 80']]);
+  return NUMQ(`${o[0]} оксидінің молярлық массасы ${o[1]} г/моль. E элементінің салыстырмалы атомдық массасы қанша?`,o[2],'',`${o[4]} → x = ${o[2]} (бұл ${o[3]}).`)},
+ '1.2':()=>{const c=pk([['H₂O',18,3],['CO₂',44,3],['NH₃',17,4],['CH₄',16,5],['O₂',32,2],['SO₃',80,4],['H₂SO₄',98,7]]),n=pk([.1,.2,.25,.5,2]),m=Math.round(n*c[1]*100)/100,N=Math.round(n*c[2]*6.02*1000)/1000;
+  if(R()<.5)return NUMQ(`${fmt(m)} г ${c[0]} құрамындағы атомдардың жалпы саны неше? (жауапты ·10²³ түрінде, тек санын жаз)`,N,'·10²³',`n = ${fmt(m)} / ${c[1]} = ${fmt(n)} моль; бір молекулада ${c[2]} атом → N = ${fmt(n)} · ${c[2]} · 6,02·10²³ = ${fmt(N)}·10²³.`,{tol:.05});
+  const k=Math.round(n*6.02*1000)/1000;return NUMQ(`${c[0]} молекулаларының саны ${fmt(k)}·10²³. Заттың массасы неше грамм?`,m,'г',`n = N / Nᴀ = ${fmt(k)}·10²³ / 6,02·10²³ = ${fmt(n)} моль; m = ${fmt(n)} · ${c[1]} = ${fmt(m)} г.`)},
+ '1.3':()=>{const g=pk([['O₂',32],['N₂',28],['CO₂',44],['CH₄',16],['NH₃',17],['SO₂',64]]),V=pk([5.6,11.2,22.4,33.6,44.8]),n=V/22.4,N=Math.round(n*6.02*1000)/1000,m=Math.round(n*g[1]*100)/100;
+  if(R()<.5)return NUMQ(`${fmt(V)} л ${g[0]} (қ.ж.) неше молекула бар? (·10²³ түрінде, тек санын жаз)`,N,'·10²³',`n = ${fmt(V)} / 22,4 = ${fmt(n)} моль; N = ${fmt(n)} · 6,02·10²³ = ${fmt(N)}·10²³.`,{tol:.05});
+  const M2=Math.round(m/n*100)/100;return NUMQ(`Белгісіз газдың ${fmt(V)} литрінің (қ.ж.) массасы ${fmt(m)} г. Газдың молярлық массасы қанша?`,M2,'г/моль',`n = ${fmt(V)} / 22,4 = ${fmt(n)} моль; M = m / n = ${fmt(m)} / ${fmt(n)} = ${fmt(M2)} г/моль (${g[0]}).`)},
+ '2.1':()=>{const ions=[['Na⁺',11,1],['Mg²⁺',12,2],['Al³⁺',13,3],['Cl⁻',17,-1],['S²⁻',16,-2],['O²⁻',8,-2],['Fe³⁺',26,3],['Fe²⁺',26,2],['Ca²⁺',20,2],['K⁺',19,1],['N³⁻',7,-3],['F⁻',9,-1],['Cu²⁺',29,2],['Zn²⁺',30,2]],i=pk(ions),e=i[1]-i[2];
+  if(R()<.6)return NUMQ(`${i[0]} ионында неше электрон бар? (Z = ${i[1]})`,e,'',`Катион электрон береді, анион қосып алады: e = ${i[1]} ${i[2]>0?'− '+i[2]:'+ '+(-i[2])} = ${e}.`);
+  const a=pk([['Cl',35,17,-1,'⁻'],['S',32,16,-2,'²⁻'],['Na',23,11,1,'⁺'],['Al',27,13,3,'³⁺'],['Fe',56,26,3,'³⁺'],['Ca',40,20,2,'²⁺']]),ee=a[2]-a[3],tot=a[2]+(a[1]-a[2])+ee;
+  return NUMQ(`${sup(a[1])}${a[0]}${a[4]} ионындағы протон, нейтрон және электрондардың жалпы саны? (Z = ${a[2]})`,tot,'',`p = ${a[2]}, n = ${a[1]} − ${a[2]} = ${a[1]-a[2]}, e = ${ee}. Барлығы ${tot}.`)},
+ '2.2':()=>{const E=[['Li',3],['B',5],['C',6],['N',7],['O',8],['F',9],['Na',11],['Mg',12],['Al',13],['Si',14],['P',15],['S',16],['Cl',17],['K',19],['Ca',20]],e=pk(E);
+  const SUB=[['1s',2],['2s',2],['2p',6],['3s',2],['3p',6],['4s',2]];let left=e[1],p=0,last=null,lastN=0;const parts=[];
+  SUB.forEach(([n,c])=>{if(left<=0)return;const k=Math.min(c,left);left-=k;parts.push(n+(k===1?'¹':SUPD[k]));if(n[1]==='p')p+=k;last=n;lastN=k});
+  const cfg=parts.join(' ');
+  if(e[1]>=7&&R()<.5)return NUMQ(`${e[0]} (Z = ${e[1]}) атомында барлығы неше p-электрон бар?`,p,'',`${cfg} → p-электрондар: ${p}.`);
+  const un=last[1]==='p'?(lastN<=3?lastN:6-lastN):(lastN===1?1:0);
+  return NUMQ(`${e[0]} (Z = ${e[1]}) атомының негізгі күйінде неше жұптаспаған электрон бар?`,un,'',`${cfg}. Соңғы деңгейше ${last}${lastN===1?'¹':SUPD[lastN]}: Хунд ережесі бойынша ${un} жұптаспаған электрон.`)},
+ '7.1':()=>{const e=pk([['N',5,'NH₃'],['P',5,'PH₃'],['S',6,'H₂S'],['Cl',7,'HCl'],['C',4,'CH₄'],['Si',4,'SiH₄'],['Se',6,'H₂Se'],['Br',7,'HBr']]);
+  if(R()<.5)return NUMQ(`${e[1]}A топтағы ${e[0]} элементінің ең төменгі тотығу дәрежесі қандай? (таңбасымен жаз)`,e[1]-8,'',`Төменгі тотығу дәрежесі = топ нөмірі − 8 = ${e[1]} − 8 = ${e[1]-8} (мысалы, ${e[2]}).`,{sign:1});
+  const OX={1:'E₂O',2:'EO',3:'E₂O₃',4:'EO₂',5:'E₂O₅',6:'EO₃',7:'E₂O₇'},f=g=>OX[g].replace('E',e[0]),others=shuffle([1,2,3,4,5,6,7].filter(g=>g!==e[1])).slice(0,3);
+  return MCQ(`${e[1]}A топ элементі ${e[0]}-нің жоғары оксидінің формуласы:`,[f(e[1]),...others.map(f)],0,`Жоғары тотығу дәрежесі = топ нөмірі = +${e[1]}, сондықтан жоғары оксид — ${f(e[1])}.`)},
+ '7.4':()=>{if(R()<.5){const n=pk([1,2,3,4,5]);return NUMQ(`[OH⁻] = 10⁻${SUPD[n]} моль/л ерітіндінің pH мәні қанша?`,14-n,'',`pOH = ${n}; pH = 14 − pOH = 14 − ${n} = ${14-n}. Бұл — сілтілік орта.`)}
+  const c=pk([['0,01',2,'HCl'],['0,001',3,'HNO₃'],['0,1',1,'HCl'],['0,0001',4,'HCl']]);return NUMQ(`${c[0]} М ${c[2]} ерітіндісінің pH мәні? (күшті қышқыл толық диссоциацияланады)`,c[1],'',`[H⁺] = ${c[0]} = 10⁻${SUPD[c[1]]} моль/л → pH = ${c[1]}.`)},
+ '9.4':()=>{const g=pk([['O₂',32],['CO₂',44],['CH₄',16],['SO₂',64],['NH₃',17],['C₂H₆',30],['C₃H₈',44]]),b=pk([['O₂',32],['N₂',28],['CH₄',16],['He',4]].filter(x=>x[0]!==g[0]));
+  if(R()<.5){const d=Math.round(g[1]/b[1]*1000)/1000;return NUMQ(`${g[0]} газының ${b[0]} бойынша салыстырмалы тығыздығы қанша? (0,01-ге дейін)`,d,'',`D = M(${g[0]}) / M(${b[0]}) = ${g[1]} / ${b[1]} ≈ ${fmt(Math.round(d*100)/100)}.`,{tol:.012})}
+  const h=pk([['CH₄',16,'C',1,4],['C₂H₆',30,'C',2,6],['C₃H₈',44,'C',3,8],['C₂H₄',28,'C',2,4],['C₄H₁₀',58,'C',4,10]]);
+  return NUMQ(`Алканның/көмірсутектің сутек бойынша тығыздығы ${fmt(h[1]/2)}, құрамында ${h[3]} көміртек атомы бар. Молекуладағы сутек атомдарының саны?`,h[4],'',`M = ${fmt(h[1]/2)} · 2 = ${h[1]}; H саны = ${h[1]} − ${h[3]}·12 = ${h[4]} (${h[0]}).`)}};
+TP.forEach(t=>{const h=HARD[t.id];if(!h)return;const g=t.gen;t.gen=function(){return R()<.45?h():g.apply(this,arguments)}});
+
 const T={};TP.forEach(t=>{T[t.id]={sym:t.id,n:t.b,c:RG[t.r].c,t:'#fff',k:t.k,pile:t.pile,roof:t.roof}});
 const STG=['Іргетас','Қаңқа','Ғимарат','Жақсарту'];
 const STGD=['Бос алаң. Сабақты бастасаң, құрылыс басталады.','Сабақ өтілді. Екі есепті көмексіз шығарсаң, ғимарат салынады.','Ғимарат салынды! Тексеруді қайта тапсырып, жақсарта аласың.','Ғимарат жақсартылды.'];
@@ -1731,7 +1811,7 @@ function initStations(){G.stations=TP.map(t=>{const p=W.tp[t.i];return{id:G.nid+
 function calcUnl(){let u=1;for(let r=1;r<RG.length;r++){if(G.stations.filter(s=>TPI[s.type].r===r-1&&s.stage>=1).length>=2)u=r+1;else break}return u}
 function nextSt(){const o=G.stations.filter(s=>regOpen(TPI[s.type].r));return o.find(s=>s.stage===0)||o.find(s=>s.stage===1)||null}
 function saveObj(){return{ver:3,seed:G.seed,name:G.name,st:G.stations.map(s=>[s.type,s.stage,s.lv]),mis:G.mis,waterOn:G.waterOn,workDone:G.workDone,found:G.found,tips:G.tips,score:G.score,qn:G.qn,qok:G.qok,chk:G.chk,chkOk:G.chkOk}}
-function saveG(){if(!G||G.demo)return;try{localStorage.setItem(SAVEK,JSON.stringify(saveObj()))}catch(e){}}
+function saveG(){if(!G||G.demo)return;try{localStorage.setItem(SAVEK,JSON.stringify(saveObj()))}catch(e){}queueSync()}
 function readSave(){try{const d=JSON.parse(localStorage.getItem(SAVEK)||'null');return d&&d.ver===3&&d.st?d:null}catch(e){return null}}
 function loadFrom(d){G=newState({seed:d.seed,name:d.name});['mis','waterOn','workDone','found','tips','score','qn','qok','chk','chkOk'].forEach(k=>{if(d[k]!=null)G[k]=d[k]});setWorld();initStations();
   d.st.forEach(([tid,st,lv])=>{const s=stOf(tid);if(s){s.stage=st|0;s.lv=lv|0;s.rv=s.stage>=2?1:0}});G.unl=calcUnl();walkers=[];syncWalkers(true)}
@@ -2299,7 +2379,42 @@ function ipause(n){const a=IAU[n];if(a)a.pause()}
 function istop(){IAU.forEach(a=>{if(a)a.pause()})}
 function itone(fs,dur,type){if(!AC||muted)return;try{const t=AC.currentTime,gn=AC.createGain();gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(.03,t+.4);gn.gain.exponentialRampToValueAtTime(.0008,t+dur);gn.connect(AC.destination);
   fs.forEach(f=>{const o=AC.createOscillator();o.type=type||'sine';o.frequency.value=f;o.connect(gn);o.start(t);o.stop(t+dur+.1)})}catch(e){}}
-const INTRO_ARRIVAL_SECONDS=4.4;
+/* watercolor clouds: painted once on small canvases, then moved only with GPU transforms */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let CLOUDS=null;
+function paintCloud(w,h,seed,warm){let s=seed;const r=()=>(s=(s*16807)%2147483647)/2147483647,mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+  const T=warm?'#fffaf0':'#f8fafa',S=warm?'#b69a78':'#8e9cab',P=warm?'rgba(226,168,148,':'rgba(160,180,214,';
+  /* 1. soft silhouette made of many puffs, flatter at the bottom */
+  const sh=mk(),x=sh.getContext('2d');for(let i=0;i<34;i++){const a=r()*Math.PI*2,d=Math.pow(r(),.65),bx=w*.5+Math.cos(a)*d*w*.34,by=Math.min(h*.66,h*.55+Math.sin(a)*d*h*.24),br=(.11+r()*.14)*w*(1.1-d*.35);
+    const g=x.createRadialGradient(bx,by,0,bx,by,br);g.addColorStop(0,'#fff');g.addColorStop(.55,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(bx,by,br,0,7);x.fill()}
+  const tinted=(col,sc,dx,dy)=>{const c=mk(),y=c.getContext('2d');y.translate(w/2+dx,h/2+dy);y.scale(sc,sc);y.drawImage(sh,-w/2,-h/2);y.setTransform(1,0,0,1,0,0);y.globalCompositeOperation='source-in';y.fillStyle=col;y.fillRect(0,0,w,h);return c};
+  /* 2. darker pigment along the outline, light wash inside shifted up (light from above) */
+  const out=mk(),o=out.getContext('2d');o.globalAlpha=.75;o.drawImage(tinted(S,1,0,0),0,0);o.globalAlpha=1;o.globalCompositeOperation='source-atop';
+  o.drawImage(tinted(T,.93,0,-h*.035),0,0);o.globalAlpha=.9;o.drawImage(tinted(T,.86,0,-h*.06),0,0);o.globalAlpha=1;
+  const g2=o.createLinearGradient(0,h*.35,0,h*.75);g2.addColorStop(0,'rgba(0,0,0,0)');g2.addColorStop(1,S+'55');o.fillStyle=g2;o.fillRect(0,0,w,h);
+  for(let i=0;i<4;i++){const bx=w*(.25+r()*.5),by=h*(.45+r()*.25),br=w*(.08+r()*.1),g=o.createRadialGradient(bx,by,0,bx,by,br);g.addColorStop(0,P+'.20)');g.addColorStop(1,P+'0)');o.fillStyle=g;o.fillRect(0,0,w,h)}
+  for(let i=0;i<w*h/70;i++){o.fillStyle=r()<.55?`rgba(120,100,80,${r()*.07})`:`rgba(255,255,255,${r()*.25})`;o.fillRect(r()*w,r()*h,1+r()*1.5,1+r()*1.5)}
+  return out}
+/* [x, y, size, warm] in screen fractions; the first is the bank the camera flies straight through */
+const CLOUD_LAYOUT=[[.5,.5,1.55,1],[.12,.22,1.05,0],[.88,.26,1.1,1],[.18,.82,1.1,1],[.84,.8,1.15,0],[.5,.1,.95,0],[.5,.92,1,1],[-.04,.52,.95,1],[1.04,.5,.95,0]];
+function buildClouds(){const box=document.querySelector('.introMist');if(!box)return;const mob=SW<700,list=mob?CLOUD_LAYOUT.slice(0,7):CLOUD_LAYOUT;
+  if(!CLOUDS)CLOUDS=list.map((l,i)=>paintCloud(mob?360:512,mob?224:320,7919*(i+3),l[3]));
+  box.innerHTML='<i class="cwash"></i>';const D=Math.max(innerWidth,innerHeight);
+  CLOUDS.forEach((c,i)=>{const l=list[i];if(!l)return;const w=D*l[2]*.8,h=w*.625;c.style.width=w+'px';c.style.height=h+'px';c.dataset.x=innerWidth*l[0]-w/2;c.dataset.y=innerHeight*l[1]-h/2;c.dataset.i=i;
+    c.style.transform=`translate(${c.dataset.x}px,${c.dataset.y}px)`;box.appendChild(c);
+    c.animate([{transform:`translate(${c.dataset.x}px,${c.dataset.y}px) scale(1)`},{transform:`translate(${+c.dataset.x+(i%2?14:-14)}px,${+c.dataset.y+(i%3?-8:8)}px) scale(1.03)`}],{duration:4200+i*500,iterations:Infinity,direction:'alternate',easing:'ease-in-out'})});
+  $('intro').classList.add('clouded')}
+function partClouds(){const box=document.querySelector('.introMist');if(!box||!$('intro').classList.contains('clouded'))return;const cx=innerWidth/2,cy=innerHeight/2;let end=0;
+  box.querySelectorAll('canvas').forEach(c=>{c.getAnimations().forEach(a=>a.cancel());const i=+c.dataset.i,x=+c.dataset.x,y=+c.dataset.y,w=parseFloat(c.style.width),h=parseFloat(c.style.height);
+    let dx=x+w/2-cx,dy=y+h/2-cy;const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;
+    const front=i===0,dur=front?2300:2600+i*170,delay=front?250:120+((i*37)%5)*110,k=front?3.4:1.9,push=front?0:innerWidth*.75;
+    end=Math.max(end,dur+delay);
+    c.animate([{transform:`translate(${x}px,${y}px) scale(1)`,opacity:1},{transform:`translate(${x+dx*push*.35}px,${y+dy*push*.25}px) scale(${(1+k)/2})`,opacity:front?.55:.85,offset:.45},{transform:`translate(${x+dx*push}px,${y+dy*push*.7}px) scale(${k})`,opacity:0}],
+      {duration:dur,delay,easing:'cubic-bezier(.42,0,.25,1)',fill:'forwards'})});
+  const wash=box.querySelector('.cwash');if(wash)wash.animate([{opacity:1},{opacity:0}],{duration:1500,easing:'ease-out',fill:'forwards'});
+  setTimeout(clearClouds,end+100)}
+function clearClouds(){const box=document.querySelector('.introMist');$('intro').classList.remove('clouded');if(box)box.innerHTML=''}
+const INTRO_ARRIVAL_SECONDS=4.6;
 function setIntroArrivalCamera(intro,progress){
   const ease=1-Math.pow(1-progress,2.5);
   const trail=Math.sin(Math.PI*ease)*28;
@@ -2313,14 +2428,14 @@ function playIntro(done){closePanels();hideTip();clearNews();closeModal();istop(
   TILT=0;cv.style.filter='';cam.manual=true;cam.x=cam.tx=CX0;cam.y=cam.ty=CY0+40;cam.s=cam.ts=Math.min(SW/(WW*.82),SH/(WH*.86))*.95;cam.ts*=1.25;
   $('iDots').innerHTML=ISC.map(()=>'<i></i>').join('');$('iLet').classList.add('hide');$('iTit').classList.add('hide');$('iCap').classList.remove('on');
   INTRO.arrivalZoom=cam.ts;
-  INTRO.arrival=!matchMedia("(prefers-reduced-motion: reduce)").matches;
+  INTRO.arrival=!RM;if(INTRO.arrival)buildClouds();else clearClouds();
   iaud(0);introPrompt('Интро диктор дауысымен ойнатылады',null)}
 function introGo(i,fromAudio){const I=INTRO;if(!I)return;const prev=I.i;I.i=i;I.t=0;I.et=0;const sc=ISC[i],el=$('intro');$('iStart').classList.add('hide');
   $('iDots').querySelectorAll('i').forEach((d,j)=>d.className=j<i?'done':j===i?'on':'');
   el.classList.toggle('fog',i>=1);el.classList.toggle('dim',i>=3);$('iLet').classList.toggle('hide',!sc.letter);$('iTit').classList.toggle('hide',!sc.title);$('iSkip').classList.toggle('hide',!!sc.title);
   const cap=$('iCap');cap.classList.remove('on');if(sc.k){setTimeout(()=>{if(INTRO&&INTRO.i===i){$('iK').textContent=sc.k;$('iP').textContent=sc.p;cap.classList.add('on')}},250)}
   el.classList.toggle('arrival',i===0&&I.arrival);
-  if(i===0&&I.arrival)setIntroArrivalCamera(I,0);
+  if(i===0&&I.arrival){setIntroArrivalCamera(I,0);partClouds()}
   if(i>0&&prev===0&&I.arrival&&I.arrivalActive){
     setIntroArrivalCamera(I,1);
     I.arrivalActive=false;
@@ -2331,7 +2446,7 @@ function introGo(i,fromAudio){const I=INTRO;if(!I)return;const prev=I.i;I.i=i;I.
   if(i===2)itone([98,146.8,174.6],5,'triangle');
   if((i===1||i===2)&&!fromAudio&&I.snd&&IAU[0]){const a=IAU[0];if(!a.paused&&a.currentTime<IAB[i])try{a.currentTime=IAB[i]}catch(e){}}
   if(i===3){ipause(0);iplay(1,0);itone([220,277.2,329.6],6);G.stations.forEach(s=>{s.stage=0;s.rv=0});walkers=[];pathsKey=''}
-  if(i===4){ipause(1);iplay(2,0);itone([196,246.9,293.7,392],6);cam.tx=CX0;cam.ty=CY0+40}}
+  if(i===4){ipause(1);iplay(2,0);itone([196,246.9,293.7,392],6);if(!I.arrival){cam.tx=CX0;cam.ty=CY0+40}}}
 function introStep(dt){const I=INTRO;if(I.wait||I.i<0)return;const sc=ISC[I.i];I.t+=dt;
   if(I.i===0&&I.arrivalActive){
     const progress=Math.min(1,I.t/INTRO_ARRIVAL_SECONDS);
@@ -2340,7 +2455,9 @@ function introStep(dt){const I=INTRO;if(I.wait||I.i<0)return;const sc=ISC[I.i];I
       I.arrivalActive=false;
       $('intro').classList.remove('arrival');
     }
-  }else if(I.i<3)cam.ts*=1+dt*.007;
+  }else if(I.arrival){I.dr=(I.dr||0)+dt;const d=I.dr,ax=SW*.06/cam.ts,ay=SH*.05/cam.ts;
+    cam.tx=CX0+Math.sin(d*.13)*ax+Math.sin(d*.047)*ax*.6;cam.ty=CY0+40+Math.sin(d*.091)*ay;cam.ts=I.arrivalZoom*(1+Math.min(.1,d*.005)+.03*Math.sin(d*.07))}
+  else if(I.i<3)cam.ts*=1+dt*.007;
   if(I.i===1){G.stations.forEach(s=>{s.rv=Math.max(.25,s.rv-dt*.16)});if(walkers.length&&R()<dt*9)walkers.pop()}
   if(I.i===2){I.ct-=dt;if(I.ct<=0){I.ct=.2;const b=G.stations.filter(s=>s.stage>=2);if(b.length){const s=pk(b);s.stage=0;s.rv=0;burst(s.x,s.y-40,'#9a9286',16,70);if(walkers.length)walkers.length=Math.max(0,walkers.length-3);pathsKey=''}}}
   if(I.snd){
@@ -2357,7 +2474,7 @@ function introStep(dt){const I=INTRO;if(I.wait||I.i<0)return;const sc=ISC[I.i];I
     if(I.i===4)return}
   if(sc.d&&I.t>=sc.d)introGo(I.i+1)}
 function endIntro(){if(!INTRO)return;const d=INTRO.done;INTRO=null;istop();try{localStorage.setItem('himiyaIntro','1')}catch(e){}
-  $('intro').classList.add('hide');$('iStart').classList.add('hide');document.body.classList.remove('intro');cv.style.filter='';$('iCap').classList.remove('on');if(d)d();else toMenu()}
+  clearClouds();$('intro').classList.add('hide');$('iStart').classList.add('hide');document.body.classList.remove('intro');cv.style.filter='';$('iCap').classList.remove('on');if(d)d();else toMenu()}
 $('intro').onclick=e=>{if(!INTRO||INTRO.wait||e.target.closest('button'))return;const sc=ISC[INTRO.i];if(!sc.title)introGo(INTRO.i+1)};
 $('iPlay').onclick=()=>{
   const intro=INTRO;
@@ -2387,38 +2504,168 @@ $('iSilent').onclick=()=>{
 };
 $('iSkip').onclick=endIntro;$('iGo').onclick=()=>{au();endIntro()};
 
-/* ================= STUDENT ACCOUNTS (device-local) ================= */
-const UK='himiyaUsers',CK='himiyaCur';let USER=null;
+/* ================= ONLINE: JUZ40 login via our Cloudflare server ================= */
+const API='https://himiya-alemi.rustembekuali.workers.dev';
+const TK='himiyaTok',MK='himiyaMe',CK='himiyaCur';let USER=null,RANK=null,syncT=null,syncing=false;
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
-const users=()=>{try{return JSON.parse(lsGet(UK)||'{}')||{}}catch(e){return{}}};
-async function phash(login,pw,salt){const s=salt+'|'+login+'|'+pw;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381,h2=52711;for(const c of s){h=(h*33^c.charCodeAt(0))>>>0;h2=(h2*31+c.charCodeAt(0))>>>0}return'f'+h.toString(16)+h2.toString(16)}}
-function setUser(login){const u=users()[login];if(!u)return false;USER=Object.assign({login},u);SAVEK='himiyaSave:'+login;UNTK='himiyaUnt:'+login;lsSet(CK,login);return true}
-function whoUi(){const w=$('who');if(!USER){w.classList.add('hide');return}w.classList.remove('hide');$('whoA').textContent=(USER.fn[0]||'?').toUpperCase();$('whoN').textContent=USER.fn+' '+(USER.ln||'');$('whoC').textContent=USER.cls==='Түлек'?'Түлек':USER.cls+'-сынып'}
-function showAuth(tab){$('menu').classList.add('hide');$('auth').classList.remove('hide');authTab(tab||(Object.keys(users()).length?1:2));
-  const us=users(),ks=Object.keys(us);$('aUs').innerHTML=ks.length?`<span>Осы құрылғыдағы оқушылар:</span>${ks.slice(0,8).map(k=>`<button type="button" data-l="${esc(k)}">${esc(us[k].fn)} ${esc((us[k].ln||'')[0]||'')}${us[k].ln?'.':''}</button>`).join('')}`:'';
-  $('aUs').querySelectorAll('button').forEach(b=>b.onclick=()=>{authTab(1);$('aL').value=b.dataset.l;$('aP').focus()})}
-function authTab(n){$('aT1').classList.toggle('on',n===1);$('aT2').classList.toggle('on',n===2);$('aF1').classList.toggle('hide',n!==1);$('aF2').classList.toggle('hide',n!==2);$('aE1').textContent=$('aE2').textContent=''}
-$('aT1').onclick=()=>authTab(1);$('aT2').onclick=()=>authTab(2);
-const normL=v=>v.trim().toLowerCase();
-$('aF1').onsubmit=async e=>{e.preventDefault();au();const l=normL($('aL').value),p=$('aP').value,u=users()[l],E=$('aE1');
-  if(!l||!p){E.textContent='Логин мен құпиясөзді жаз.';return}if(!u){E.textContent='Мұндай логин табылмады. Алдымен тіркел.';return}
-  if(await phash(l,p,u.salt)!==u.h){E.textContent='Құпиясөз қате.';$('aP').select();return}
-  $('aP').value='';loginDone(l)};
-$('aF2').onsubmit=async e=>{e.preventDefault();au();const fn=$('rF').value.trim(),ln=$('rS').value.trim(),cls=$('rC').value,l=normL($('rL').value),p=$('rP').value,p2=$('rP2').value,E=$('aE2'),us=users();
-  if(!fn){E.textContent='Атыңды жаз.';$('rF').focus();return}
-  if(!/^[\p{L}\p{N}_.-]{3,24}$/u.test(l)){E.textContent='Логин 3–24 таңба болсын: әріп, сан, _ . -';$('rL').focus();return}
-  if(us[l]){E.textContent='Бұл логин бос емес. Басқасын таңда.';$('rL').focus();return}
-  if(p.length<4){E.textContent='Құпиясөз кемінде 4 таңба болсын.';$('rP').focus();return}
-  if(p!==p2){E.textContent='Құпиясөздер сәйкес емес.';$('rP2').focus();return}
-  const salt=Math.random().toString(36).slice(2,10),first=!Object.keys(us).length;us[l]={fn,ln,cls,salt,h:await phash(l,p,salt),at:Date.now()};
-  if(first){const old=lsGet('atomAlemiSave');if(old&&!lsGet('himiyaSave:'+l))lsSet('himiyaSave:'+l,old);const ou=lsGet('atomArnaUnt');if(ou)lsSet('himiyaUnt:'+l,ou)}
-  lsSet(UK,JSON.stringify(us));['rP','rP2'].forEach(i=>$(i).value='');loginDone(l,true)};
-function loginDone(l,isNew){setUser(l);$('auth').classList.add('hide');toMenu();if(isNew)setTimeout(()=>news('Қош келдің, '+USER.fn+'!','Ұстаз Ақыл сені күтіп тұр. «Әлемді бастау» батырмасын бас.','#2c5649','★'),300)}
-$('bOut').onclick=()=>{saveG();USER=null;SAVEK='-';UNTK='-';lsSet(CK,null);whoUi();clearNews();showAuth(1)};
+const jget=k=>{try{return JSON.parse(lsGet(k)||'null')}catch(e){return null}};
+async function api(path,opt){opt=opt||{};const h={'Content-Type':'application/json'};const t=lsGet(TK);if(t)h.Authorization='Bearer '+t;
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
+  try{const r=await fetch(API+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined,signal:ctl.signal});const d=await r.json().catch(()=>({}));clearTimeout(to);if(!r.ok)throw Object.assign(new Error(d.error||'Қате'),{status:r.status});return d}
+  catch(e){clearTimeout(to);if(e.status)throw e;throw Object.assign(new Error('Серверге қосылу мүмкін болмады. Интернетті тексер.'),{status:0})}}
+function setUser(u,guest){USER=Object.assign({},u,{guest:!!guest});SAVEK='himiyaSave:'+(guest?'guest':u.id);UNTK='himiyaUnt:'+(guest?'guest':u.id);if(!guest)lsSet(MK,JSON.stringify(u));lsSet(CK,guest?'guest':u.id);return true}
+const fullName=u=>(u.fn||'')+(u.ln?' '+u.ln:'');
+const clsTxt=c=>!c?'':c==='Түлек'?'Түлек':c+'-сынып';
+function whoUi(){const w=$('who');if(!USER){w.classList.add('hide');return}w.classList.remove('hide');$('whoA').innerHTML=avatarSVG(USER.avatar,'head');$('whoN').textContent=fullName(USER);$('whoC').textContent=USER.guest?'Қонақ · рейтингке кірмейді':(statusOf(USER).n+(USER.cls?' · '+clsTxt(USER.cls):''));
+  const tb=$('bProf');if(tb)tb.innerHTML=avatarSVG(USER.avatar,'head')}
+function showAuth(){$('menu').classList.add('hide');$('auth').classList.remove('hide');$('aE1').textContent='';setTimeout(()=>{if(!matchMedia('(pointer:coarse)').matches)$('aL').focus()},50)}
+$('aF1').onsubmit=async e=>{e.preventDefault();au();const l=$('aL').value.trim(),p=$('aP').value,E=$('aE1'),B=$('aGo');
+  if(!l||!p){E.textContent='JUZ40 логинің мен құпиясөзіңді жаз.';return}
+  B.disabled=true;B.textContent='Тексеріп жатырмыз…';E.textContent='';
+  try{const d=await api('/api/login',{method:'POST',body:{login:l,password:p}});$('aP').value='';lsSet(TK,d.token);RANK=d.rank;
+    setUser(d.user);mergeSave(d.save);loginDone(!d.user.cls)}
+  catch(err){E.textContent=err.message}finally{B.disabled=false;B.textContent='Кіру'}};
+$('aGuest').onclick=()=>{au();setUser({id:'guest',fn:'Қонақ',ln:'',cls:'',avatar:jget('himiyaGuestAv')},true);loginDone(false)};
+function mergeSave(srv){const loc=readSave();if(!srv||srv.ver!==3){if(loc)queueSync(true);return}
+  const n=d=>d?d.st.filter(x=>x[1]>=2).length*10+d.st.filter(x=>x[1]>=1).length+(d.chk||0)*.01:-1;
+  if(n(srv)>=n(loc))try{localStorage.setItem(SAVEK,JSON.stringify(srv))}catch(e){}else queueSync(true)}
+function loginDone(askCls){$('auth').classList.add('hide');toMenu();if(askCls)setTimeout(()=>openProfile('cls'),350)}
+$('bOut').onclick=e=>{e.stopPropagation();saveG();flushSync();if(USER&&!USER.guest)api('/api/logout',{method:'POST'}).catch(()=>{});USER=null;RANK=null;SAVEK='-';UNTK='-';lsSet(TK,null);lsSet(MK,null);lsSet(CK,null);whoUi();clearNews();showAuth()};
+$('who').onclick=()=>{if(USER)openProfile()};
+function queueSync(now){if(!USER||USER.guest||!lsGet(TK))return;clearTimeout(syncT);syncT=setTimeout(flushSync,now?300:4000)}
+async function flushSync(extra){clearTimeout(syncT);if(!USER||USER.guest||!lsGet(TK)||syncing)return;const s=readSave();if(!s&&!extra)return;syncing=true;
+  try{const d=await api('/api/progress',{method:'PUT',body:Object.assign({save:s||undefined},extra||{})});RANK=d.rank;Object.assign(USER,d.user);lsSet(MK,JSON.stringify(USER));whoUi()}
+  catch(e){if(e.status===401){lsSet(TK,null);news('Сессия аяқталды','Прогресс осы құрылғыда сақталды. Мәзірден шығып, JUZ40 арқылы қайта кір.','#b8392b','!')}}
+  finally{syncing=false}}
+addEventListener('visibilitychange',()=>{if(document.hidden)flushSync()});
 $('bIntro').onclick=()=>{au();playIntro(()=>toMenu())};$('aIntro').onclick=()=>{au();playIntro(()=>{toMenu();showAuth()})};
-function restoreUser(){const c=lsGet(CK);return !!(c&&setUser(c))}
-function boot(){const logged=restoreUser();toMenu();
+function restoreUser(){const c=lsGet(CK);if(c==='guest'){setUser({id:'guest',fn:'Қонақ',ln:'',cls:'',avatar:jget('himiyaGuestAv')},true);return true}
+  const me=jget(MK);if(me&&lsGet(TK)){setUser(me);api('/api/me').then(d=>{RANK=d.rank;Object.assign(USER,d.user);lsSet(MK,JSON.stringify(USER));mergeSave(d.save);whoUi();if(!G||G.demo)menuInfo()}).catch(e=>{if(e.status===401){lsSet(TK,null)}});return true}return false}
+function boot(){restoreUser();toMenu();
   const after=()=>{if(!USER)showAuth()};if(!lsGet('himiyaIntro'))playIntro(()=>{toMenu();after()});else after()}
+
+/* ================= STATUSES & BADGES ================= */
+const STATUS=[[0,'Жас зерттеуші','#7d8f6a'],[3,'Лаборант','#2f8a6a'],[8,'Химик','#2a56b0'],[15,'Аға химик','#7b4fa0'],[24,'Профессор','#b8392b'],[36,'Әлем сақтаушысы','#c79a12']];
+function myStats(){const d=(G&&!G.demo)?saveObj():readSave();const st=d?d.st:[];const built=st.filter(x=>x[1]>=2).length,stars=st.reduce((a,x)=>a+(x[1]>=2?1+x[2]:0),0),chk=d?d.chk||0:0,ok=d?d.chkOk||0:0,found=d&&d.found?d.found.length:0;
+  const regs=RG.map((_,r)=>TP.filter(t=>t.r===r).every(t=>{const x=st.find(y=>y[0]===t.id);return x&&x[1]>=2}));let unt=0;try{unt=+lsGet(UNTK)||0}catch(e){}
+  return{built,stars,chk,ok,acc:chk?Math.round(ok/chk*100):0,found,regs,unt,frames:st.filter(x=>x[1]>=1).length}}
+function statusOf(u){const b=u&&u.built!=null&&!(G&&!G.demo)?u.built:myStats().built;let i=0;STATUS.forEach((s,j)=>{if(b>=s[0])i=j});const s=STATUS[i],nx=STATUS[i+1];return{i,n:s[1],c:s[2],b,next:nx,p:nx?(b-s[0])/(nx[0]-s[0]):1}}
+const BADGES=[
+ ['first','🏗️','Алғашқы ғимарат','Бірінші ғимаратыңды салдың',s=>s.built>=1],
+ ['region','🗺️','Өлке азат етуші','Бір өлкедегі 4 ғимараттың бәрін салдың',s=>s.regs.some(Boolean)],
+ ['stars','⭐','Жұлдыз жинаушы','20 жұлдыз жинадың',s=>s.stars>=20],
+ ['aim','🎯','Мерген','Кемінде 10 тексеруде дәлдік 80%-дан жоғары',s=>s.chk>=10&&s.acc>=80],
+ ['curio','🔍','Ғажайып іздеуші','Картадан 3 химиялық ғажайып таптың',s=>s.found>=3],
+ ['table','🏰','Кесте қамалы','Кесте қамалын толық азат еттің',s=>s.regs[6]],
+ ['lab','⚗️','Ұлы зертхана','Тұманның ошағында ғимарат салдың',s=>s.st9],
+ ['unt','📝','ҰБТ шебері','ҰБТ жаттығуында 80%-дан жоғары нәтиже',s=>s.unt>=80],
+ ['hero','👑','Әлем сақтаушысы','36 ғимараттың бәрін салдың',s=>s.built>=36]];
+
+/* ================= WATERCOLOR CHARACTER ================= */
+const AV={skin:['#f7dcc0','#efc7a0','#dda97f','#bf875a','#8e5c3b'],hc:['#2a1d16','#57361f','#8a5a2b','#c98f45','#3b3b4f','#a33b2b'],
+ hair:[['short','Қысқа'],['side','Жанама'],['long','Ұзын'],['bun','Түйін'],['curly','Бұйра'],['scarf','Орамал']],
+ top:[['coat','Халат'],['hood','Худи'],['vest','Жилет'],['dress','Көйлек']],tc:['#3d6fb6','#c8432f','#2e8b57','#7b4fa0','#d08a1e','#1f8a8a','#e7e2d6','#2b2b38'],
+ pants:['#2f3e5c','#3b3b3b','#6b5440','#2f5c4a','#8a8a96'],acc:[['none','Жоқ'],['goggles','Көзілдірік-қорғаныш'],['glasses','Көзілдірік'],['flask','Колба']],eyes:['#2a1d16','#3b5a2b','#2b4a7a','#6b4a2b']};
+const AVD={skin:'#efc7a0',hair:'short',hc:'#2a1d16',top:'coat',tc:'#3d6fb6',pants:'#2f3e5c',acc:'flask',eyes:'#2a1d16'};
+let avN=0;
+function avatarSVG(a,mode){a=Object.assign({},AVD,a||{});const id='w'+(++avN),hd=mode==='head',vb=hd?'52 26 96 96':'0 0 200 360';
+  const ink='#3a2a1e',S=a.skin,H=a.hc,T=a.tc,P=a.pants,F=`url(#${id})`,E=`url(#${id}e)`;
+  const shade=c=>{const n=parseInt(c.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,f=.78;return'#'+[r,g,b].map(v=>Math.round(v*f).toString(16).padStart(2,'0')).join('')};
+  const wash=(d,c,o)=>`<path d="${d}" fill="${c}" fill-opacity="${o||.92}" filter="${F}"/><path d="${d}" fill="none" stroke="${ink}" stroke-opacity=".55" stroke-width="1.6" filter="${E}"/>`;
+  const st=hd?{c:'#2a56b0'}:statusOf(null);
+  let s=`<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" class="avsvg" aria-hidden="true"><defs>
+  <filter id="${id}" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="${4+avN%7}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter>
+  <filter id="${id}e" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/></filter>
+  <radialGradient id="${id}g" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="${T}" stop-opacity=".32"/><stop offset=".7" stop-color="${T}" stop-opacity=".12"/><stop offset="1" stop-color="${T}" stop-opacity="0"/></radialGradient></defs>`;
+  if(!hd)s+=`<ellipse cx="100" cy="190" rx="96" ry="170" fill="url(#${id}g)" filter="${F}"/><ellipse cx="100" cy="346" rx="52" ry="8" fill="#3a2a1e" fill-opacity=".18" filter="${F}"/>`;
+  else s+=`<circle cx="100" cy="74" r="48" fill="url(#${id}g)"/>`;
+  // back hair
+  if(a.hair==='long')s+=wash('M64 76 Q60 140 72 150 L128 150 Q140 140 136 76 Z',H);
+  if(a.hair==='scarf')s+=wash('M60 74 Q58 132 70 150 L130 150 Q142 132 140 74 Q100 30 60 74 Z',T);
+  if(!hd){
+   // legs & shoes
+   if(a.top!=='dress'){s+=wash('M76 232 L80 324 L98 324 L100 240 L102 240 L104 324 L122 324 L126 232 Z',P)}
+   else s+=wash('M84 250 L86 324 L96 324 L98 256 Z M104 256 L106 324 L116 324 L118 250 Z',S);
+   s+=wash('M74 322 Q74 336 98 334 L99 322 Z',ink,.85)+wash('M103 322 L104 334 Q128 336 128 322 Z',ink,.85);
+   // torso
+   if(a.top==='coat'){s+=wash('M66 138 Q100 124 134 138 L140 268 Q100 276 60 268 Z','#f4f1ea')+wash('M90 132 L100 150 L110 132 L108 236 L92 236 Z',T)+`<path d="M90 132 L84 176 L97 160 M110 132 L116 176 L103 160" fill="none" stroke="${ink}" stroke-opacity=".5" stroke-width="1.4" filter="${E}"/>`+wash('M70 214 h18 v14 h-18 Z','#e6e0d2')}
+   else if(a.top==='hood')s+=wash('M64 140 Q100 122 136 140 L134 238 Q100 244 66 238 Z',T)+wash('M78 132 Q100 150 122 132 Q120 146 100 154 Q80 146 78 132 Z',shade(T))+wash('M80 200 h40 l-4 22 h-32 Z',shade(T),.7);
+   else if(a.top==='vest')s+=wash('M66 140 Q100 124 134 140 L132 236 L68 236 Z','#f4f1ea')+wash('M66 140 Q80 132 90 132 L100 184 L110 132 Q120 132 134 140 L132 236 L68 236 Z',T);
+   else s+=wash('M66 140 Q100 124 134 140 L128 200 L150 262 Q100 274 50 262 L72 200 Z',T);
+   // arms
+   const sl=a.top==='coat'?'#f4f1ea':a.top==='vest'?'#f4f1ea':T;
+   s+=wash('M66 142 Q54 150 52 200 L50 232 L64 234 L68 200 Q70 170 74 156 Z',sl)+wash('M50 230 Q48 244 58 246 Q66 244 64 232 Z',S);
+   if(a.acc==='flask'){s+=wash('M134 142 Q148 150 150 186 L134 208 L124 198 L136 182 Q134 166 128 156 Z',sl)+wash('M124 196 Q118 206 128 210 Q136 206 134 198 Z',S);
+     s+=`<g transform="translate(128 150)"><path d="M-6 0 h12 v14 l12 26 q2 8 -6 8 h-24 q-8 0 -6 -8 l12 -26 Z" fill="#eaf4f6" fill-opacity=".55" stroke="${ink}" stroke-width="1.5" filter="${E}"/><path d="M-12 32 q12 -5 24 0 l4 9 q1 5 -5 5 h-22 q-6 0 -5 -5 Z" fill="${st.c}" fill-opacity=".85" filter="${F}"/><circle cx="-2" cy="38" r="2" fill="#fff" fill-opacity=".8"/><circle cx="4" cy="34" r="1.3" fill="#fff" fill-opacity=".8"/></g>`}
+   else s+=wash('M134 142 Q146 150 148 200 L150 232 L136 234 L132 200 Q130 170 126 156 Z',sl)+wash('M136 232 Q134 244 144 246 Q152 244 150 230 Z',S);
+  }
+  // neck + head
+  s+=wash('M91 104 L91 132 Q100 138 109 132 L109 104 Z',shade(S))+wash('M66 80 Q66 40 100 40 Q134 40 134 80 Q134 120 100 122 Q66 120 66 80 Z',S);
+  s+=`<circle cx="66" cy="84" r="6" fill="${S}" filter="${F}"/><circle cx="134" cy="84" r="6" fill="${S}" filter="${F}"/>`;
+  // face
+  s+=`<ellipse cx="86" cy="86" rx="4.2" ry="5.2" fill="${a.eyes}"/><ellipse cx="114" cy="86" rx="4.2" ry="5.2" fill="${a.eyes}"/><circle cx="87.5" cy="84" r="1.5" fill="#fff"/><circle cx="115.5" cy="84" r="1.5" fill="#fff"/>
+  <path d="M79 76 q7 -4 13 0 M108 76 q7 -4 13 0" fill="none" stroke="${H}" stroke-width="2.4" stroke-linecap="round" filter="${E}"/>
+  <circle cx="80" cy="98" r="6" fill="#e8756a" fill-opacity=".28" filter="${F}"/><circle cx="120" cy="98" r="6" fill="#e8756a" fill-opacity=".28" filter="${F}"/>
+  <path d="M92 103 q8 7 16 0" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>`;
+  // front hair
+  const hairs={short:'M64 78 Q62 38 100 36 Q140 38 136 78 Q126 58 104 56 Q84 62 64 78 Z',side:'M64 82 Q60 36 104 34 Q142 38 136 76 Q120 52 90 58 Q76 66 64 82 Z',long:'M64 84 Q60 36 100 34 Q140 36 136 84 Q132 60 100 54 Q70 58 64 84 Z',
+    bun:'M66 76 Q64 40 100 38 Q136 40 134 76 Q120 56 100 54 Q80 56 66 76 Z',curly:'M62 80 Q56 60 66 50 Q66 34 84 34 Q92 24 108 30 Q124 26 132 42 Q146 52 138 80 Q130 60 112 60 Q96 54 80 62 Q68 66 62 80 Z',scarf:'M60 92 Q56 34 100 32 Q144 34 140 92 Q136 52 100 50 Q64 52 60 92 Z'};
+  if(a.hair==='bun')s+=wash('M100 20 m-14 0 a14 13 0 1 0 28 0 a14 13 0 1 0 -28 0',H);
+  s+=wash(hairs[a.hair]||hairs.short,a.hair==='scarf'?T:H);
+  if(a.hair==='curly')s+=`<g fill="${shade(H)}" fill-opacity=".6" filter="${F}"><circle cx="72" cy="52" r="6"/><circle cx="92" cy="38" r="6"/><circle cx="114" cy="38" r="6"/><circle cx="130" cy="54" r="6"/></g>`;
+  if(a.acc==='glasses')s+=`<g fill="#ffffff" fill-opacity=".18" stroke="${ink}" stroke-width="2"><circle cx="86" cy="87" r="9"/><circle cx="114" cy="87" r="9"/></g><path d="M95 87 h10" stroke="${ink}" stroke-width="2"/>`;
+  if(a.acc==='goggles')s+=`<path d="M66 64 Q100 54 134 64" fill="none" stroke="${shade(T)}" stroke-width="6" filter="${E}"/><g fill="#9fd3e6" fill-opacity=".75" stroke="${ink}" stroke-width="2"><ellipse cx="87" cy="62" rx="10" ry="8"/><ellipse cx="113" cy="62" rx="10" ry="8"/></g><path d="M84 58 l4 3 M110 58 l4 3" stroke="#fff" stroke-width="2"/>`;
+  return s+'</svg>'}
+
+/* ================= PROFILE & RATING ================= */
+const AUTHOR={name:'Рустембек Уали Мұратұлы',photo:'img/author.jpg',rows:[['🎓','Түлек','JUZ40 EDUCATION-ның 2025 жылғы БИОХИМ комбинациясы бойынша түлегі'],['🧪','Куратор','SMART ХИМ-21 поток кураторы'],['🏛️','Оқу орны','Астана қ., Т. Шарманов атындағы Қазақ ұлттық медицина университетінің студенті'],['📚','Мамандық','Стоматология']],
+  insta:'ualirustembek',wa:'87773446005'};
+let PTAB='me',RSCOPE='all',RCACHE={};
+function openProfile(focus){if(!USER)return;closePanels();if(typeof hideTip==='function')hideTip();PTAB=focus==='rating'?'rating':'me';renderProfile(focus);if(!USER.guest)flushSync()}
+function authorCard(){return`<section class="author"><div class="ah"><img src="${AUTHOR.photo}" alt="${esc(AUTHOR.name)}" loading="lazy"><div><small class="sc">Ойын авторы</small><h3>${esc(AUTHOR.name)}</h3></div></div>
+  <ul>${AUTHOR.rows.map(r=>`<li><span>${r[0]}</span><div><small>${esc(r[1])}</small><b>${esc(r[2])}</b></div></li>`).join('')}</ul>
+  <p class="aq">Сұрақтарың болса:</p><div class="ac"><a href="https://instagram.com/${AUTHOR.insta}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>@${AUTHOR.insta}</a><a href="https://wa.me/7${AUTHOR.wa.slice(1)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 1-2.3.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.3 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.1 1.4z"/></svg>${AUTHOR.wa}</a></div></section>`}
+function renderProfile(focus){const s=myStats();s.st9=TP.filter(t=>t.r===8).some(t=>{const d=readSave()||{st:[]};const x=(G&&!G.demo?saveObj():d).st.find(y=>y[0]===t.id);return x&&x[1]>=2});
+  const st=statusOf(null),g=USER.guest;
+  const tabs=`<div class="ptabs"><button class="sc ${PTAB==='me'?'on':''}" data-p="me">Профиль</button><button class="sc ${PTAB==='rating'?'on':''}" data-p="rating">Рейтинг</button></div>`;
+  let body='';
+  if(PTAB==='me'){
+    const rk=RANK&&!g?`<div class="rk"><div><small>Жалпы рейтинг</small><b>#${RANK.all}</b><span>${RANK.total} оқушы</span></div><div><small>Сыныбымда</small><b>${RANK.cls?'#'+RANK.cls:'—'}</b><span>${RANK.cls?RANK.clsTot+' оқушы':'сыныпты таңда'}</span></div><div><small>Ұпай</small><b>${USER.score||0}</b><span>рейтинг ұпайы</span></div></div>`:
+      g?`<p class="hint">Қонақ режимінде рейтингке кірмейсің. JUZ40 аккаунтымен кірсең, нәтижең ортақ рейтингке түседі.</p>`:`<p class="hint">Рейтинг серверден жүктелуде…</p>`;
+    body=`<div class="phero" style="--sc:${st.c}"><div class="pav">${avatarSVG(USER.avatar)}<button class="go sc" id="pEdit">Кейіпкерді өзгерту</button></div>
+      <div class="pinfo"><h2>${esc(fullName(USER))}</h2><div class="pcls">${g?'Қонақ режимі':`<label>Сынып: <select id="pCls"><option value="">таңда</option>${['7','8','9','10','11','Түлек'].map(c=>`<option ${USER.cls===c?'selected':''}>${c}</option>`).join('')}</select></label>`}</div>
+      <div class="ribbon"><span class="rseal">${st.i+1}</span><div><small>Статус</small><b>${st.n}</b></div></div>
+      <div class="pbar"><i style="width:${Math.round(st.p*100)}%"></i></div><p class="pnext">${st.next?`Келесі статус «${st.next[1]}» — ${st.next[0]} ғимаратта (қазір ${s.built})`:'Ең жоғары статус!'}</p>
+      <div class="pstats"><div><b>${s.built}/${TP.length}</b><small>ғимарат</small></div><div><b>${s.stars}</b><small>жұлдыз</small></div><div><b>${s.chk?s.acc+'%':'—'}</b><small>дәлдік</small></div><div><b>${s.found}</b><small>ғажайып</small></div></div></div></div>
+      ${rk}<h3 class="psec">Статустар жолы</h3><div class="sline">${STATUS.map((x,i)=>`<div class="${i<=st.i?'on':''}" style="--c:${x[2]}"><i>${i+1}</i><b>${x[1]}</b><small>${x[0]} ғимарат</small></div>`).join('')}</div>
+      <h3 class="psec">Белгілер</h3><div class="badges">${BADGES.map(b=>{const ok=b[4](s);return`<div class="bdg ${ok?'ok':''}"><span>${b[1]}</span><b>${b[2]}</b><small>${b[3]}</small></div>`}).join('')}</div>
+      <div id="avEd"></div>${authorCard()}`;
+  }else{
+    body=`<div class="rscope"><button class="${RSCOPE==='all'?'on':''}" data-s="all">Жалпы</button><button class="${RSCOPE==='cls'?'on':''}" data-s="cls" ${USER.cls?'':'disabled'}>${USER.cls?clsTxt(USER.cls):'Менің сыныбым'}</button></div><div id="rList" class="rlist2"><p class="hint">Жүктелуде…</p></div>${authorCard()}`;
+  }
+  showModal(`<div class="phead"><div class="kick sc">Химия әлемі</div><button class="x" id="pX" aria-label="Жабу">×</button></div>${tabs}<div class="pbody">${body}</div>`,false,'prof');
+  $('pX').onclick=closeModal;$('modal').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{PTAB=b.dataset.p;renderProfile()});
+  if(PTAB==='me'){$('pEdit').onclick=()=>editAvatar();const c=$('pCls');if(c)c.onchange=()=>{USER.cls=c.value;lsSet(MK,JSON.stringify(USER));flushSync({cls:c.value}).then(()=>{if(PTAB==='me'&&modal)renderProfile()});whoUi()};
+    if(focus==='cls'&&c){c.focus();news('Сыныбыңды таңда','Профильде сыныбыңды көрсетсең, сыныптастарыңмен рейтингте жарысасың.','#2c5649','★')}}
+  else{$('modal').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{RSCOPE=b.dataset.s;renderProfile()});loadRating()}}
+async function loadRating(){const key=RSCOPE==='cls'?USER.cls:'',el=$('rList');if(!el)return;
+  const draw=d=>{if(!$('rList'))return;const meId=USER.id;let rows=d.list.map((u,i)=>rrow(u,i+1,u.id===meId)).join('');
+    if(d.me&&!d.list.some(u=>u.id===meId)&&!USER.guest)rows+=`<div class="rsep">…</div>`+rrow(Object.assign({},USER,{built:myStats().built}),RSCOPE==='cls'?d.me.rank.cls:d.me.rank.all,true);
+    $('rList').innerHTML=rows||'<p class="hint">Әзірге ешкім жоқ. Бірінші болып ғимарат сал!</p>'};
+  if(RCACHE[key])draw(RCACHE[key]);
+  try{const d=await api('/api/rating'+(key?'?cls='+encodeURIComponent(key):''));RCACHE[key]=d;if(d.me)RANK=d.me.rank;draw(d)}catch(e){if(!RCACHE[key]&&$('rList'))$('rList').innerHTML=`<p class="hint">${esc(e.message)}</p>`}}
+function rrow(u,n,me){const st=STATUS.reduce((a,x)=>u.built>=x[0]?x:a,STATUS[0]),md=n<=3?['🥇','🥈','🥉'][n-1]:'';
+  return`<div class="rr ${me?'me':''}"><span class="rn">${md||n}</span><span class="ra">${avatarSVG(u.avatar,'head')}</span><div class="rt"><b>${esc(fullName(u))}${me?' (сен)':''}</b><small style="color:${st[2]}">${st[1]}${u.cls?' · '+clsTxt(u.cls):''}</small></div><div class="rv"><b>${u.score||0}</b><small>${u.built}/36 · ${u.stars}★</small></div></div>`}
+function editAvatar(){const a=Object.assign({},AVD,USER.avatar||{}),box=$('avEd');if(!box)return;
+  const sw=(k,list)=>`<div class="avrow"><small>${{skin:'Тері',hc:'Шаш түсі',tc:'Киім түсі',pants:'Шалбар',eyes:'Көз'}[k]}</small><div>${list.map(c=>`<button class="swc ${a[k]===c?'on':''}" data-k="${k}" data-v="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}</div></div>`;
+  const ch=(k,list,l)=>`<div class="avrow"><small>${l}</small><div>${list.map(([v,n])=>`<button class="chp ${a[k]===v?'on':''}" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div></div>`;
+  const draw=()=>{box.innerHTML=`<div class="aved"><div class="avprev">${avatarSVG(a)}</div><div class="avopts">${ch('hair',AV.hair,'Шаш үлгісі')}${sw('hc',AV.hc)}${sw('skin',AV.skin)}${sw('eyes',AV.eyes)}${ch('top',AV.top,'Киім')}${sw('tc',AV.tc)}${sw('pants',AV.pants)}${ch('acc',AV.acc,'Аксессуар')}
+    <div class="row2"><button class="go sc" id="avNo">Бас тарту</button><button class="go sc" id="avOk">Сақтау</button></div></div></div>`;
+    box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{a[b.dataset.k]=b.dataset.v;draw()});
+    $('avNo').onclick=()=>{box.innerHTML=''};$('avOk').onclick=()=>{USER.avatar=a;if(USER.guest)lsSet('himiyaGuestAv',JSON.stringify(a));else{lsSet(MK,JSON.stringify(USER));flushSync({avatar:a})}whoUi();renderProfile()}};
+  draw();box.scrollIntoView({behavior:'smooth',block:'start'})}
+
+$('bProf').onclick=()=>{au();openProfile()};
 
 /* ================= LOOP ================= */
 let last=performance.now(),uiT=0,looping=false;
@@ -2426,7 +2673,7 @@ function frame(ts){if(!document.hidden&&(!INTRO||SW>=700||ts-last>=30))step(ts);
 setInterval(()=>{const now=performance.now();if(!document.hidden&&looping&&now-last>140)step(now)},70);
 function step(ts){looping=true;const dt=Math.max(0,Math.min(.05,(ts-last)/1000));last=ts;CLK+=dt;DT=dt;
   if(G){simW(dt);G.stations.forEach(s=>{if(s.hold)return;if(s.born<1)s.born=Math.min(1,s.born+dt*1.1);if(s.stage>=2&&s.rv<1)s.rv=Math.min(1,s.rv+dt*.6);if(s.pop>0)s.pop=Math.max(0,s.pop-dt*1.4)});
-    if(INTRO)introStep(dt);if(CINE)cineStep(dt);if(!cam.manual&&!G.demo)fitCam(false);if(G.demo&&!INTRO)fitCam(false);const f=1-Math.exp(-dt*2.6);
+    if(INTRO)introStep(dt);if(CINE)cineStep(dt);if(!cam.manual&&!G.demo)fitCam(false);if(G.demo&&!INTRO){fitCam(false);if(!RM){cam.tx+=Math.sin(CLK*.07)*SW*.035/cam.ts;cam.ty+=Math.sin(CLK*.053+1)*SH*.03/cam.ts;cam.ts*=1+.025*Math.sin(CLK*.06)}}const f=1-Math.exp(-dt*2.6);
     if(Math.abs(cam.ts-cam.s)<.0008&&Math.abs(cam.tx-cam.x)<.3&&Math.abs(cam.ty-cam.y)<.3){cam.s=cam.ts;cam.x=cam.tx;cam.y=cam.ty}else{cam.s+=(cam.ts-cam.s)*f;cam.x+=(cam.tx-cam.x)*f;cam.y+=(cam.ty-cam.y)*f}
     toasts.forEach(t=>t.life-=dt);toasts=toasts.filter(t=>t.life>0);mols.forEach(m=>m.life-=dt);mols=mols.filter(m=>m.life>0);waves.forEach(w=>w.t+=dt);waves=waves.filter(w=>w.t<1.4);
     parts.forEach(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=160*dt*p.m;p.vx*=.98});parts=parts.filter(p=>p.life>0);

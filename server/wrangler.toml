@@ -1,0 +1,11 @@
+name = "himiya-alemi"
+main = "src/index.js"
+compatibility_date = "2025-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "himiya-alemi"
+database_id = "8155db45-93af-4d37-a245-a1c570ba311b"
+
+[triggers]
+crons = ["0 3 * * *"]

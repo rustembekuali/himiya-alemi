@@ -462,6 +462,7 @@ body.intro #menu,body.intro #auth{display:none}
 .ititle p{font-size:clamp(20px,3vw,30px);font-style:italic;margin:0 0 28px;text-shadow:0 2px 10px rgba(0,0,0,.8)}
 .ititle .mbtn{text-align:center;padding:15px 34px;font-size:19px}.ititle .mbtn::before,.ititle .mbtn::after{display:none}
 @keyframes fadeIn{from{opacity:0}}
+.istart{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(18,12,7,.35);cursor:default}.istart.hide{display:none}.istart .mbtn{text-align:center;padding:16px 34px;font-size:20px;box-shadow:0 6px 24px rgba(0,0,0,.5)}.istart .mbtn::before,.istart .mbtn::after{display:none}.istart small{color:#f6eed8;font-style:italic;font-size:15px;text-shadow:0 2px 8px rgba(0,0,0,.8)}
 .idots{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:8px}
 .idots i{width:8px;height:8px;border-radius:50%;background:rgba(246,238,216,.3);transition:all .4s}.idots i.done{background:rgba(246,238,216,.7)}.idots i.on{background:var(--gold2);width:24px;border-radius:4px}
 .iskip{position:absolute;top:max(16px,env(safe-area-inset-top));right:18px;padding:8px 16px;border-radius:20px;border:1px solid rgba(246,238,216,.5);background:rgba(18,12,7,.5);color:#f6eed8;font-size:15px;cursor:pointer}
@@ -555,6 +556,7 @@ body.intro #menu,body.intro #auth{display:none}
     <p>Тоғыз өлкені азат етіп, тұманның ошағы — Ұлы зертханаға жет. Мен саған сенемін.</p><cite>— Ұстаз Ақыл</cite></div>
   </div>
   <div class="ititle hide" id="iTit"><h1>Химия <i>әлемі</i></h1><div class="rule"></div><p>Әлемді қайта тұрғыз</p><button class="mbtn pri sc" id="iGo">Саяхатты бастау</button></div>
+  <div class="istart hide" id="iStart"><button class="mbtn pri sc" id="iPlay">▶ Интроны бастау</button><small>Дыбысты қосып тыңдаңыз</small></div>
   <div class="idots" id="iDots"></div>
   <button class="iskip sc" id="iSkip">Өткізу ›</button>
 </div>
@@ -1924,34 +1926,48 @@ $('cine').onclick=()=>{if(CINE&&CINE.t>1.2)endCine()};
 /* ================= INTRO ================= */
 let INTRO=null;
 const ISC=[
- {d:5.2,k:'Бір кездері…',p:'Химия әлемі гүлденіп тұрды. Зауыттар жұмыс істеп, көлдер жарқырап, тұрғындар әр формуланы жатқа білетін.'},
- {d:5.6,k:'Бір күні',p:'Таулардың арғы жағынан сұр тұман — «Ұмыт» келді. Ол тиген жерде формулалар ұмытылып, түстер өше бастады.'},
- {d:5.6,k:'Әлем сызбаға айналды',p:'Зауыттар тоқтады, тұрғындар кетті. Химия әлемінен тек қарындашпен салынған бос сызба ғана қалды.'},
- {d:13,letter:1},
+ {d:7,k:'Бір кездері…',p:'Химия әлемі гүлденіп тұрды. Зауыттар жұмыс істеп, көлдер жарқырап, тұрғындар әр формуланы жатқа білетін.'},
+ {d:7.5,k:'Бір күні',p:'Таулардың арғы жағынан сұр тұман — «Ұмыт» келді. Ол тиген жерде формулалар ұмытылып, түстер өше бастады.'},
+ {d:7,k:'Әлем сызбаға айналды',p:'Зауыттар тоқтады, тұрғындар кетті. Химия әлемінен тек қарындашпен салынған бос сызба ғана қалды.'},
+ {d:16,letter:1},
  {d:0,title:1}];
-function itone(fs,dur,type){if(!AC||muted)return;try{const t=AC.currentTime,gn=AC.createGain();gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(.05,t+.4);gn.gain.exponentialRampToValueAtTime(.0008,t+dur);gn.connect(AC.destination);
+/* voiceover: track 0 = scenes 0–2 (scene starts at IAB seconds), track 1 = mentor letter, track 2 = title */
+const IAS=['audio/intro-1.mp3','audio/intro-2.mp3','audio/intro-3.mp3'],IAB=[0,10.4,23],IAU=[null,null,null];
+function iaud(n){let a=IAU[n];if(!a){a=IAU[n]=new Audio(IAS[n]);a.preload='auto';a.onerror=()=>{if(INTRO)INTRO.na=1}}return a}
+function iplay(n,t){if(!INTRO||!INTRO.snd||INTRO.na)return;const a=iaud(n);try{a.currentTime=t||0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>{if(INTRO)INTRO.na=1})}
+function ipause(n){const a=IAU[n];if(a)a.pause()}
+function istop(){IAU.forEach(a=>{if(a)a.pause()})}
+function iunlock(){IAS.forEach((_,n)=>{const a=iaud(n);if(n===0)return;a.muted=true;const p=a.play();const r=()=>{a.pause();a.muted=false;try{a.currentTime=0}catch(e){}};if(p&&p.then)p.then(r,r);else r()})}
+function itone(fs,dur,type){if(!AC||muted)return;try{const t=AC.currentTime,gn=AC.createGain();gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(.03,t+.4);gn.gain.exponentialRampToValueAtTime(.0008,t+dur);gn.connect(AC.destination);
   fs.forEach(f=>{const o=AC.createOscillator();o.type=type||'sine';o.frequency.value=f;o.connect(gn);o.start(t);o.stop(t+dur+.1)})}catch(e){}}
-function playIntro(done){closePanels();hideTip();clearNews();closeModal();
-  INTRO={i:-1,t:0,done,ct:0};const el=$('intro');el.className='';$('menu').classList.add('hide');$('auth').classList.add('hide');document.body.classList.add('intro');
+function playIntro(done,gesture){closePanels();hideTip();clearNews();closeModal();istop();
+  INTRO={i:-1,t:0,done,ct:0,snd:!muted,na:0,wait:0,et:0};const el=$('intro');el.className='';$('menu').classList.add('hide');$('auth').classList.add('hide');document.body.classList.add('intro');
   G=newState({demo:true,seed:20261208});setWorld();initStations();G.stations.forEach((s,i)=>{s.stage=2;s.lv=(i*7)%4;s.rv=1;s.born=1});G.unl=RG.length;walkers=[];syncWalkers(true);toasts=[];parts=[];mols=[];waves=[];
   TILT=0;cv.style.filter='';cam.manual=true;cam.x=cam.tx=CX0;cam.y=cam.ty=CY0+40;cam.s=cam.ts=Math.min(SW/(WW*.82),SH/(WH*.86))*.95;cam.ts*=1.25;
-  $('iDots').innerHTML=ISC.map(()=>'<i></i>').join('');introGo(0)}
-function introGo(i){const I=INTRO;if(!I)return;I.i=i;I.t=0;const sc=ISC[i],el=$('intro');
+  $('iDots').innerHTML=ISC.map(()=>'<i></i>').join('');$('iLet').classList.add('hide');$('iTit').classList.add('hide');$('iCap').classList.remove('on');
+  if(INTRO.snd){iaud(0);if(gesture){iunlock();introGo(0)}else{INTRO.wait=1;$('iStart').classList.remove('hide')}}else introGo(0)}
+function introGo(i,fromAudio){const I=INTRO;if(!I)return;const prev=I.i;I.i=i;I.t=0;I.et=0;const sc=ISC[i],el=$('intro');$('iStart').classList.add('hide');
   $('iDots').querySelectorAll('i').forEach((d,j)=>d.className=j<i?'done':j===i?'on':'');
   el.classList.toggle('fog',i>=1);el.classList.toggle('dim',i>=3);$('iLet').classList.toggle('hide',!sc.letter);$('iTit').classList.toggle('hide',!sc.title);$('iSkip').classList.toggle('hide',!!sc.title);
   const cap=$('iCap');cap.classList.remove('on');if(sc.k){setTimeout(()=>{if(INTRO&&INTRO.i===i){$('iK').textContent=sc.k;$('iP').textContent=sc.p;cap.classList.add('on')}},250)}
+  if(i===0){itone([261.6,329.6,392,523.3],4.5);iplay(0,0)}
   if(i===1){cv.style.filter='grayscale(.85) sepia(.25) brightness(.88)';itone([110,164.8,196],5,'triangle')}
-  if(i===0)itone([261.6,329.6,392,523.3],4.5);
   if(i===2)itone([98,146.8,174.6],5,'triangle');
-  if(i===3){itone([220,277.2,329.6],6);G.stations.forEach(s=>{s.stage=0;s.rv=0});walkers=[];pathsKey=''}
-  if(i===4){itone([196,246.9,293.7,392],6);cam.tx=CX0;cam.ty=CY0+40}}
-function introStep(dt){const I=INTRO,sc=ISC[I.i];I.t+=dt;cam.ts*=1+dt*.018;
+  if((i===1||i===2)&&!fromAudio&&I.snd&&!I.na&&IAU[0]){const a=IAU[0];if(!a.paused&&a.currentTime<IAB[i])try{a.currentTime=IAB[i]}catch(e){}}
+  if(i===3){ipause(0);iplay(1,0);itone([220,277.2,329.6],6);G.stations.forEach(s=>{s.stage=0;s.rv=0});walkers=[];pathsKey=''}
+  if(i===4){ipause(1);iplay(2,0);itone([196,246.9,293.7,392],6);cam.tx=CX0;cam.ty=CY0+40}}
+function introStep(dt){const I=INTRO;if(I.wait||I.i<0)return;const sc=ISC[I.i];I.t+=dt;if(I.i<3)cam.ts*=1+dt*.007;
   if(I.i===1){G.stations.forEach(s=>{s.rv=Math.max(.25,s.rv-dt*.16)});if(walkers.length&&R()<dt*9)walkers.pop()}
-  if(I.i===2){I.ct-=dt;if(I.ct<=0){I.ct=.13;const b=G.stations.filter(s=>s.stage>=2);if(b.length){const s=pk(b);s.stage=0;s.rv=0;burst(s.x,s.y-40,'#9a9286',16,70);if(walkers.length)walkers.length=Math.max(0,walkers.length-3);pathsKey=''}}}
+  if(I.i===2){I.ct-=dt;if(I.ct<=0){I.ct=.2;const b=G.stations.filter(s=>s.stage>=2);if(b.length){const s=pk(b);s.stage=0;s.rv=0;burst(s.x,s.y-40,'#9a9286',16,70);if(walkers.length)walkers.length=Math.max(0,walkers.length-3);pathsKey=''}}}
+  if(I.snd&&!I.na){
+    if(I.i<3&&IAU[0]){const a=IAU[0],t=a.currentTime,tg=t>=IAB[2]?2:t>=IAB[1]?1:0;if(tg>I.i){introGo(tg,true);return}if(a.ended){I.et+=dt;if(I.et>.7)introGo(3)}return}
+    if(I.i===3&&IAU[1]){if(IAU[1].ended){I.et+=dt;if(I.et>.9)introGo(4)}return}
+    if(I.i===4)return}
   if(sc.d&&I.t>=sc.d)introGo(I.i+1)}
-function endIntro(){if(!INTRO)return;const d=INTRO.done;INTRO=null;try{localStorage.setItem('himiyaIntro','1')}catch(e){}
-  $('intro').classList.add('hide');document.body.classList.remove('intro');cv.style.filter='';$('iCap').classList.remove('on');if(d)d();else toMenu()}
-$('intro').onclick=e=>{if(!INTRO||e.target.closest('button'))return;const sc=ISC[INTRO.i];if(!sc.title)introGo(INTRO.i+1)};
+function endIntro(){if(!INTRO)return;const d=INTRO.done;INTRO=null;istop();try{localStorage.setItem('himiyaIntro','1')}catch(e){}
+  $('intro').classList.add('hide');$('iStart').classList.add('hide');document.body.classList.remove('intro');cv.style.filter='';$('iCap').classList.remove('on');if(d)d();else toMenu()}
+$('intro').onclick=e=>{if(!INTRO||INTRO.wait||e.target.closest('button'))return;const sc=ISC[INTRO.i];if(!sc.title)introGo(INTRO.i+1)};
+$('iPlay').onclick=()=>{if(!INTRO)return;au();INTRO.wait=0;iplay(0,0);iunlock();introGo(0)};
 $('iSkip').onclick=endIntro;$('iGo').onclick=()=>{au();endIntro()};
 
 /* ================= STUDENT ACCOUNTS (device-local) ================= */
@@ -1982,10 +1998,10 @@ $('aF2').onsubmit=async e=>{e.preventDefault();au();const fn=$('rF').value.trim(
   lsSet(UK,JSON.stringify(us));['rP','rP2'].forEach(i=>$(i).value='');loginDone(l,true)};
 function loginDone(l,isNew){setUser(l);$('auth').classList.add('hide');toMenu();if(isNew)setTimeout(()=>news('Қош келдің, '+USER.fn+'!','Ұстаз Ақыл сені күтіп тұр. «Әлемді бастау» батырмасын бас.','#2c5649','★'),300)}
 $('bOut').onclick=()=>{saveG();USER=null;SAVEK='-';UNTK='-';lsSet(CK,null);whoUi();clearNews();showAuth(1)};
-$('bIntro').onclick=()=>{au();playIntro(()=>toMenu())};$('aIntro').onclick=()=>{au();playIntro(()=>{toMenu();showAuth()})};
+$('bIntro').onclick=()=>{au();playIntro(()=>toMenu(),true)};$('aIntro').onclick=()=>{au();playIntro(()=>{toMenu();showAuth()},true)};
 function restoreUser(){const c=lsGet(CK);return !!(c&&setUser(c))}
 function boot(){const logged=restoreUser();toMenu();
-  const after=()=>{if(!USER)showAuth()};if(!lsGet('himiyaIntro'))playIntro(()=>{toMenu();after()});else after()}
+  const after=()=>{if(!USER)showAuth()};if(!lsGet('himiyaIntro'))playIntro(()=>{toMenu();after()},false);else after()}
 
 /* ================= LOOP ================= */
 let last=performance.now(),uiT=0,looping=false;

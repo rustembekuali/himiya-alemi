@@ -406,6 +406,70 @@ details.trap p{margin:6px 0 2px;font-size:16px}
   .lead{font-size:17px}
   .stg li{font-size:11px}
 }
+/* ===== accounts / who ===== */
+#who{position:absolute;top:max(18px,env(safe-area-inset-top));right:clamp(16px,4vw,48px);display:flex;align-items:center;gap:10px;padding:7px 8px 7px 7px;border:1px solid #8c6d30;border-radius:40px;background:rgba(246,236,210,.94);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+#who .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#2c5649;color:var(--gold2);font:700 17px "Alegreya SC",serif;border:1px solid #c9a65a}
+#who b{display:block;font-size:15px;line-height:1.1}#who small{font-size:12px;color:var(--muted)}
+#who button{margin-left:4px;padding:6px 12px;border-radius:20px;border:1px solid #8c6d30;background:#efe0b6;color:var(--ink);font-size:13px;cursor:pointer}
+#auth{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at center,rgba(24,16,9,.55),rgba(24,16,9,.88));overflow:auto}
+.acard{width:min(520px,100%);padding:26px clamp(18px,4vw,34px) 20px;background:linear-gradient(#fbf4df,#f1e2b8);border:1px solid #8c6d30;border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 0 0 5px rgba(255,255,255,.35);color:var(--ink);animation:pop .35s ease-out}
+.acard h1{margin:0;font-size:clamp(36px,6vw,52px);line-height:1;text-align:center}.acard h1 i{color:#a8762a;font-weight:400}
+.asub{text-align:center;font-style:italic;margin:6px 0 16px;color:#5a4a32}
+.atabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid #8c6d30;border-radius:4px;overflow:hidden;margin-bottom:16px}
+.atabs button{padding:10px;border:0;background:#ecdcae;color:#5a4a32;font-size:16px;cursor:pointer}.atabs button.on{background:#2c5649;color:var(--gold2)}
+.acard form{display:grid;gap:12px}.acard label{display:grid;gap:4px;font-weight:700;font-size:14px;color:#4a3a24}
+.acard input,.acard select{font:inherit;font-size:17px;padding:10px 12px;border:1px solid #a88a4c;border-radius:4px;background:#fffaf0;color:var(--ink);min-width:0;width:100%}
+.acard input:focus,.acard select:focus{outline:2px solid #2c5649;outline-offset:1px}
+.a2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.aerr{min-height:1.2em;margin:0;color:#b8392b;font-weight:700;font-size:14px}
+.acard .mbtn{text-align:center;padding-left:18px}.acard .mbtn::before,.acard .mbtn::after{display:none}
+.anote{font-size:13px;color:#6a5a3e;margin:14px 0 6px;line-height:1.4}
+.alink{background:none;border:0;color:#2c5649;font-weight:700;cursor:pointer;padding:4px 0;font-size:14px}
+#aUs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:#6a5a3e}#aUs:empty{display:none}
+#aUs button{padding:5px 10px;border-radius:14px;border:1px solid #a88a4c;background:#fff6dc;cursor:pointer;font:inherit;font-size:13px;color:var(--ink)}
+/* ===== cinema ===== */
+#cine{position:fixed;inset:0;z-index:12;cursor:pointer}
+#cine .lb{position:absolute;left:0;right:0;height:0;background:#120c07;transition:height .6s cubic-bezier(.3,.7,.2,1)}
+#cine .lb.t{top:0}#cine .lb.b{bottom:0}body.cine #cine .lb{height:min(11vh,90px)}
+.ccap{position:absolute;left:50%;bottom:calc(min(11vh,90px) + 18px);transform:translate(-50%,14px);opacity:0;transition:opacity .5s,transform .5s;text-align:center;padding:10px 26px 12px;background:rgba(251,244,223,.96);border:1px solid #8c6d30;border-top:4px solid var(--cc,#c9a65a);border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:min(560px,92vw)}
+#cine.cap .ccap{opacity:1;transform:translate(-50%,0)}
+.ccap b{display:block;font-size:clamp(22px,3.4vw,32px);color:var(--ink);line-height:1.1}.ccap span{display:block;margin-top:4px;font-style:italic;color:#5a4a32}
+#cine.big .ccap b{color:#7a4f12}
+.ctap{position:absolute;right:18px;bottom:calc(min(11vh,90px) - 26px);color:#cdbb94;font-size:12px;opacity:0;transition:opacity .4s .8s}body.cine .ctap{opacity:.8}
+body.cine #top,body.cine #chips,body.cine #tray,body.cine #hint,body.cine #bFit,body.cine #newsW,body.cine #sc,body.cine #tip{opacity:0;pointer-events:none;transition:opacity .4s}
+#top,#chips,#tray,#hint,#bFit,#newsW{transition:opacity .4s}
+/* ===== intro ===== */
+#intro{position:fixed;inset:0;z-index:40;overflow:hidden;cursor:pointer;background:radial-gradient(ellipse at center,transparent 45%,rgba(18,12,7,.75))}
+body.intro #menu,body.intro #auth{display:none}
+#cv{transition:filter 3.2s ease}
+.fogL{position:absolute;inset:-20%;opacity:0;transition:opacity 3.5s ease;pointer-events:none}
+#intro.fog .fogL{opacity:1}#intro.dim .icap{opacity:0;transition:opacity .25s}#intro.dim .fogL{opacity:.7}
+.fogL i{position:absolute;width:70%;height:70%;border-radius:50%;background:radial-gradient(closest-side,rgba(205,200,190,.75),rgba(190,185,175,.35) 55%,transparent);filter:blur(8px);animation:fogd 16s ease-in-out infinite alternate}
+.fogL i:nth-child(1){left:-10%;top:5%}.fogL i:nth-child(2){left:40%;top:-5%;animation-duration:19s;animation-delay:-4s}.fogL i:nth-child(3){left:10%;top:45%;animation-duration:22s;animation-delay:-9s}.fogL i:nth-child(4){left:50%;top:40%;animation-duration:17s;animation-delay:-2s}
+@keyframes fogd{from{transform:translate(-6%,2%) scale(1)}to{transform:translate(8%,-4%) scale(1.15)}}
+.icap{position:absolute;left:50%;bottom:clamp(60px,12vh,120px);transform:translate(-50%,16px);width:min(720px,90vw);text-align:center;opacity:0;transition:opacity .9s,transform .9s;color:#f6eed8;text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.9)}
+.icap.on{opacity:1;transform:translate(-50%,0)}
+.icap b{display:block;font-size:clamp(15px,2vw,19px);letter-spacing:.14em;color:var(--gold2);margin-bottom:8px}
+.icap p{margin:0;font-size:clamp(20px,2.7vw,30px);line-height:1.35;font-style:italic}
+.iletter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-1.2deg);width:min(600px,92vw);max-height:86vh;overflow:auto;display:flex;gap:18px;padding:26px clamp(18px,3vw,30px);background:linear-gradient(#fbf4df,#efdfb2);border:1px solid #8c6d30;border-radius:4px;box-shadow:0 24px 60px rgba(0,0,0,.6);color:var(--ink);animation:letterIn 1.1s cubic-bezier(.2,.8,.2,1);cursor:default}
+@keyframes letterIn{from{opacity:0;transform:translate(-50%,-40%) rotate(-6deg) scale(.9)}}
+.ibook{flex:none;align-self:flex-start;filter:drop-shadow(0 0 14px rgba(243,212,124,.95));animation:glow 2.4s ease-in-out infinite alternate}
+@keyframes glow{to{filter:drop-shadow(0 0 26px rgba(243,212,124,1))}}
+.ltxt b{display:block;font-size:24px;margin-bottom:6px}.ltxt p{margin:0 0 9px;font-size:clamp(16px,1.9vw,18px);line-height:1.45}.ltxt cite{display:block;text-align:right;font-style:italic;font-weight:700;color:#5a4a32}
+.ititle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#f6eed8;background:radial-gradient(ellipse at center,rgba(18,12,7,.35),rgba(18,12,7,.7));animation:fadeIn 1.4s ease}
+.ititle h1{font-size:clamp(54px,10vw,120px);margin:0;line-height:1;text-shadow:0 4px 24px rgba(0,0,0,.8)}.ititle h1 i{color:var(--gold);font-weight:400}
+.ititle .rule{width:min(420px,70vw);height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:14px 0}
+.ititle p{font-size:clamp(20px,3vw,30px);font-style:italic;margin:0 0 28px;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.ititle .mbtn{text-align:center;padding:15px 34px;font-size:19px}.ititle .mbtn::before,.ititle .mbtn::after{display:none}
+@keyframes fadeIn{from{opacity:0}}
+.idots{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:8px}
+.idots i{width:8px;height:8px;border-radius:50%;background:rgba(246,238,216,.3);transition:all .4s}.idots i.done{background:rgba(246,238,216,.7)}.idots i.on{background:var(--gold2);width:24px;border-radius:4px}
+.iskip{position:absolute;top:max(16px,env(safe-area-inset-top));right:18px;padding:8px 16px;border-radius:20px;border:1px solid rgba(246,238,216,.5);background:rgba(18,12,7,.5);color:#f6eed8;font-size:15px;cursor:pointer}
+.fin{text-align:center}.fin p{font-size:17px;line-height:1.45}.fin blockquote{margin:12px auto 18px;max-width:30em;font-style:italic;font-size:18px}.fin cite{display:block;margin-top:6px;font-weight:700}
+#chips{grid-template-columns:repeat(2,60px);gap:6px}.chip{width:60px;height:66px}
+@media(max-width:700px){.chip{width:34px;height:42px;padding:2px 1px 2px 8px}.chip b{font-size:11px;margin-top:9px}.chip svg{width:15px;height:15px}.chip .rn{left:7px;top:2px;font-size:9px}#chips{gap:3px;max-width:calc(100% - 20px);flex-wrap:nowrap}
+  #who{position:relative;top:auto;right:auto;align-self:stretch;margin:0 0 4px;justify-content:flex-start}#who button{margin-left:auto}.a2{grid-template-columns:1fr}.iletter{flex-direction:column;gap:6px}.ibook svg{width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){.fogL i,.ibook{animation:none}}
 </style>
 </head>
 <body class="inmenu">
@@ -413,9 +477,10 @@ details.trap p{margin:6px 0 2px;font-size:16px}
 <div id="vig"></div>
 
 <div id="menu">
+  <div id="who" class="hide"><span class="av" id="whoA">?</span><div><b id="whoN"></b><small id="whoC"></small></div><button id="bOut" class="sc">Шығу</button></div>
   <h1>Химия <i>әлемі</i></h1>
   <div class="rule"></div>
-  <p class="tag">Есеп шығар — өз әлеміңді құр. Әр меңгерген тақырып картаңа бір ғимарат қосады, ал салынған ғимараттар маңында тұрғындар өмір сүреді.</p>
+  <p class="tag">«Ұмыт» тұманы Химия әлемін сұр сызбаға айналдырды. Формулаларды қайта меңгер: әр тақырып бір ғимаратты тұрғызып, әлемге түс пен тұрғындарды қайтарады.</p>
   <div class="mb">
     <button class="mbtn pri sc" id="bNew">Әлемді бастау</button>
     <button class="mbtn sc hide" id="bReset">Жаңа әлем</button>
@@ -423,8 +488,9 @@ details.trap p{margin:6px 0 2px;font-size:16px}
     <div class="mdesc">10 сұрақ, әрқайсысына 45 секунд. Нағыз емтихандағыдай.</div>
     <button class="mbtn sc" id="bHelp0">Қалай ойнаймыз</button>
     <button class="mbtn sc" id="bBook0">Формулалар кітабы</button>
+    <button class="mbtn sc" id="bIntro">Сюжет: интроны көру</button>
   </div>
-  <div class="foot">6 өлке · 24 тақырып · ҰБТ химиясы. <span id="best"></span></div>
+  <div class="foot">9 өлке · 36 тақырып · ҰБТ химиясы · Химлаб сұрақтарымен. <span id="best"></span></div>
 </div>
 
 <div id="top" class="hide">
@@ -456,6 +522,42 @@ details.trap p{margin:6px 0 2px;font-size:16px}
 </div>
 <div id="sc" class="pnl hide"></div>
 <div id="tip" class="hide"><p id="tipT"></p><button id="tipB" class="sc">Түсіндім</button></div>
+<div id="cine" class="hide"><i class="lb t"></i><i class="lb b"></i><div class="ccap"><b class="sc" id="cK"></b><span id="cS"></span></div><small class="ctap">Жалғастыру үшін бас</small></div>
+<div id="auth" class="hide"><div class="acard">
+  <h1>Химия <i>әлемі</i></h1>
+  <p class="asub">Әр оқушының өз әлемі бар. Кір немесе тіркел.</p>
+  <div class="atabs"><button type="button" id="aT1" class="sc on">Кіру</button><button type="button" id="aT2" class="sc">Тіркелу</button></div>
+  <form id="aF1" autocomplete="on">
+    <label>Логин<input id="aL" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24"></label>
+    <label>Құпиясөз<input id="aP" name="password" type="password" autocomplete="current-password" maxlength="64"></label>
+    <div id="aUs"></div>
+    <p class="aerr" id="aE1" role="alert"></p>
+    <button class="mbtn pri sc" type="submit">Кіру</button>
+  </form>
+  <form id="aF2" class="hide" autocomplete="on">
+    <div class="a2"><label>Аты<input id="rF" autocomplete="given-name" maxlength="24"></label><label>Тегі<input id="rS" autocomplete="family-name" maxlength="24"></label></div>
+    <div class="a2"><label>Сынып<select id="rC"><option>7</option><option>8</option><option>9</option><option>10</option><option selected>11</option><option>Түлек</option></select></label><label>Логин<input id="rL" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24"></label></div>
+    <div class="a2"><label>Құпиясөз<input id="rP" type="password" autocomplete="new-password" maxlength="64"></label><label>Қайталау<input id="rP2" type="password" autocomplete="new-password" maxlength="64"></label></div>
+    <p class="aerr" id="aE2" role="alert"></p>
+    <button class="mbtn pri sc" type="submit">Тіркеліп, ойынға кіру</button>
+  </form>
+  <p class="anote">Әзірге аккаунттар осы құрылғыда (браузерде) сақталады. Бір компьютерде бірнеше оқушы ойнай алады — әрқайсысының прогресі бөлек.</p>
+  <button type="button" class="alink" id="aIntro">Сюжетті көру ›</button>
+</div></div>
+<div id="intro" class="hide">
+  <div class="fogL"><i></i><i></i><i></i><i></i></div>
+  <div class="icap" id="iCap"><b class="sc" id="iK"></b><p id="iP"></p></div>
+  <div class="iletter hide" id="iLet">
+    <div class="ibook"><svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#2b2118" stroke-width="2" stroke-linejoin="round"><path d="M32 14c-6-5-14-5-24-3v38c10-2 18-2 24 3 6-5 14-5 24-3V11c-10-2-18-2-24 3z" fill="#f3e3b5"/><path d="M32 14v38"/><path d="M14 22h12M14 29h12M14 36h9M38 22h12M38 29h12M38 36h8" stroke-width="1.5"/></svg></div>
+    <div class="ltxt"><b class="sc">Жас зерттеуші!</b>
+    <p>Мен — Ұстаз Ақыл, бұл әлемнің соңғы химигімін. Тұман менен бәрін ұрлай алмады: қолымда соңғы «Формулалар кітабы» қалды.</p>
+    <p>Енді ол сенікі. Әр тақырыпты меңгерген сайын бір ғимарат қайта тұрады, ал әлемге түс пен тұрғындар оралады.</p>
+    <p>Тоғыз өлкені азат етіп, тұманның ошағы — Ұлы зертханаға жет. Мен саған сенемін.</p><cite>— Ұстаз Ақыл</cite></div>
+  </div>
+  <div class="ititle hide" id="iTit"><h1>Химия <i>әлемі</i></h1><div class="rule"></div><p>Әлемді қайта тұрғыз</p><button class="mbtn pri sc" id="iGo">Саяхатты бастау</button></div>
+  <div class="idots" id="iDots"></div>
+  <button class="iskip sc" id="iSkip">Өткізу ›</button>
+</div>
 <div id="modal" class="hide"></div>
 
 <script>
@@ -485,12 +587,35 @@ const RG=[
  {n:'Реакция жағалауы',s:'Жағалау',c:'#c8752a',d:'Теңдеулер, жылдамдық, тепе-теңдік'},
  {n:'Ерітінді көлі',s:'Көл',c:'#1f8a8a',d:'Ерітінділер, электролиттер, гидролиз'},
  {n:'Бейорганика қаласы',s:'Қала',c:'#b8392b',d:'Оксидтер, тұздар, металдар'},
- {n:'Органика орманы',s:'Орман',c:'#7b4fa0',d:'Көмірсутектер мен функционалдық топтар'}];
+ {n:'Органика орманы',s:'Орман',c:'#7b4fa0',d:'Көмірсутектер мен функционалдық топтар'},
+ {n:'Кесте қамалы',s:'Қамал',c:'#a0522d',d:'Периодтық жүйе, изотоптар, торлар, индикаторлар'},
+ {n:'Электр шатқалы',s:'Шатқал',c:'#c79a12',d:'ТТР, металдар қатары, электролиз, жылу'},
+ {n:'Ұлы зертхана',s:'Зертхана',c:'#2b6f9e',d:'Ұмыт тұманының ошағы: күрделі есептер'}];
 /* compound tables for generators */
 const CMP=[['H₂O',18,'2·1 + 16'],['CO₂',44,'12 + 2·16'],['H₂SO₄',98,'2·1 + 32 + 4·16'],['NaOH',40,'23 + 16 + 1'],['CaCO₃',100,'40 + 12 + 3·16'],['HNO₃',63,'1 + 14 + 3·16'],['NH₃',17,'14 + 3·1'],['Fe₂O₃',160,'2·56 + 3·16'],['CuSO₄',160,'64 + 32 + 4·16'],['Al₂O₃',102,'2·27 + 3·16'],['NaCl',58.5,'23 + 35,5'],['MgO',40,'24 + 16'],['SO₂',64,'32 + 2·16'],['CH₄',16,'12 + 4·1'],['HCl',36.5,'1 + 35,5'],['KOH',56,'39 + 16 + 1'],['CaO',56,'40 + 16'],['Ca(OH)₂',74,'40 + 2·(16 + 1)'],['Na₂CO₃',106,'2·23 + 12 + 3·16'],['H₃PO₄',98,'3·1 + 31 + 4·16'],['KNO₃',101,'39 + 14 + 3·16'],['ZnO',81,'65 + 16'],['CuO',80,'64 + 16'],['SO₃',80,'32 + 3·16'],['P₂O₅',142,'2·31 + 5·16'],['C₂H₅OH',46,'2·12 + 6·1 + 16'],['C₆H₁₂O₆',180,'6·12 + 12·1 + 6·16']];
 const GAS=[['O₂',32],['N₂',28],['H₂',2],['CO₂',44],['CH₄',16],['NH₃',17],['SO₂',64],['Cl₂',71],['CO',28]];
 const NUMQ=(q,a,u,ex,o)=>Object.assign({q,a,u:u||'',ex},o||{});
 const MCQ=(q,opts,c,ex)=>({q,o:opts,c,ex});
+/* Химлаб (chemlabrum) сұрақтары */
+const CL_AT=[
+  {q:'Натрий атомының реттік нөмірі 11. Оның ядросында неше протон бар?',o:['10','11','12','23'],a:1,e:'Реттік нөмір Z протондар санына тең. Натрий үшін Z = 11, демек 11 протон.'},
+  {q:'Массалық саны 23, реттік нөмірі 11 болатын атомда неше нейтрон бар?',o:['11','23','12','34'],a:2,e:'Нейтрон саны N = A − Z = 23 − 11 = 12.'},
+  {q:'Бейтарап оттек атомының реттік нөмірі 8. Электрон саны қанша?',o:['16','6','10','8'],a:3,e:'Бейтарап атомда протон мен электрон саны бірдей. Сондықтан 8 электрон бар.'},
+  {q:'Бір элементтің изотоптары бір-бірінен немен ерекшеленеді?',o:['Протон санымен','Нейтрон санымен','Ядро зарядымен','Реттік нөмірімен'],a:1,e:'Изотоптардың протон саны бірдей, ал нейтрон саны әртүрлі. Сондықтан массалық сандары да өзгеше.'},
+  {q:'Na⁺ ионының электрон саны қанша? Z(Na) = 11.',o:['10','11','12','23'],a:0,e:'Na атомында 11 электрон бар. Бір электрон жоғалтқанда Na⁺ түзіледі: 11 − 1 = 10.'}],CL_EC=[
+  {q:'2p деңгейшесіне ең көп дегенде неше электрон сыяды?',o:['2','6','10','8'],a:1,e:'p-деңгейшеде 3 орбиталь бар, әрқайсысында 2 электрон: 3 × 2 = 6.'},
+  {q:'Үшінші энергетикалық деңгейдегі электрондардың ең көп саны қанша?',o:['8','18','32','9'],a:1,e:'Деңгейдегі ең көп электрон саны 2n². n = 3 болғанда 2 · 3² = 18.'},
+  {q:'Электрондық формуласы 1s² 2s² 2p⁶ 3s² 3p⁵ болатын элемент қайсы?',o:['S','Cl','Ar','P'],a:1,e:'Электрондарды қосамыз: 2 + 2 + 6 + 2 + 5 = 17. Z = 17 — хлор.'},
+  {q:'Клечковский ережесі бойынша 3p-деңгейшеден кейін қай деңгейше толады?',o:['3d','4s','4p','4d'],a:1,e:'n + l қосындысы кіші деңгейше бұрын толады: 4s үшін 4 + 0 = 4, ал 3d үшін 3 + 2 = 5. Сондықтан алдымен 4s.'},
+  {q:'Хромның (Z = 24) сыртқы электрондық конфигурациясы қандай?',o:['3d⁴ 4s²','3d⁵ 4s¹','3d⁶','4s² 4p⁴'],a:1,e:'Жартылай толған d⁵ күйі тұрақтырақ, сондықтан бір электрон 4s-тен 3d-ге «секіреді»: 3d⁵ 4s¹.'}],CL_PER=[
+  {q:'Күкірт (S) 3-периодта орналасқан. Оның атомында неше энергетикалық деңгей бар?',o:['2','3','6','16'],a:1,e:'Период нөмірі энергетикалық деңгейлер санына тең: 3-период — 3 деңгей.'},
+  {q:'Кальций IIA топта орналасқан. Сыртқы энергетикалық деңгейінде неше электрон бар?',o:['1','2','4','20'],a:1,e:'Негізгі (A) топшада топ нөмірі сыртқы деңгейдегі электрон санына тең: IIA — 2 электрон.'},
+  {q:'Периодта солдан оңға қарай атом радиусы қалай өзгереді?',o:['Артады','Кішірейеді','Өзгермейді','Алдымен артып, сосын кемиді'],a:1,e:'Деңгейлер саны өзгермейді, ал ядро заряды артады. Ядро электрондарды күштірек тартып, радиус кішірейеді.'},
+  {q:'Қай элементтің металдық қасиеті ең күшті?',o:['Li','Na','K','Rb'],a:3,e:'IA топта жоғарыдан төмен атом радиусы артады, сыртқы электрон оңай беріледі. Берілгендердің ішінде ең төменгісі — Rb.'},
+  {q:'VIA топ элементтерінің жоғары оксидінің жалпы формуласы қандай?',o:['RO₃','RO₂','R₂O₇','RO'],a:0,e:'Ең жоғары тотығу дәрежесі топ нөміріне тең: +6. Сондықтан RO₃, мысалы SO₃.'}];
+const clq=a=>{const x=pk(a);return MCQ(x.q,x.o.slice(),x.a,x.e)};
+const CL_NM=[['Ас тұзы','NaCl','натрий хлориді'],['Ас содасы','NaHCO₃','натрий гидрокарбонаты'],['Кальцийленген сода','Na₂CO₃','натрий карбонаты'],['Каустикалық сода','NaOH','натрий гидроксиді'],['Сөндірілмеген әк','CaO','кальций оксиді'],['Сөндірілген әк','Ca(OH)₂','кальций гидроксиді'],['Бор, мәрмәр, әктас','CaCO₃','кальций карбонаты'],['Иіс газы','CO','көміртек (II) оксиді'],['Мыс купоросы','CuSO₄·5H₂O','мыс (II) сульфатының кристаллогидраты'],['Гипс','CaSO₄·2H₂O','кальций сульфатының кристаллогидраты'],['Кварц, құм','SiO₂','кремний (IV) оксиді']];
+const CL_QL=[['Cl⁻','AgNO₃ → ақ тұнба AgCl'],['SO₄²⁻','Ba²⁺ → ақ тұнба BaSO₄'],['CO₃²⁻','қышқыл → CO₂↑ көпіршігі'],['NH₄⁺','сілті + қыздыру → NH₃↑ иісі'],['Cu²⁺','сілті → көк тұнба Cu(OH)₂'],['Fe³⁺','KSCN → қан-қызыл түс']];
 const TP=[
 /* ---------- 0. Моль алқабы ---------- */
 {id:'1.1',r:0,n:'Молярлық масса',b:'Академия алаңы',k:'city',
@@ -543,7 +668,7 @@ const TP=[
  asm:{q:'Нейтрон санының формуласын жина',pre:'n =',ans:['A','−','Z'],ext:['+','e','2p']},
  match:[['Протон','+1 заряд'],['Электрон','−1 заряд'],['Нейтрон','заряды жоқ']],
  err:{q:'²⁷Al атомындағы нейтрон саны?',s:['Алюминийдің реттік нөмірі Z = 13','Массалық сан A = 27','n = A + Z = 27 + 13 = 40'],bad:2,why:'Нейтрон саны n = A − Z = 27 − 13 = 14.'},
- gen(){const e=pk([['Na',23,11],['Cl',35,17],['Fe',56,26],['Al',27,13],['S',32,16],['K',39,19],['Ca',40,20],['Mg',24,12],['O',16,8],['P',31,15],['Cu',64,29],['Zn',65,30],['F',19,9],['N',14,7],['Ar',40,18]]),w=R();
+ gen(){if(R()<.35)return clq(CL_AT);const e=pk([['Na',23,11],['Cl',35,17],['Fe',56,26],['Al',27,13],['S',32,16],['K',39,19],['Ca',40,20],['Mg',24,12],['O',16,8],['P',31,15],['Cu',64,29],['Zn',65,30],['F',19,9],['N',14,7],['Ar',40,18]]),w=R();
   return w<.65?NUMQ(`${sup(e[1])}${e[0]} атомында (Z = ${e[2]}) неше нейтрон бар?`,e[1]-e[2],'',`n = A − Z = ${e[1]} − ${e[2]} = ${e[1]-e[2]}.`)
    :NUMQ(`${sup(e[1])}${e[0]} атомында неше электрон бар? (реттік нөмірі ${e[2]})`,e[2],'',`Бейтарап атомда электрон саны протон санына, яғни реттік нөмірге тең: e = ${e[2]}.`)}},
 {id:'2.2',r:1,n:'Электрондық формула',b:'Электрон станциясы',k:'electro',
@@ -554,7 +679,7 @@ const TP=[
  asm:{q:'Натрийдің (Z = 11) электрондық формуласын жина',pre:'Na:',ans:['1s²','2s² 2p⁶','3s¹'],ext:['3s²','2s² 2p⁵','3p¹']},
  match:[['Li (Z = 3)','1s² 2s¹'],['O (Z = 8)','1s² 2s² 2p⁴'],['Mg (Z = 12)','1s² 2s² 2p⁶ 3s²']],
  err:{q:'Хлордың (Z = 17) электрондық формуласы',s:['1s² 2s² 2p⁶ — 10 электрон','3s² 3p⁵ — тағы 7 электрон','Сыртқы деңгейде 5 электрон'],bad:2,why:'Сыртқы (3-ші) деңгейде 3s² 3p⁵ — барлығы 7 электрон. Сондықтан хлор VII топта.'},
- gen(){const e=pk([['Na',11,3,1],['Mg',12,3,2],['Al',13,3,3],['Si',14,3,4],['P',15,3,5],['S',16,3,6],['Cl',17,3,7],['K',19,4,1],['Ca',20,4,2],['C',6,2,4],['N',7,2,5],['O',8,2,6],['F',9,2,7],['Li',3,2,1],['B',5,2,3]]);
+ gen(){if(R()<.35)return clq(CL_EC);const e=pk([['Na',11,3,1],['Mg',12,3,2],['Al',13,3,3],['Si',14,3,4],['P',15,3,5],['S',16,3,6],['Cl',17,3,7],['K',19,4,1],['Ca',20,4,2],['C',6,2,4],['N',7,2,5],['O',8,2,6],['F',9,2,7],['Li',3,2,1],['B',5,2,3]]);
   return R()<.6?NUMQ(`${e[0]} (Z = ${e[1]}) атомының сыртқы энергетикалық деңгейінде неше электрон бар?`,e[3],'',`${e[0]} — ${e[3]}-топтың негізгі топшасында, сондықтан сыртқы деңгейде ${e[3]} электрон.`)
    :NUMQ(`${e[0]} (Z = ${e[1]}) атомында неше энергетикалық деңгей бар?`,e[2],'',`${e[0]} ${e[2]}-периодта орналасқан, сондықтан ${e[2]} энергетикалық деңгей.`)}},
 {id:'2.3',r:1,n:'Химиялық байланыс',b:'Кристалл зертханасы',k:'glass',
@@ -692,7 +817,7 @@ const TP=[
  asm:{q:'Кальций карбонатының формуласын жина',pre:'кальций карбонаты =',ans:['Ca','CO₃'],ext:['C','Ca₂','CO₂']},
  match:[['KNO₃','калий нитраты'],['K₂S','калий сульфиді'],['K₂SO₄','калий сульфаты'],['KNO₂','калий нитриті']],
  err:{q:'Тұздарды атау',s:['NaCl — натрий хлориді','CaSO₄ — кальций сульфиді','KNO₃ — калий нитраты'],bad:1,why:'SO₄²⁻ — сульфат ионы. CaSO₄ — кальций сульфаты. Сульфид — S²⁻ ионы (CaS).'},
- gen(){const AN=['сульфаты','сульфиті','сульфиді','нитраты','нитриті','хлориді','карбонаты','силикаты','ортофосфаты'];
+ gen(){if(R()<.35){const c=pk(CL_NM),w=shuffle(CL_NM.filter(x=>x!==c)).slice(0,3);return MCQ(`«${c[0]}» — қай заттың тұрмыстық атауы?`,[c[1],...w.map(x=>x[1])],0,`${c[0]} — ${c[1]}, ${c[2]}.`)}const AN=['сульфаты','сульфиті','сульфиді','нитраты','нитриті','хлориді','карбонаты','силикаты','ортофосфаты'];
   const s=pk([['Na₂SO₄','натрий','сульфаты'],['KNO₃','калий','нитраты'],['CaCO₃','кальций','карбонаты'],['Na₃PO₄','натрий','ортофосфаты'],['FeCl₃','темір(III)','хлориді'],['Na₂SO₃','натрий','сульфиті'],['K₂S','калий','сульфиді'],['NaNO₂','натрий','нитриті'],['CuSO₄','мыс(II)','сульфаты'],['Na₂SiO₃','натрий','силикаты'],['KCl','калий','хлориді'],['BaSO₄','барий','сульфаты'],['Ca(NO₃)₂','кальций','нитраты']]);
   const ok=s[1]+' '+s[2],ds=shuffle(AN.filter(a=>a!==s[2])).slice(0,3).map(a=>s[1]+' '+a);
   return MCQ(`${s[0]} тұзының атауы:`,[ok,...ds],0,`${s[0]} — ${ok}.`)}},
@@ -715,7 +840,7 @@ const TP=[
  asm:{q:'Хлорид-ионның сапалық реакциясын жина',pre:'Ag⁺ + Cl⁻ →',ans:['AgCl↓'],ext:['AgCl₂','Ag₂Cl','Cl₂↑']},
  match:[['SO₄²⁻','BaCl₂ — ақ тұнба'],['Cl⁻','AgNO₃ — ақ ірімшік тұнба'],['Fe³⁺','KSCN — қан-қызыл түс'],['CO₃²⁻','HCl — газ көпіршігі']],
  err:{q:'Cu²⁺ ионын анықтау',s:['Ерітіндіге NaOH қосамыз','Cu²⁺ + 2OH⁻ → Cu(OH)₂↓','Қызыл-қоңыр тұнба түзіледі'],bad:2,why:'Cu(OH)₂ — көгілдір (көк) тұнба. Қызыл-қоңыр тұнбаны Fe(OH)₃ береді.'},
- gen(){const q=pk([['Сульфат-ионды (SO₄²⁻) анықтайтын реагент:',['BaCl₂','AgNO₃','NaOH','KSCN'],'Ba²⁺ + SO₄²⁻ → BaSO₄↓ — қышқылда ерімейтін ақ тұнба.'],['Хлорид-ионды (Cl⁻) анықтайтын реагент:',['AgNO₃','BaCl₂','HCl','фенолфталеин'],'Ag⁺ + Cl⁻ → AgCl↓ — ақ ірімшік тәрізді тұнба.'],['Fe³⁺ ионын анықтайтын реагент:',['KSCN','BaCl₂','AgNO₃','HNO₃'],'Fe³⁺ роданид-ионмен қан-қызыл түс береді.'],['Карбонат-ионды анықтау үшін қосады:',['Қышқыл (HCl)','Сілті (NaOH)','Су','NaCl'],'CO₃²⁻ + 2H⁺ → CO₂↑ + H₂O — газ көпіршіктері.'],['Cu²⁺ ерітіндісіне NaOH қосқанда түзілетін тұнбаның түсі:',['Көк','Ақ','Қызыл-қоңыр','Сары'],'Cu(OH)₂ — көк тұнба.'],['NH₄⁺ ионын қалай анықтайды?',['Сілтімен қыздырғанда аммиак иісі шығады','BaCl₂ ақ тұнба береді','AgNO₃ сары тұнба береді','Жалынды сары түске бояйды'],'NH₄⁺ + OH⁻ → NH₃↑ + H₂O, аммиак өткір иісті.'],['Fe³⁺ ерітіндісіне NaOH қосқанда:',['Қызыл-қоңыр Fe(OH)₃ тұнбасы түзіледі','Көк тұнба түзіледі','Ақ тұнба түзіледі','Газ бөлінеді'],'Fe³⁺ + 3OH⁻ → Fe(OH)₃↓ — қызыл-қоңыр тұнба.'],['Натрий иондары жалынды қандай түске бояйды?',['Сары','Күлгін','Кірпіш-қызыл','Жасыл'],'Na⁺ жалынды ашық сары түске бояйды.'],['Йод крахмалмен қандай түс береді?',['Көк','Қызыл','Сары','Жасыл'],'Крахмал йодпен көк түс береді — бұл йодтың сапалық реакциясы.'],['Калий иондары жалынды қандай түске бояйды?',['Күлгін','Сары','Жасыл','Қызыл'],'K⁺ жалынды күлгін түске бояйды.']]);
+ gen(){if(R()<.35){const c=pk(CL_QL),w=shuffle(CL_QL.filter(x=>x!==c)).slice(0,3);return MCQ(`${c[0]} ионын қалай анықтайды?`,[c[1],...w.map(x=>x[1])],0,`${c[0]} ионы: ${c[1]}.`)}const q=pk([['Сульфат-ионды (SO₄²⁻) анықтайтын реагент:',['BaCl₂','AgNO₃','NaOH','KSCN'],'Ba²⁺ + SO₄²⁻ → BaSO₄↓ — қышқылда ерімейтін ақ тұнба.'],['Хлорид-ионды (Cl⁻) анықтайтын реагент:',['AgNO₃','BaCl₂','HCl','фенолфталеин'],'Ag⁺ + Cl⁻ → AgCl↓ — ақ ірімшік тәрізді тұнба.'],['Fe³⁺ ионын анықтайтын реагент:',['KSCN','BaCl₂','AgNO₃','HNO₃'],'Fe³⁺ роданид-ионмен қан-қызыл түс береді.'],['Карбонат-ионды анықтау үшін қосады:',['Қышқыл (HCl)','Сілті (NaOH)','Су','NaCl'],'CO₃²⁻ + 2H⁺ → CO₂↑ + H₂O — газ көпіршіктері.'],['Cu²⁺ ерітіндісіне NaOH қосқанда түзілетін тұнбаның түсі:',['Көк','Ақ','Қызыл-қоңыр','Сары'],'Cu(OH)₂ — көк тұнба.'],['NH₄⁺ ионын қалай анықтайды?',['Сілтімен қыздырғанда аммиак иісі шығады','BaCl₂ ақ тұнба береді','AgNO₃ сары тұнба береді','Жалынды сары түске бояйды'],'NH₄⁺ + OH⁻ → NH₃↑ + H₂O, аммиак өткір иісті.'],['Fe³⁺ ерітіндісіне NaOH қосқанда:',['Қызыл-қоңыр Fe(OH)₃ тұнбасы түзіледі','Көк тұнба түзіледі','Ақ тұнба түзіледі','Газ бөлінеді'],'Fe³⁺ + 3OH⁻ → Fe(OH)₃↓ — қызыл-қоңыр тұнба.'],['Натрий иондары жалынды қандай түске бояйды?',['Сары','Күлгін','Кірпіш-қызыл','Жасыл'],'Na⁺ жалынды ашық сары түске бояйды.'],['Йод крахмалмен қандай түс береді?',['Көк','Қызыл','Сары','Жасыл'],'Крахмал йодпен көк түс береді — бұл йодтың сапалық реакциясы.'],['Калий иондары жалынды қандай түске бояйды?',['Күлгін','Сары','Жасыл','Қызыл'],'K⁺ жалынды күлгін түске бояйды.']]);
   return MCQ(q[0],q[1],0,q[2])}},
 /* ---------- 5. Органика орманы ---------- */
 {id:'6.1',r:5,n:'Алкандар',b:'Мұнай айыру зауыты',k:'refinery',
@@ -762,7 +887,153 @@ const TP=[
  err:{q:'5 л этан жанғанда түзілетін CO₂ көлемі',s:['2C₂H₆ + 7O₂ → 4CO₂ + 6H₂O','V(C₂H₆) : V(CO₂) = 2 : 4 = 1 : 2','V(CO₂) = 5 / 2 = 2,5 л'],bad:2,why:'Қатынас 1 : 2, демек CO₂ көлемі екі есе көп: V(CO₂) = 5 · 2 = 10 л.'},
  gen(){const g=pk([['CH₄','CH₄ + 2O₂ → CO₂ + 2H₂O',2,1],['C₂H₆','2C₂H₆ + 7O₂ → 4CO₂ + 6H₂O',3.5,2],['C₃H₈','C₃H₈ + 5O₂ → 3CO₂ + 4H₂O',5,3],['C₂H₄','C₂H₄ + 3O₂ → 2CO₂ + 2H₂O',3,2],['C₂H₂','2C₂H₂ + 5O₂ → 4CO₂ + 2H₂O',2.5,2],['C₄H₁₀','2C₄H₁₀ + 13O₂ → 8CO₂ + 10H₂O',6.5,4]]),V=pk([2,4,5,10,20,40]),o=R()<.6;
   return o?NUMQ(`${V} л ${g[0]} толық жану үшін неше литр оттек қажет?`,V*g[2],'л',`${g[1]}; V(O₂) = ${V} · ${fmt(g[2])} = ${fmt(V*g[2])} л.`)
-   :NUMQ(`${V} л ${g[0]} толық жанғанда неше литр CO₂ түзіледі?`,V*g[3],'л',`${g[1]}; V(CO₂) = ${V} · ${g[3]} = ${V*g[3]} л.`)}}
+   :NUMQ(`${V} л ${g[0]} толық жанғанда неше литр CO₂ түзіледі?`,V*g[3],'л',`${g[1]}; V(CO₂) = ${V} · ${g[3]} = ${V*g[3]} л.`)}},
+/* ---------- 7. Кесте қамалы ---------- */
+{id:'7.1',r:6,n:'Периодтық заң және жүйе',b:'Менделеев кітапханасы',k:'tower',
+ rule:'Элементтердің қасиеттері ядро зарядына (реттік нөмірге) периодты түрде тәуелді. Период нөмірі — атомдағы энергетикалық деңгейлер саны. Негізгі (A) топшада топ нөмірі сыртқы деңгейдегі электрондар санына және ең жоғары тотығу дәрежесіне тең.',
+ f:[['период № = деңгейлер саны',''],['A-топ № = сыртқы e⁻ саны','ең жоғары тотығу дәрежесі = топ №'],['RHₓ: x = 8 − топ №','IV–VII топтардың сутекті қосылыстары']],
+ trap:'Период бойымен солдан оңға атом радиусы КІШІРЕЙЕДІ (ядро заряды өседі), ал топ бойымен төмен қарай радиус ҰЛҒАЯДЫ.',
+ ex:{q:'Фосфордың (Z = 15) жүйедегі орны қандай?',s:['Электрондық формула: 1s² 2s² 2p⁶ 3s² 3p³','Деңгейлер саны 3 → 3-период','Сыртқы деңгейде 2 + 3 = 5 электрон → VA топ','Жоғары оксиді P₂O₅ (+5), сутекті қосылысы PH₃']},
+ asm:{q:'VIA топ элементінің жоғары оксидін жина',pre:'Жоғары оксид:',ans:['R','O₃'],ext:['R₂','O₂','O₇']},
+ match:[['IA топ','R₂O'],['IIA топ','RO'],['IVA топ','RO₂'],['VIA топ','RO₃']],
+ err:{q:'Хлордың (Z = 17) орнын анықта',s:['Электрондық формула: 1s² 2s² 2p⁶ 3s² 3p⁵','Деңгейлер саны 3 → 3-период','Сыртқы деңгейде 5 электрон → VA топ'],bad:2,why:'Сыртқы деңгейде 3s² 3p⁵ — барлығы 7 электрон. Демек хлор VIIA топта.'},
+ gen(){if(R()<.4)return clq(CL_PER);const e=pk([['Li',3,2,1],['C',6,2,4],['N',7,2,5],['O',8,2,6],['F',9,2,7],['Na',11,3,1],['Mg',12,3,2],['Al',13,3,3],['Si',14,3,4],['P',15,3,5],['S',16,3,6],['Cl',17,3,7],['K',19,4,1],['Ca',20,4,2],['Br',35,4,7]]),w=R();
+  if(w<.35)return NUMQ(`${e[0]} (Z = ${e[1]}) қай периодта орналасқан?`,e[2],'',`Электрондар ${e[2]} деңгейге орналасады, сондықтан ${e[2]}-период.`);
+  if(w<.7||e[3]<4||e[0]==='O'||e[0]==='F')return NUMQ(`${e[0]} (Z = ${e[1]}) атомының сыртқы деңгейінде неше электрон бар?`,e[3],'',`${e[0]} — ${e[3]}A топ элементі, сыртқы деңгейінде ${e[3]} электрон.`);
+  return NUMQ(`${e[0]} (Z = ${e[1]}) элементінің ең жоғары тотығу дәрежесі қандай? (таңбасымен жаз)`,e[3],'',`${e[3]}A топ → ең жоғары тотығу дәрежесі +${e[3]}.`,{sign:1})}},
+{id:'7.2',r:6,n:'Изотоптар және радиоактивтілік',b:'Изотоп обсерваториясы',k:'reactor',
+ rule:'Изотоптар — протон саны бірдей, нейтрон саны әртүрлі атомдар. Олар бір элемент, сондықтан химиялық қасиеттері бірдей. Радиоактивті ыдырауда ядро өзгереді: α-ыдырауда A 4-ке, Z 2-ге кемиді; β⁻-ыдырауда A өзгермейді, Z 1-ге артады.',
+ f:[['α: A − 4, Z − 2','⁴₂He ядросы бөлінеді'],['β⁻: A өзгермейді, Z + 1','электрон бөлінеді'],['Ar = A₁·ω₁ + A₂·ω₂','изотоптардың орташа массасы']],
+ trap:'β⁻-ыдырауда массалық сан өзгермейді — тек реттік нөмір 1-ге артады.',
+ ex:{q:'²³⁸U α-ыдырағанда не түзіледі? (Z(U) = 92)',s:['α-бөлшек — ⁴₂He','A = 238 − 4 = 234','Z = 92 − 2 = 90','Z = 90 — торий: ²³⁴Th']},
+ asm:{q:'α-ыдыраудан кейінгі массалық санды жина',pre:'A(жаңа) =',ans:['A','−','4'],ext:['+','2','1']},
+ match:[['α-ыдырау','Z 2-ге кемиді'],['β⁻-ыдырау','Z 1-ге артады'],['γ-сәулелену','A мен Z өзгермейді'],['изотоптар','нейтрон саны әртүрлі']],
+ err:{q:'¹⁴C β⁻-ыдыраса (Z(C) = 6), не түзіледі?',s:['β⁻-ыдырауда A өзгермейді: A = 14','Z = 6 + 1 = 7 → азот','Жаңа ядро: ¹³N'],bad:2,why:'Массалық сан өзгермейді, сондықтан ¹³N емес, ¹⁴N түзіледі.'},
+ gen(){const w=R();
+  if(w<.35){const u=pk([['U',238,92],['Ra',226,88],['Po',210,84],['Th',232,90],['Rn',222,86]]);return R()<.5?NUMQ(`${sup(u[1])}${u[0]} (Z = ${u[2]}) α-ыдырағанда түзілген ядроның массалық саны қанша?`,u[1]-4,'',`α-ыдырауда A 4-ке кемиді: ${u[1]} − 4 = ${u[1]-4}.`)
+    :NUMQ(`${sup(u[1])}${u[0]} (Z = ${u[2]}) α-ыдырағанда түзілген ядроның реттік нөмірі қанша?`,u[2]-2,'',`α-ыдырауда Z 2-ге кемиді: ${u[2]} − 2 = ${u[2]-2}.`)}
+  if(w<.7){const b=pk([['C',14,6],['Sr',90,38],['I',131,53],['Co',60,27],['Cs',137,55],['H',3,1]]);return NUMQ(`${sup(b[1])}${b[0]} (Z = ${b[2]}) β⁻-ыдырағанда түзілген ядроның реттік нөмірі қанша?`,b[2]+1,'',`β⁻-ыдырауда A өзгермейді, Z 1-ге артады: ${b[2]} + 1 = ${b[2]+1}.`)}
+  const s=pk([['хлордың',35,75,37,25],['бордың',10,20,11,80],['мыстың',63,70,65,30],['литийдің',6,10,7,90]]),a=Math.round((s[1]*s[2]+s[3]*s[4])/10)/10;
+  return NUMQ(`Табиғи ${s[0]} ${s[2]}%-ы ${sup(s[1])}, ${s[4]}%-ы ${sup(s[3])} изотопы болса, орташа атомдық массасы қанша?`,a,'',`Ar = ${s[1]} · ${fmt(s[2]/100)} + ${s[3]} · ${fmt(s[4]/100)} = ${fmt(a)}.`,{tol:.06})}},
+{id:'7.3',r:6,n:'Кристалдық торлар',b:'Кристалл шеберханасы',k:'glass',
+ rule:'Қатты заттың бөлшектері ретпен орналасып, кристалдық тор түзеді. Иондық тор (NaCl) иондардан, атомдық тор (алмаз, SiO₂) атомдардан, молекулалық тор (мұз, I₂, құрғақ мұз) молекулалардан, металдық тор металл иондары мен еркін электрондардан тұрады.',
+ f:[['иондық — тұздар, сілтілер','қатты, балқу температурасы жоғары'],['атомдық — алмаз, графит, SiO₂','өте қатты, қиын балқиды'],['молекулалық — I₂, мұз, CO₂ (қатты)','жұмсақ, ұшқыш'],['металдық — Fe, Cu, Na','ток өткізеді, созылғыш']],
+ trap:'CO₂ — молекулалық тор, ал SiO₂ (құм, кварц) — атомдық тор. Формулалары ұқсас, бірақ қасиеттері мүлде басқа.',
+ ex:{q:'Неліктен ас тұзы 801 °C-та балқиды, ал йод оңай буланады?',s:['NaCl иондардан тұрады: Na⁺ және Cl⁻','Иондардың тартылысы күшті → иондық тор, балқуы қиын','I₂ молекулалардан тұрады, молекулааралық күш әлсіз','Йодтың торы молекулалық, сондықтан ол оңай сублимацияланады']},
+ asm:{q:'Құрғақ мұздың торын анықта',pre:'CO₂ (қатты) —',ans:['молекулалық','тор'],ext:['атомдық','иондық','металдық']},
+ match:[['NaCl','иондық тор'],['алмаз','атомдық тор'],['I₂','молекулалық тор'],['Cu','металдық тор']],
+ err:{q:'Заттардың кристалдық торын анықта',s:['KCl — иондық тор','SiO₂ — молекулалық тор','Fe — металдық тор'],bad:1,why:'SiO₂ (кварц, құм) — атомдық тор: әр Si атомы төрт O атомымен ковалентті байланысқан.'},
+ gen(){const L=['иондық','атомдық','молекулалық','металдық'],s=pk([['NaCl',0],['KBr',0],['CaO',0],['NaOH',0],['алмаз',1],['графит',1],['SiO₂',1],['кремний (Si)',1],['I₂',2],['мұз (H₂O)',2],['құрғақ мұз (CO₂)',2],['нафталин',2],['Na',3],['Fe',3],['Al',3],['Cu',3]]);
+  return MCQ(`${s[0]} қандай кристалдық тор түзеді?`,L.map(x=>x+' тор'),s[1],`${s[0]} — ${L[s[1]]} тор: ${['иондардан','атомдардан','молекулалардан','металл иондары мен еркін электрондардан'][s[1]]} тұрады.`)}},
+{id:'7.4',r:6,n:'Индикаторлар және орта',b:'Индикатор бағы',k:'pump',
+ rule:'Ерітіндінің ортасы H⁺ және OH⁻ иондарының қатынасына байланысты. pH < 7 — қышқылдық, pH = 7 — бейтарап, pH > 7 — сілтілік орта. Индикаторлар ортаға қарай түсін өзгертеді.',
+ f:[['pH < 7 қышқыл · pH = 7 бейтарап · pH > 7 сілті',''],['лакмус: қышқылда қызыл, сілтіде көк','бейтарап ортада күлгін'],['фенолфталеин: сілтіде таңқурай түсті','қышқыл мен бейтарап ортада түссіз'],['pH = −lg[H⁺]','[H⁺] = 10⁻³ → pH = 3']],
+ trap:'Фенолфталеин қышқылда ТҮССІЗ — ол тек сілтіні анықтайды. Қышқылды тексеру үшін лакмус не метилоранж қолдан.',
+ ex:{q:'NaOH ерітіндісіне фенолфталеин тамызса, не байқалады?',s:['NaOH — сілті: NaOH → Na⁺ + OH⁻','OH⁻ иондары көп → сілтілік орта, pH > 7','Фенолфталеин сілтіде түсін өзгертеді','Ерітінді таңқурай түске боялады']},
+ asm:{q:'Қышқылдық ортаның белгісін жина',pre:'Қышқылдық орта:',ans:['pH','<','7'],ext:['>','=','14']},
+ match:[['Лакмус қышқылда','қызыл'],['Лакмус сілтіде','көк'],['Фенолфталеин сілтіде','таңқурай түсті'],['Метилоранж сілтіде','сары']],
+ err:{q:'HCl ерітіндісін зерттеу',s:['HCl → H⁺ + Cl⁻','H⁺ иондары көп → қышқылдық орта','Фенолфталеин ерітіндіні таңқурай түске бояйды'],bad:2,why:'Фенолфталеин қышқылда түссіз қалады. Таңқурай түс тек сілтілік ортада шығады.'},
+ gen(){const s=pk([['HCl',0],['H₂SO₄',0],['HNO₃',0],['NaOH',2],['KOH',2],['Ca(OH)₂',2],['NaCl',1],['KNO₃',1],['Na₂SO₄',1],['Na₂CO₃',2,' (гидролиз)']]),w=R(),M=['қышқылдық','бейтарап','сілтілік'];
+  if(w<.35){const n=pk([1,2,3,4,5]);return NUMQ(`[H⁺] = 10⁻${n<10?SUPD[n]:n} моль/л ерітіндінің pH мәні қанша?`,n,'',`pH = −lg[H⁺] = −lg 10⁻${SUPD[n]} = ${n}. Бұл — қышқылдық орта.`)}
+  if(w<.7){const c=['қызыл','күлгін','көк'];return MCQ(`Лакмус ${s[0]} ерітіндісінде қандай түске боялады?`,['қызыл','күлгін','көк','сары'],[0,1,2][s[1]],`${s[0]} ерітіндісінің ортасы ${M[s[1]]}${s[2]||''} → лакмус ${c[s[1]]}.`)}
+  return MCQ(`Фенолфталеин ${s[0]} ерітіндісінде қандай болады?`,['таңқурай түсті','түссіз','көк','сары'],s[1]===2?0:1,`${s[0]} — ${M[s[1]]} орта${s[2]||''}. Фенолфталеин тек сілтіде таңқурай түсті, қалған жағдайда түссіз.`)}},
+/* ---------- 8. Электр шатқалы ---------- */
+{id:'8.1',r:7,n:'Тотығу-тотықсыздану',b:'Электрон биржасы',k:'electro',
+ rule:'ТТР-да электрондар бір атомнан екіншісіне ауысады. Тотықсыздандырғыш электрон береді — оның тотығу дәрежесі артады (тотығады). Тотықтырғыш электрон қосып алады — тотығу дәрежесі кемиді (тотықсызданады). Берілген және алынған электрондар саны тең.',
+ f:[['тотықсыздандырғыш: − ne⁻, т.д. артады','тотығу процесі'],['тотықтырғыш: + ne⁻, т.д. кемиді','тотықсыздану процесі'],['Σ берілген e⁻ = Σ алынған e⁻','электрондық баланс']],
+ trap:'Тотықтырғыштың өзі ТОТЫҚСЫЗДАНАДЫ. Заттың рөлін процестің атымен шатастырма.',
+ ex:{q:'Zn + CuSO₄ → ZnSO₄ + Cu реакциясын талда',s:['Zn⁰ → Zn⁺² : 2 электрон береді','Cu⁺² → Cu⁰ : 2 электрон қосып алады','Zn — тотықсыздандырғыш (тотығады)','Cu⁺² (CuSO₄) — тотықтырғыш (тотықсызданады)']},
+ asm:{q:'Темірдің тотығу процесін жина',pre:'Fe⁰',ans:['− 3e⁻','→','Fe⁺³'],ext:['+ 3e⁻','Fe⁺²','− 2e⁻']},
+ match:[['Na⁰ → Na⁺¹','1e⁻ береді'],['Cl₂⁰ → 2Cl⁻¹','2e⁻ қосып алады'],['S⁺⁴ → S⁺⁶','2e⁻ береді'],['Mn⁺⁷ → Mn⁺²','5e⁻ қосып алады']],
+ err:{q:'2Al + 3Cl₂ → 2AlCl₃ реакциясын талда',s:['Al⁰ → Al⁺³ : алюминий 3 электрон береді','Cl₂⁰ → 2Cl⁻¹ : хлор электрон қосып алады','Демек алюминий — тотықтырғыш'],bad:2,why:'Электрон беретін зат тотықсыздандырғыш. Алюминий — тотықсыздандырғыш, ал хлор — тотықтырғыш.'},
+ gen(){if(R()<.55){const p=pk([['Fe⁺² → Fe⁺³',1],['S⁻² → S⁺⁶',8],['N⁺⁵ → N⁺²',3],['Mn⁺⁷ → Mn⁺²',5],['Cr⁺⁶ → Cr⁺³',3],['S⁰ → S⁺⁴',4],['Cu⁰ → Cu⁺²',2],['N⁻³ → N⁰',3],['Mn⁺⁷ → Mn⁺⁴',3],['S⁺⁶ → S⁺⁴',2]]);
+   return NUMQ(`${p[0]} процесінде неше электрон ауысады?`,p[1],'',`Тотығу дәрежесінің өзгерісі: ${p[1]}. Демек ${p[1]} электрон ауысады.`)}
+  const r=pk([['Zn + 2HCl → ZnCl₂ + H₂','Zn',['HCl','ZnCl₂','H₂']],['CuO + H₂ → Cu + H₂O','H₂',['CuO','Cu','H₂O']],['Fe₂O₃ + 3CO → 2Fe + 3CO₂','CO',['Fe₂O₃','Fe','CO₂']],['Mg + H₂SO₄ → MgSO₄ + H₂','Mg',['H₂SO₄','MgSO₄','H₂']],['2Na + Cl₂ → 2NaCl','Na',['Cl₂','NaCl','Na⁺']]]);
+  return MCQ(`${r[0]} реакциясындағы тотықсыздандырғыш:`,[r[1],...r[2]],0,`${r[1]} электрон береді, тотығу дәрежесі артады → тотықсыздандырғыш.`)}},
+{id:'8.2',r:7,n:'Металдардың активтілік қатары',b:'Металл базары',k:'steel',
+ rule:'Металдардың кернеу қатары: Li K Ba Ca Na Mg Al Zn Fe Ni Sn Pb (H) Cu Hg Ag Pt Au. Сутекке дейінгі металдар сұйытылған қышқылдардан сутекті ығыстырады. Әр металл өзінен оң жақтағы металды оның тұзының ерітіндісінен ығыстырады.',
+ f:[['Me (H-қа дейін) + 2HCl → MeCl₂ + H₂↑','Cu, Ag, Au — реакция жоқ'],['Fe + CuSO₄ → FeSO₄ + Cu','белсендірек металл ығыстырады'],['K, Ca, Na + H₂O → сілті + H₂','ең белсенді металдар']],
+ trap:'Азот қышқылы мен концентрлі H₂SO₄ металдармен әрекеттескенде сутек БӨЛІНБЕЙДІ.',
+ ex:{q:'Мыс сұйытылған HCl-мен әрекеттесе ме?',s:['Қатардан орнын табамыз: … Pb (H) Cu …','Мыс сутектен кейін (оң жақта) тұр','Демек мыс сутекті қышқылдан ығыстыра алмайды','Жауабы: реакция жүрмейді']},
+ asm:{q:'Темір мен мыс сульфатының реакциясын жина',pre:'Fe + CuSO₄ →',ans:['FeSO₄','+','Cu'],ext:['Fe₂(SO₄)₃','H₂','CuO']},
+ match:[['Zn + HCl','H₂ бөлінеді'],['Cu + HCl','реакция жүрмейді'],['Fe + CuSO₄','мыс бөлінеді'],['Na + H₂O','сілті түзіледі']],
+ err:{q:'Ag + CuSO₄ реакциясы',s:['Күміс пен мысты қатардан табамыз','Күміс мыстан кейін (оң жақта) тұр','Демек Ag мысты ығыстырады: Ag₂SO₄ + Cu'],bad:2,why:'Оң жақтағы металл сол жақтағыны ығыстыра алмайды. Күміс мыстан әлсіз — реакция жүрмейді.'},
+ gen(){const O=['Mg','Al','Zn','Fe','Ni','Sn','Pb','Cu','Hg','Ag'],S={Mg:'MgCl₂',Al:'AlCl₃',Zn:'ZnCl₂',Fe:'FeSO₄',Ni:'NiSO₄',Sn:'SnCl₂',Pb:'Pb(NO₃)₂',Cu:'CuSO₄',Hg:'Hg(NO₃)₂',Ag:'AgNO₃'};
+  if(R()<.4){const no=pk(['Cu','Ag','Hg','Au']),yes=shuffle(['Zn','Fe','Mg','Al','Ni']).slice(0,3);return MCQ('Қай металл сұйытылған HCl-ден сутекті ығыстырмайды?',[no,...yes],0,`${no} кернеу қатарында сутектен кейін тұр, сондықтан сутекті ығыстыра алмайды.`)}
+  const i=Math.floor(R()*6),j=i+1+Math.floor(R()*(O.length-i-1)),a=O[i],b=O[j],wr=[];
+  while(wr.length<3){const x=Math.floor(R()*O.length),y=Math.floor(R()*O.length);if(x<=y)continue;const t=`${O[x]} + ${S[O[y]]}`;if(!wr.includes(t))wr.push(t)}
+  return MCQ('Қай жұп әрекеттеседі?',[`${a} + ${S[b]}`,...wr],0,`${a} қатарда ${b}-дан сол жақта тұр, сондықтан оны тұзынан ығыстырады. Қалған жұптарда металл әлсіздеу.`)}},
+{id:'8.3',r:7,n:'Электролиз',b:'Электролиз зауыты',k:'refinery',
+ rule:'Электролиз — электр тогы өткенде балқымада не ерітіндіде жүретін тотығу-тотықсыздану. Катодта (−) катиондар тотықсызданады, анодта (+) аниондар тотығады. Ерітіндіде белсенді металдар (Li–Al) катодта бөлінбейді, оның орнына сутек бөлінеді.',
+ f:[['Катод (−): Meⁿ⁺ + ne⁻ → Me⁰','тотықсыздану'],['Анод (+): 2Cl⁻ − 2e⁻ → Cl₂','тотығу'],['m = M · I · t / (n · F)','F = 96500 Кл/моль — Фарадей заңы']],
+ trap:'NaCl ЕРІТІНДІСІНІҢ электролизінде катодта натрий емес, сутек бөлінеді. Натрий тек балқыманың электролизінде алынады.',
+ ex:{q:'CuCl₂ ерітіндісінің электролизі',s:['CuCl₂ → Cu²⁺ + 2Cl⁻','Катод (−): Cu²⁺ + 2e⁻ → Cu (мыс бөлінеді)','Анод (+): 2Cl⁻ − 2e⁻ → Cl₂↑','Жиынтық: CuCl₂ → Cu + Cl₂']},
+ asm:{q:'Балқыма NaCl электролизінің теңдеуін жина',pre:'2NaCl (балқыма) →',ans:['2Na','+','Cl₂'],ext:['H₂','NaOH','2Cl']},
+ match:[['Катод','тотықсыздану'],['Анод','тотығу'],['F','96500 Кл/моль'],['NaCl ерітіндісі, катод','H₂ бөлінеді']],
+ err:{q:'KCl ерітіндісінің электролизі',s:['KCl → K⁺ + Cl⁻','Катодта калий бөлінеді: K⁺ + e⁻ → K','Анодта хлор бөлінеді: 2Cl⁻ − 2e⁻ → Cl₂'],bad:1,why:'Калий — белсенді металл. Ерітіндіде катодта су тотықсызданып, сутек бөлінеді: 2H₂O + 2e⁻ → H₂ + 2OH⁻.'},
+ gen(){if(R()<.5){const s=pk([['CuSO₄','Cu'],['AgNO₃','Ag'],['NaCl','H₂'],['KNO₃','H₂'],['ZnCl₂','Zn'],['Na₂SO₄','H₂'],['CuCl₂','Cu'],['K₂SO₄','H₂']]),pool=shuffle(['Cu','Ag','Zn','H₂','Na','K','O₂'].filter(x=>x!==s[1])).slice(0,3);
+   return MCQ(`${s[0]} ерітіндісінің электролизінде катодта не бөлінеді?`,[s[1],...pool],0,s[1]==='H₂'?`${s[0]} құрамындағы металл белсенді, сондықтан катодта су тотықсызданып, сутек бөлінеді.`:`${s[1]} — белсенділігі төмен металл, ол катодта тотықсызданып бөлінеді.`)}
+  const ne=pk([.1,.2,.4,.5,1]),Q=Math.round(ne*96500),cu=R()<.5,m=Math.round((cu?ne/2*64:ne*108)*100)/100;
+  return NUMQ(`${cu?'CuSO₄':'AgNO₃'} ерітіндісі арқылы ${Q} Кл заряд өтті. Катодта неше грамм ${cu?'мыс':'күміс'} бөлінеді?`,m,'г',`n(e⁻) = ${Q} / 96500 = ${fmt(ne)} моль; ${cu?`Cu²⁺ + 2e⁻ → Cu, n(Cu) = ${fmt(ne/2)} моль, m = ${fmt(ne/2)} · 64`:`Ag⁺ + e⁻ → Ag, n(Ag) = ${fmt(ne)} моль, m = ${fmt(ne)} · 108`} = ${fmt(m)} г.`)}},
+{id:'8.4',r:7,n:'Термохимия',b:'Жылу электр орталығы',k:'furnace',
+ rule:'Жылу бөлінетін реакция — экзотермиялық (Q > 0, ΔH < 0), жылу сіңірілетін реакция — эндотермиялық (Q < 0, ΔH > 0). Термохимиялық теңдеудегі жылу теңдеудегі моль санына тиесілі, ал бөлінетін жылу зат мөлшеріне тура пропорционал.',
+ f:[['Q = Q(теңдеу) · n / k','k — заттың теңдеудегі коэффициенті'],['ΔH = −Q','экзотермиялық: ΔH < 0'],['C + O₂ → CO₂ + 393 кДж','термохимиялық теңдеу']],
+ trap:'Теңдеудегі жылу бүкіл коэффициентке тиесілі: 2H₂ + O₂ → 2H₂O + 572 кДж — бұл 1 мольге емес, 2 моль сутекке.',
+ ex:{q:'C + O₂ → CO₂ + 393 кДж. 24 г көмір жанғанда қанша жылу бөлінеді?',s:['n(C) = 24 / 12 = 2 моль','Теңдеу бойынша 1 моль C → 393 кДж','Q = 2 · 393','Q = 786 кДж']},
+ asm:{q:'1 моль затқа келетін жылу бойынша есепті жина',pre:'Q =',ans:['n','·','Q₁'],ext:['/','M','Vm']},
+ match:[['ΔH < 0','экзотермиялық'],['ΔH > 0','эндотермиялық'],['жану','жылу бөлінеді'],['CaCO₃ айырылуы','жылу сіңіріледі']],
+ err:{q:'2H₂ + O₂ → 2H₂O + 572 кДж. 4 г H₂ жанғанда Q = ?',s:['n(H₂) = 4 / 2 = 2 моль','Теңдеу бойынша 1 моль H₂ → 572 кДж','Q = 2 · 572 = 1144 кДж'],bad:1,why:'572 кДж — 2 моль сутекке тиесілі. Демек 2 моль H₂ жанғанда дәл 572 кДж бөлінеді.'},
+ gen(){const r=pk([['C + O₂ → CO₂ + 393 кДж','C',12,1,393],['2H₂ + O₂ → 2H₂O + 572 кДж','H₂',2,2,572],['CH₄ + 2O₂ → CO₂ + 2H₂O + 890 кДж','CH₄',16,1,890],['S + O₂ → SO₂ + 297 кДж','S',32,1,297],['2Mg + O₂ → 2MgO + 1204 кДж','Mg',24,2,1204],['4P + 5O₂ → 2P₂O₅ + 3010 кДж','P',31,4,3010]]),n=pk([.5,1,2,3,4]),m=Math.round(n*r[2]*100)/100,Q=Math.round(n/r[3]*r[4]*10)/10;
+  if(R()<.25)return MCQ('Қай процесс эндотермиялық?',[pk(['CaCO₃ → CaO + CO₂','N₂ + O₂ → 2NO','2H₂O → 2H₂ + O₂ (электролиз)']),'CH₄-тің жануы','Mg + O₂ → 2MgO','HCl + NaOH → NaCl + H₂O'],0,'Айырылу реакцияларының көбі мен N₂ + O₂ реакциясы жылу сіңіреді. Жану мен бейтараптау — экзотермиялық.');
+  return NUMQ(`${r[0]}. ${fmt(m)} г ${r[1]} жанғанда қанша жылу бөлінеді?`,Q,'кДж',`n(${r[1]}) = ${fmt(m)} / ${r[2]} = ${fmt(n)} моль; теңдеуде ${r[3]} моль → ${r[4]} кДж; Q = ${fmt(n)} / ${r[3]} · ${r[4]} = ${fmt(Q)} кДж.`)}},
+/* ---------- 9. Ұлы зертхана ---------- */
+{id:'9.1',r:8,n:'Теңдеу бойынша есептер',b:'Есеп мұнарасы',k:'tower',
+ rule:'Реакция теңдеуі бойынша есеп: 1) теңдеуді теңестір; 2) берілген заттың зат мөлшерін тап; 3) коэффициенттер бойынша ізделетін заттың зат мөлшерін тап; 4) оны массаға не көлемге айналдыр.',
+ f:[['n(B) = n(A) · k(B) / k(A)','k — теңдеудегі коэффициент'],['m = n · M,  V = n · 22,4','']],
+ trap:'Массалар теңдеу коэффициенттеріне пропорционал ЕМЕС. Тек зат мөлшерлері (моль) пропорционал.',
+ ex:{q:'13 г мырыш HCl-мен әрекеттескенде қанша литр H₂ бөлінеді (қ.ж.)?',s:['Zn + 2HCl → ZnCl₂ + H₂','n(Zn) = 13 / 65 = 0,2 моль','n(H₂) = n(Zn) = 0,2 моль','V(H₂) = 0,2 · 22,4 = 4,48 л']},
+ asm:{q:'2Al + 6HCl → 2AlCl₃ + 3H₂ үшін n(H₂) табу жолын жина',pre:'n(H₂) =',ans:['n(Al)','· 3','/ 2'],ext:['· 2','/ 3','n(HCl)']},
+ match:[['Zn + 2HCl → ZnCl₂ + H₂','n(H₂) = n(Zn)'],['2Al + 6HCl → 2AlCl₃ + 3H₂','n(H₂) = 1,5 · n(Al)'],['2H₂O → 2H₂ + O₂','n(O₂) = 0,5 · n(H₂O)'],['2NaOH + H₂SO₄ → Na₂SO₄ + 2H₂O','n(H₂SO₄) = 0,5 · n(NaOH)']],
+ err:{q:'10 г CaCO₃ айырылғанда CO₂ көлемі (қ.ж.)',s:['CaCO₃ → CaO + CO₂','n(CaCO₃) = 10 / 100 = 0,1 моль','V(CO₂) = 0,1 · 44 = 4,4 л'],bad:2,why:'Газдың көлемін табу үшін 22,4 л/моль-ге көбейтеміз: V = 0,1 · 22,4 = 2,24 л. 44 — молярлық масса.'},
+ gen(){const t=pk([['Zn',65,'Zn + 2HCl → ZnCl₂ + H₂','H₂',1,0],['Mg',24,'Mg + 2HCl → MgCl₂ + H₂','H₂',1,0],['Al',27,'2Al + 6HCl → 2AlCl₃ + 3H₂','H₂',1.5,0],['CaCO₃',100,'CaCO₃ → CaO + CO₂','CO₂',1,0],['CaCO₃',100,'CaCO₃ → CaO + CO₂','CaO',1,56],['Fe',56,'Fe + S → FeS','FeS',1,88],['CuO',80,'CuO + H₂ → Cu + H₂O','Cu',1,64],['NaOH',40,'2NaOH + H₂SO₄ → Na₂SO₄ + 2H₂O','Na₂SO₄',.5,142]]),n=pk([.1,.2,.4,.5,1,2]),m=Math.round(n*t[1]*100)/100,np=n*t[4];
+  if(!t[5]){const V=Math.round(np*22.4*1000)/1000;return NUMQ(`${t[2]}. ${fmt(m)} г ${t[0]} әрекеттескенде неше литр ${t[3]} бөлінеді (қ.ж.)?`,V,'л',`n(${t[0]}) = ${fmt(m)} / ${t[1]} = ${fmt(n)} моль; n(${t[3]}) = ${fmt(np)} моль; V = ${fmt(np)} · 22,4 = ${fmt(V)} л.`)}
+  const mp=Math.round(np*t[5]*100)/100;return NUMQ(`${t[2]}. ${fmt(m)} г ${t[0]} әрекеттескенде неше грамм ${t[3]} түзіледі?`,mp,'г',`n(${t[0]}) = ${fmt(m)} / ${t[1]} = ${fmt(n)} моль; n(${t[3]}) = ${fmt(np)} моль; m = ${fmt(np)} · ${t[5]} = ${fmt(mp)} г.`)}},
+{id:'9.2',r:8,n:'Өнім шығымы',b:'Өнім фабрикасы',k:'fert',
+ rule:'Іс жүзінде алынған өнім массасы теория бойынша есептелгеннен әрдайым аз болады. Өнім шығымы η — практикалық массаның теориялық массаға қатынасы.',
+ f:[['η = m(практ.) / m(теор.) · 100%',''],['m(практ.) = m(теор.) · η','η бөлшекпен, мысалы 0,8']],
+ trap:'Алдымен теориялық массаны теңдеу бойынша есепте, содан кейін ғана η-ға көбейт. Шығым 100%-дан аспайды.',
+ ex:{q:'16 г CuO сутекпен тотықсызданып, 10,24 г мыс алынды. η = ?',s:['CuO + H₂ → Cu + H₂O','n(CuO) = 16 / 80 = 0,2 моль → n(Cu) = 0,2 моль','m(теор.) = 0,2 · 64 = 12,8 г','η = 10,24 / 12,8 · 100% = 80%']},
+ asm:{q:'Шығым формуласын жина',pre:'η =',ans:['m(практ.)','/ m(теор.)','· 100%'],ext:['m(теор.)','/ m(практ.)','· M']},
+ match:[['теор. 50 г, практ. 40 г','80%'],['теор. 20 г, практ. 18 г','90%'],['теор. 10 г, практ. 5 г','50%'],['теор. 80 г, практ. 60 г','75%']],
+ err:{q:'Теория бойынша 200 г өнім, η = 85%. m(практ.) = ?',s:['m(практ.) = m(теор.) · η','η = 85% = 0,85','m(практ.) = 200 / 0,85 = 235,3 г'],bad:2,why:'Практикалық масса теориялықтан аз болуы керек: m = 200 · 0,85 = 170 г.'},
+ gen(){const th=pk([20,40,50,80,100,120,200]),e=pk([60,70,75,80,85,90,95]),pr=Math.round(th*e)/100,w=R();
+  if(w<.4)return NUMQ(`Теория бойынша ${th} г өнім алынуы керек еді, іс жүзінде ${fmt(pr)} г алынды. Өнім шығымы неше пайыз?`,e,'%',`η = ${fmt(pr)} / ${th} · 100% = ${e}%.`);
+  if(w<.75)return NUMQ(`Теориялық масса ${th} г, өнім шығымы ${e}%. Іс жүзінде неше грамм өнім алынды?`,pr,'г',`m(практ.) = ${th} · ${fmt(e/100)} = ${fmt(pr)} г.`);
+  const m=pk([50,100,200]),ee=pk([80,90]),t=m*.56,p=Math.round(t*ee)/100;return NUMQ(`${m} г CaCO₃ айырылғанда (CaCO₃ → CaO + CO₂) шығым ${ee}% болды. Неше грамм CaO алынды?`,p,'г',`n(CaCO₃) = ${m} / 100 = ${fmt(m/100)} моль; m(теор. CaO) = ${fmt(m/100)} · 56 = ${fmt(t)} г; m(практ.) = ${fmt(t)} · ${fmt(ee/100)} = ${fmt(p)} г.`)}},
+{id:'9.3',r:8,n:'Артық пен кем',b:'Таразы палатасы',k:'kiln',
+ rule:'Екі реагенттің мөлшері берілсе, олардың зат мөлшерін теңдеудегі коэффициенттерге бөліп салыстырамыз. Мәні кіші зат — кем, ол толық жұмсалады. Өнімді сол бойынша есептейміз, екінші зат артық қалады.',
+ f:[['n(A) / k(A)  мен  n(B) / k(B)','кіші мән — кем зат'],['өнім кем зат бойынша есептеледі','']],
+ trap:'Есепті артық зат бойынша шығарма. Өнім мөлшерін әрқашан толық жұмсалатын (кем) зат анықтайды.',
+ ex:{q:'4 г H₂ мен 64 г O₂ әрекеттесті. Неше грамм су түзіледі?',s:['2H₂ + O₂ → 2H₂O','n(H₂) = 4 / 2 = 2 моль → 2 / 2 = 1; n(O₂) = 64 / 32 = 2 моль → 2 / 1 = 2','1 < 2 → сутек кем, оттек артық','n(H₂O) = n(H₂) = 2 моль → m = 2 · 18 = 36 г']},
+ asm:{q:'Кем затты анықтау ережесін жина',pre:'Кем зат —',ans:['n / k','мәні','кіші'],ext:['үлкен','m · M','масса']},
+ match:[['n(A)/k(A) < n(B)/k(B)','A кем'],['кем зат','толық жұмсалады'],['артық зат','реакциядан кейін қалады'],['өнім мөлшері','кем зат бойынша']],
+ err:{q:'5,6 г Fe мен 6,4 г S қыздырылды. m(FeS) = ?',s:['Fe + S → FeS','n(Fe) = 5,6 / 56 = 0,1 моль; n(S) = 6,4 / 32 = 0,2 моль','Күкірт бойынша: m(FeS) = 0,2 · 88 = 17,6 г'],bad:2,why:'Темір кем (0,1 < 0,2), күкірт артық. Есеп темір бойынша: m(FeS) = 0,1 · 88 = 8,8 г.'},
+ gen(){if(R()<.7){const r=pk([['Fe',56,'FeS',88],['Zn',65,'ZnS',97],['Mg',24,'MgS',56],['Cu',64,'CuS',96]]),ns=shuffle([.1,.2,.3,.5]),a=ns[0],b=ns[1],ma=Math.round(a*r[1]*100)/100,mb=Math.round(b*32*100)/100,lim=Math.min(a,b),mp=Math.round(lim*r[3]*100)/100;
+   return NUMQ(`${fmt(ma)} г ${r[0]} мен ${fmt(mb)} г S қыздырылды (${r[0]} + S → ${r[2]}). Неше грамм ${r[2]} түзіледі?`,mp,'г',`n(${r[0]}) = ${fmt(a)} моль, n(S) = ${fmt(b)} моль. Кемі — ${a<b?r[0]:'S'} (${fmt(lim)} моль); m(${r[2]}) = ${fmt(lim)} · ${r[3]} = ${fmt(mp)} г.`)}
+  const h=pk([1,2,3,4]),o=pk([.5,1,1.5,2,3]),lim=Math.min(h/2,o),w=Math.round(lim*2*18*100)/100;
+  return NUMQ(`${fmt(h*2)} г H₂ мен ${fmt(o*32)} г O₂ әрекеттесті (2H₂ + O₂ → 2H₂O). Неше грамм су түзіледі?`,w,'г',`n(H₂) / 2 = ${fmt(h/2)}, n(O₂) / 1 = ${fmt(o)}. Кемі — ${h/2<=o?'H₂':'O₂'}; n(H₂O) = ${fmt(lim*2)} моль; m = ${fmt(lim*2)} · 18 = ${fmt(w)} г.`)}},
+{id:'9.4',r:8,n:'Газдың салыстырмалы тығыздығы',b:'Дирижабль айлағы',k:'sulfur',
+ rule:'Бір газдың екінші газ бойынша салыстырмалы тығыздығы D олардың молярлық массаларының қатынасына тең. Ауаның орташа молярлық массасы 29 г/моль, сутектікі 2 г/моль.',
+ f:[['D = M₁ / M₂','бірлігі жоқ'],['M = D(H₂) · 2','сутек бойынша'],['M = D(ауа) · 29','ауа бойынша']],
+ trap:'D-ның бірлігі жоқ. Ауа бойынша тығыздықта 29-ға көбейт, 22,4-ке емес.',
+ ex:{q:'Газдың сутек бойынша тығыздығы 22. Бұл қай газ болуы мүмкін?',s:['M = D(H₂) · M(H₂) = 22 · 2','M = 44 г/моль','44 г/моль — CO₂ немесе C₃H₈','Мысалы, көмірқышқыл газ CO₂']},
+ asm:{q:'Ауа бойынша тығыздықтан молярлық массаны жина',pre:'M =',ans:['D(ауа)','·','29'],ext:['22,4','2','/']},
+ match:[['CH₄, D(H₂)','8'],['O₂, D(H₂)','16'],['SO₂, D(H₂)','32'],['CO₂, D(H₂)','22']],
+ err:{q:'D(ауа) = 2 газдың молярлық массасы?',s:['M = D(ауа) · M(ауа)','M(ауа) = 29 г/моль','M = 2 · 22,4 = 44,8 г/моль'],bad:2,why:'Ауа бойынша 29-ға көбейтеміз: M = 2 · 29 = 58 г/моль (мысалы, C₄H₁₀).'},
+ gen(){const g=pk([['O₂',32],['N₂',28],['CO₂',44],['CH₄',16],['NH₃',17],['SO₂',64],['Cl₂',71],['C₂H₆',30],['C₃H₈',44],['C₄H₁₀',58],['He',4]]),w=R();
+  if(w<.35)return NUMQ(`${g[0]} газының сутек бойынша тығыздығы қанша?`,g[1]/2,'',`D(H₂) = M(${g[0]}) / 2 = ${g[1]} / 2 = ${fmt(g[1]/2)}.`);
+  if(w<.65)return NUMQ(`Газдың сутек бойынша тығыздығы ${fmt(g[1]/2)}. Оның молярлық массасы қанша?`,g[1],'г/моль',`M = D(H₂) · 2 = ${fmt(g[1]/2)} · 2 = ${g[1]} г/моль (мысалы, ${g[0]}).`);
+  const d=Math.round(g[1]/29*100)/100;return NUMQ(`${g[0]} газының ауа бойынша тығыздығы қанша? (0,01-ге дейін)`,d,'',`D(ауа) = ${g[1]} / 29 ≈ ${fmt(d)}.`,{tol:.015})}}
 ];
 const TPI={};TP.forEach((t,i)=>{t.i=i;TPI[t.id]=t});
 const T={};TP.forEach(t=>{T[t.id]={sym:t.id,n:t.b,c:RG[t.r].c,t:'#fff',k:t.k,pile:t.pile,roof:t.roof}});
@@ -1214,9 +1485,9 @@ function buildSprites(){
 /* ================= STATE ================= */
 let G=null,modal=false,toasts=[],parts=[],mols=[],waves=[],tipQ=[],tipKey=null,CLK=0,DT=0,hintI=0,hintT=0,walkers=[],paths=[],pathsKey='',lastStrike=0,LS=null;
 const cam={s:1,x:800,y:500,ts:1,tx:800,ty:500,manual:false};
-const SAVEK='atomAlemiSave';
+let SAVEK='atomAlemiSave',UNTK='atomArnaUnt';
 const PCOL=['#2a56b0','#b8392b','#2e8b57','#d08a1e','#7b4fa0','#1f8a8a','#c2185b','#5d8a2f','#3a3a8a','#8a5a2b'],HCOL=['#3a2a1a','#6b4a2b','#c9a36a','#2b2118','#a8622f','#d9a943'];
-const MOLS=[['H₂O','CO₂','CH₄','NH₃'],['O₂','N₂','H₂','Cl₂'],['SO₂','NO₂','CO₂','H₂O'],['H₂O','HCl','NaCl','NH₃'],['SO₃','CO₂','SO₂','N₂'],['CH₄','C₂H₄','CO₂','H₂O']];
+const MOLS=[['H₂O','CO₂','CH₄','NH₃'],['O₂','N₂','H₂','Cl₂'],['SO₂','NO₂','CO₂','H₂O'],['H₂O','HCl','NaCl','NH₃'],['SO₃','CO₂','SO₂','N₂'],['CH₄','C₂H₄','CO₂','H₂O'],['O₂','SO₃','CO₂','N₂'],['H₂','Cl₂','O₂','H₂O'],['NH₃','CO₂','CH₄','H₂O']];
 function newState(o){return{ver:3,seed:o.seed||Math.floor(R()*1e9),name:o.name||'Менің әлемім',demo:!!o.demo,stations:[],mis:[],found:[],tips:{},score:0,qn:0,qok:0,streak:0,asked:[],nid:1,chk:0,chkOk:0,unl:1,unl0:1}}
 const stById=id=>G.stations.find(s=>s.id===id);
 const stOf=tid=>G.stations.find(s=>s.type===tid);
@@ -1225,7 +1496,7 @@ const regOpen=r=>r<G.unl;
 const builtN=()=>G.stations.filter(s=>s.stage>=2).length;
 const stars=()=>G.stations.reduce((a,s)=>a+(s.stage>=2?1+s.lv:0),0);
 function setWorld(){W=genWorld(G.seed);
-  const P=W.plots,used=new Set(),cs=[[CX0,CY0]];for(let i=0;i<5;i++){const a=-Math.PI/2+.35+i*Math.PI*2/5;cs.push([CX0+Math.cos(a)*820,CY0+Math.sin(a)*520])}
+  const P=W.plots,used=new Set(),gx=[WW/6,WW/2,WW*5/6],gy=[340,CY0,WH-330],cs=[[1,1],[1,0],[2,0],[2,1],[2,2],[1,2],[0,2],[0,1],[0,0]].map(([i,j])=>[gx[i],gy[j]]);
   W.tp=[];W.reg=RG.map((rg,r)=>{const c=cs[r],near=P.map((p,i)=>i).filter(i=>!used.has(i)).sort((a,b)=>d2(P[a].x,P[a].y,c[0],c[1])-d2(P[b].x,P[b].y,c[0],c[1])).slice(0,4);
     near.forEach(i=>used.add(i));near.sort((a,b)=>d2(P[a].x,P[a].y,CX0,CY0)-d2(P[b].x,P[b].y,CX0,CY0));
     TP.filter(t=>t.r===r).forEach((t,j)=>W.tp[t.i]=near[j]);
@@ -1279,7 +1550,7 @@ const K=()=>Math.min(3,Math.max(1,.8/cam.s));
 let drag=null;const ptrs=new Map();
 const medPos=(s,k)=>[s.x-30*k,s.y-138*k+Math.sin(CLK*3)*4*k];
 cv.addEventListener('pointerdown',e=>{
-  if(!G||G.demo||modal)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  if(!G||G.demo||modal||CINE)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}
   ptrs.set(e.pointerId,[e.clientX,e.clientY]);
   if(ptrs.size===2){const a=[...ptrs.values()];drag={mode:'pinch',d0:Math.max(10,d2(a[0][0],a[0][1],a[1][0],a[1][1])),s0:cam.s};return}
   const[px,py]=evPt(e);drag={mode:'pan',sx:px,sy:py,x0:cam.x,y0:cam.y,moved:false}});
@@ -1289,7 +1560,7 @@ cv.addEventListener('pointermove',e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointe
   if(drag.moved){cam.x=cam.tx=clampX(drag.x0-dx/cam.s);cam.y=cam.ty=clampY(drag.y0-dy/cam.s)}});
 cv.addEventListener('pointerup',e=>{ptrs.delete(e.pointerId);if(!drag)return;const d=drag;drag=null;if(d.mode==='pinch')return;if(!d.moved){const[px,py]=evPt(e);clickAt(px,py)}});
 cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null});
-cv.addEventListener('wheel',e=>{if(!G||G.demo||modal)return;e.preventDefault();const[px,py]=evPt(e),[wx,wy]=toW(px,py),s=clampS(cam.s*Math.exp(-e.deltaY*.0015));cam.s=cam.ts=s;cam.x=cam.tx=clampX(wx-(px-CW/2)/s);cam.y=cam.ty=clampY(wy-(py-CH0/2)/s);cam.manual=true},{passive:false});
+cv.addEventListener('wheel',e=>{if(!G||G.demo||modal||CINE)return;e.preventDefault();const[px,py]=evPt(e),[wx,wy]=toW(px,py),s=clampS(cam.s*Math.exp(-e.deltaY*.0015));cam.s=cam.ts=s;cam.x=cam.tx=clampX(wx-(px-CW/2)/s);cam.y=cam.ty=clampY(wy-(py-CH0/2)/s);cam.manual=true},{passive:false});
 function clickAt(px,py){const[wx,wy]=toW(px,py),k=K();
   const n=nextSt();if(n){const[mx,my]=toS(...medPos(n,k));if(d2(mx,my,px,py)<Math.max(30,26*k*cam.s)){lesson(n,n.stage===0?'full':'chk');return}}
   const c=Object.keys(CURF).find(id=>{const p=curPos(id);return p&&d2(p.x,p.hy,wx,wy)<36*Math.max(1,k*.8)});if(c){openCur(c);return}
@@ -1314,15 +1585,17 @@ function scaffold(s,S,k){const x=s.x,y=s.y-GY*k,c='#8a5a2b';cx.lineCap='round';c
   const m=P(56,-30,0),t=P(56,-30,120),j=P(-20,-30,120),sw=Math.sin(CLK*1.3+s.id)*6*S,h=P(-6,-30,120);cx.strokeStyle='#c8932f';cx.lineWidth=2.4*k;cx.beginPath();cx.moveTo(m[0],m[1]);cx.lineTo(t[0],t[1]);cx.lineTo(j[0],j[1]);cx.stroke();
   cx.strokeStyle='#3a2a1a';cx.lineWidth=.9*k;cx.beginPath();cx.moveTo(h[0],h[1]);cx.lineTo(h[0]+sw,h[1]+38*S);cx.stroke();cx.fillStyle='#a8622f';cx.fillRect(h[0]+sw-4*S,h[1]+38*S,8*S,6*S)}
 function drawStation(s,k){const t=TPI[s.type],open=regOpen(t.r),S0=BSC*k;
-  if(s.stage<2){cx.setLineDash([5,6]);cx.lineWidth=2;cx.strokeStyle=open?'rgba(52,38,24,.55)':'rgba(52,38,24,.22)';cx.beginPath();cx.ellipse(s.x,s.y,34*k,22*k,0,0,6.283);if(open&&s.stage===0){cx.fillStyle='rgba(243,212,124,.18)';cx.fill()}cx.stroke();cx.setLineDash([]);
-    const S=S0,bw=BW*S,bh=BH*S,bx=s.x-BOX*S,by=s.y-GY*k-BOY*S;cx.globalAlpha=s.stage===1?.92:open?.3:.12;cx.drawImage(SP.bp[s.type],bx,by,bw,bh);cx.globalAlpha=1;
+  if(s.stage<2||s.hold){const st1=s.stage===1||s.hold;cx.setLineDash([5,6]);cx.lineWidth=2;cx.strokeStyle=open?'rgba(52,38,24,.55)':'rgba(52,38,24,.22)';cx.beginPath();cx.ellipse(s.x,s.y,34*k,22*k,0,0,6.283);if(open&&s.stage===0){cx.fillStyle='rgba(243,212,124,.18)';cx.fill()}cx.stroke();cx.setLineDash([]);
+    const S=S0,bw=BW*S,bh=BH*S,bx=s.x-BOX*S,by=s.y-GY*k-BOY*S;cx.globalAlpha=st1?.92:open?.3:.12;cx.drawImage(SP.bp[s.type],bx,by,bw,bh);cx.globalAlpha=1;
     if(open&&s.stage===0)[[-30,0],[30,0],[0,-20],[0,20]].forEach(([dx,dy])=>{cx.strokeStyle='#8a5a2b';cx.lineWidth=1.6*k;cx.beginPath();cx.moveTo(s.x+dx*k,s.y+dy*k);cx.lineTo(s.x+dx*k,s.y+dy*k-9*k);cx.stroke();cx.fillStyle='#c8432f';cx.fillRect(s.x+dx*k,s.y+dy*k-9*k,4*k,3*k)});
-    if(s.stage===1){scaffold(s,S,k);[[-30,18],[26,20]].forEach(([dx,dy],i)=>drawWorker(s.x+dx*k,s.y+dy*k,k,i?1:-1,s.id*3+i))}
+    if(st1){scaffold(s,S,k);[[-30,18],[26,20]].forEach(([dx,dy],i)=>drawWorker(s.x+dx*k,s.y+dy*k,k,i?1:-1,s.id*3+i))}
     if(!open)lockIcon(s.x,s.y-26*k,k*1.4,.7);return}
-  const born=s.born<1?1-(1-s.born)**3*(1+2.4*(s.born-1)):1,sc=Math.max(.05,born)*(1+.14*Math.sin(s.pop*9)*s.pop)*(1+s.lv*.05),S=S0*sc,bw=BW*S,bh=BH*S,bx=s.x-BOX*S,by=s.y-GY*k-BOY*S;
+  const born=s.born<1?1+2.70158*(s.born-1)**3+1.70158*(s.born-1)**2:1,sc=Math.max(.05,born)*(1+.14*Math.sin(s.pop*9)*s.pop)*(1+s.lv*.05),S=S0*sc,bw=BW*S,bh=BH*S,bx=s.x-BOX*S,by=s.y-GY*k-BOY*S;
+  const da=clamp(born*1.6,0,1),DK=k*Math.max(.3,Math.min(1,born*1.3));if(da>0){cx.globalAlpha=da;cx.drawImage(decorC(t.r,s.lv,0),s.x-DX0*DK,s.y-DY0*DK,DCW*DK,DCH*DK);cx.globalAlpha=1}
   cx.fillStyle='rgba(40,25,10,.14)';cx.beginPath();cx.ellipse(s.x,s.y+2*k,36*k,22*k,0,0,6.283);cx.fill();
   if(s.born<1){const B=S0;cx.globalAlpha=(1-s.born)*.8;cx.drawImage(SP.bp[s.type],s.x-BOX*B,s.y-GY*k-BOY*B,BW*B,BH*B);cx.globalAlpha=1}
   cx.drawImage(SP.b[s.type],bx,by,bw,bh);if(born>.9)animB(s,S,k);
+  if(da>0){cx.globalAlpha=da;cx.drawImage(decorC(t.r,s.lv,1),s.x-DX0*DK,s.y-DY0*DK,DCW*DK,DCH*DK);cx.globalAlpha=1}
   if(s.lv){const f=[s.x+40*k,s.y-8*k];cx.strokeStyle=INK;cx.lineWidth=1.4*k;cx.beginPath();cx.moveTo(f[0],f[1]);cx.lineTo(f[0],f[1]-34*k);cx.stroke();const wv=Math.sin(CLK*4+s.id)*2*k;
     cx.fillStyle=RG[t.r].c;cx.beginPath();cx.moveTo(f[0],f[1]-34*k);cx.quadraticCurveTo(f[0]+9*k,f[1]-36*k+wv,f[0]+18*k,f[1]-30*k);cx.lineTo(f[0],f[1]-24*k);cx.closePath();cx.fill();cx.lineWidth=.9*k;cx.stroke();
     cx.fillStyle='#f3d47c';cx.font=`800 ${7*k}px ${FNT}`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('★'.repeat(s.lv),f[0]+7*k,f[1]-29*k)}}
@@ -1365,7 +1638,7 @@ function draw(){
   waves.forEach(w=>{const e=w.t/1.4;cx.strokeStyle=`rgba(${w.c},${.8*(1-e)})`;cx.lineWidth=(3-2*e)*k;cx.beginPath();cx.ellipse(w.x,w.y,(20+e*140)*k,(14+e*96)*k,0,0,6.283);cx.stroke()});
   const items=[];G.stations.forEach(s=>items.push([s.y,s]));walkers.forEach(w=>items.push([w.y,w]));items.sort((a,b)=>a[0]-b[0]);
   items.forEach(([,o])=>o.type?drawStation(o,k):drawWalker(o,k));
-  drawRegions();G.stations.forEach(s=>drawLabel(s,k));
+  if(!INTRO){drawRegions();G.stations.forEach(s=>drawLabel(s,k))}
   drawCurSky(k);mols.forEach(m=>drawMol(m,k));
   if(nx){const[x,y]=medPos(nx,k),r=17*k;cx.save();cx.translate(x,y);cx.rotate(CLK*.6);for(let i=0;i<10;i++){cx.rotate(Math.PI/5);cx.fillStyle=`rgba(244,196,48,${.25+.15*Math.sin(CLK*4+i)})`;cx.beginPath();cx.moveTo(0,-r*1.2);cx.lineTo(4*k,-r*2.1);cx.lineTo(-4*k,-r*2.1);cx.closePath();cx.fill()}cx.restore();
     cx.fillStyle='rgba(40,25,10,.3)';cx.beginPath();cx.arc(x+2*k,y+3*k,r,0,6.283);cx.fill();cx.fillStyle='#24493d';cx.beginPath();cx.arc(x,y,r,0,6.283);cx.fill();cx.lineWidth=2.4*k;cx.strokeStyle='#d9a943';cx.stroke();
@@ -1407,7 +1680,7 @@ function news(title,text,col,sym){if(!G||G.demo)return;const d=document.createEl
   const it={d,t:8};d.querySelector('.x').onclick=()=>dropNews(it);$('newsW').prepend(d);newsL.push(it);while(newsL.length>2)dropNews(newsL[0])}
 function dropNews(it){it.d.remove();newsL=newsL.filter(n=>n!==it)}
 function clearNews(){newsL.slice().forEach(dropNews)}
-const TIPS={first:'Жыпылықтаған «Сабақ» белгісін бас: бірінші ғимаратыңның сабағы басталады. Немесе төмендегі «Келесі сабақ» батырмасы.',
+const TIPS={first:'Ұстаз Ақыл: «Моль алқабынан бастайық! Жыпылықтаған „Сабақ“ белгісін бас — бірінші ғимаратыңның сабағы басталады.»',
  frame:'Қаңқа тұрды! Ғимарат толық салынуы үшін екі есепті көмексіз шығару керек. «Тексер» белгісін бас.',
  region:'Жаңа өлке ашылды! Сол жақтағы нөмірлерді басып, картаны сол өлкеге жылжыт.',
  built:'Ғимарат салынды! Енді оның маңында тұрғындар серуендейді. Ғимаратты басып, «Жақсарту» арқылы жұлдыз жина.'};
@@ -1488,13 +1761,23 @@ function lsResult(){const L=LS,t=L.t,s=L.s,ok=L.ans.every(a=>a&&a.ok);L.allOk=ok
   return`<div class="rhead"><div class="trophy ${L.ev?'gold':ok?'ok':''}">${L.ev?'★':ok?'✓':'↻'}</div><h3>${title}</h3><p>${esc(sub)}</p></div><div class="stats">${pr!=null?`<div><b class="sc">Жаттығу</b><span>${pr} / 3</span></div>`:''}<div><b class="sc">Көмексіз</b><span>${ck} / 2</span></div><div><b class="sc">Дәлдік</b><span>${acc()}</span></div></div>
    <ul class="rlist">${rows.map(r=>`<li class="${r[1]?'ok':'no'}"><span>${esc(r[0])}${r[2]?`<small>${esc(r[2])}</small>`:''}</span><em>${r[1]?'өзі шығарды':'қайталауға'}</em></li>`).join('')}</ul>
    <p class="hint" style="text-align:center">«Өзі шығарды» — бірінші реттен, көмексіз. Қалғандары қайталауға түседі.</p>`}
-function lsExit(silent){const L=LS;closeModal();if(!L)return;const s=L.s,t=L.t;
-  if(L.ev==='frame'&&s.stage===1){burst(s.x,s.y-30,'#c9a36a',24,90);waves.push({x:s.x,y:s.y,t:0,c:'200,150,90'});toasts.push({x:s.x,y:s.y,t:'Қаңқа тұрғызылды',life:2.8,big:1});snd('chime');if(!silent)setTimeout(()=>showTip('frame'),400)}
-  if(L.ev==='build'){s.born=0;s.rv=.001;burst(s.x,s.y-60,'#f3d47c',60,170);burst(s.x,s.y-60,RG[t.r].c,30,120);waves.push({x:s.x,y:s.y,t:0,c:'243,212,124'});toasts.push({x:s.x,y:s.y,t:'Ғимарат салынды: '+t.b,life:3.2,big:1});snd('level');
-    MOLS[t.r].forEach((p,i)=>mols.push({x:s.x+(i-1.5)*26,y:s.y-70*K(),p,life:2.4+i*.2,a:R()*6}));news(t.b+' салынды',`«${t.n}» тақырыбы меңгерілді. Әлеміңде ${builtN()} ғимарат бар.`,RG[t.r].c,t.id);syncWalkers();if(!silent)setTimeout(()=>showTip('built'),600)}
-  if(L.ev==='up'){s.pop=1;burst(s.x,s.y-70,'#f3d47c',40,140);toasts.push({x:s.x,y:s.y,t:'Жақсартылды '+'★'.repeat(s.lv),life:2.8,big:1});snd('level');syncWalkers()}
-  const u=calcUnl();if(u>G.unl0){for(let r=G.unl0;r<u;r++){const p=W.reg[r];news('Жаңа өлке ашылды: '+RG[r].n,RG[r].d+'. Сол жақтағы '+(r+1)+'-белгіні бас.',RG[r].c,String(r+1));waves.push({x:p.x,y:p.y+170,t:0,c:'243,212,124'})}snd('level');setTimeout(()=>showTip('region'),1200);cam.manual=false}
-  G.unl=G.unl0=u;if(L.ev)focusOn(s.x,s.y-40,Math.max(cam.s,.85));saveG();ui()}
+function lsExit(silent){const L=LS;closeModal();if(!L)return;const s=L.s,t=L.t,rc=RG[t.r].c;
+  const u=calcUnl(),newR=[];for(let r=G.unl0;r<u;r++)newR.push(r);G.unl=G.unl0=u;saveG();
+  const unlock=()=>{if(!newR.length)return;newR.forEach(r=>{const p=W.reg[r];news('Жаңа өлке ашылды: '+RG[r].n,STORY[r],RG[r].c,String(r+1));waves.push({x:p.x,y:p.y+170,t:0,c:'243,212,124'})});snd('level');setTimeout(()=>showTip('region'),1200);cam.manual=false};
+  const fx={
+   frame:()=>{burst(s.x,s.y-30,'#c9a36a',24,90);dust(s,18);waves.push({x:s.x,y:s.y,t:0,c:'200,150,90'});toasts.push({x:s.x,y:s.y,t:'Қаңқа тұрғызылды',life:2.8,big:1});snd('chime')},
+   build:()=>{s.hold=0;s.born=0;s.rv=.001;dust(s,34);burst(s.x,s.y-60,'#f3d47c',60,170);burst(s.x,s.y-60,rc,30,120);waves.push({x:s.x,y:s.y,t:0,c:'243,212,124'});toasts.push({x:s.x,y:s.y,t:'Ғимарат салынды: '+t.b,life:3.2,big:1});snd('level');
+     MOLS[t.r].forEach((p,i)=>mols.push({x:s.x+(i-1.5)*26,y:s.y-70*K(),p,life:2.4+i*.2,a:R()*6}));syncWalkers()},
+   up:()=>{s.pop=1;burst(s.x,s.y-70,'#f3d47c',40,140);burst(s.x,s.y-70,rc,20,100);toasts.push({x:s.x,y:s.y,t:'Жақсартылды '+'★'.repeat(s.lv),life:2.8,big:1});snd('level');syncWalkers()}};
+  const ev=L.ev==='frame'&&s.stage!==1?null:L.ev;
+  const after=()=>{if(ev==='frame'&&!silent)setTimeout(()=>showTip('frame'),400);
+    if(ev==='build'){news(t.b+' салынды',`«${t.n}» тақырыбы меңгерілді. Әлеміңде ${builtN()} ғимарат бар.`,rc,t.id);if(!silent)setTimeout(()=>showTip('built'),600)}
+    unlock();if(ev==='build'&&builtN()===TP.length&&!G.tips.fin){G.tips.fin=1;saveG();setTimeout(finale,900)}ui()};
+  if(ev&&fx[ev]){if(ev==='build'){s.hold=1;s.born=0;s.rv=0}
+    const cap={frame:['Қаңқа тұрғызылды',`«${t.b}» · ${t.n}`],build:['Ғимарат салынды!',`«${t.b}» · ${t.n}`],up:['Жақсартылды '+'★'.repeat(s.lv),`«${t.b}»`]}[ev];
+    cinema(s,{dur:ev==='build'?4.4:2.8,at:.95,zoom:ev==='build'?1.8:1.55,cap,col:rc,big:ev==='build',fn:fx[ev],end:after})}
+  else after()}
+function dust(s,n){for(let i=0;i<n&&parts.length<380;i++){const a=R()*6.283;parts.push({x:s.x+Math.cos(a)*(30+R()*30),y:s.y+Math.sin(a)*(16+R()*14),vx:Math.cos(a)*(20+R()*30),vy:-25-R()*30,life:.7+R()*.6,m:.25,c:pk(['#c9b48a','#b59a6a','#ddd0b0']),s:2+R()*3})}}
 
 /* ----- other screens ----- */
 function openTopics(){closePanels();showModal(`<div class="kick sc">${builtN()} / ${TP.length} ғимарат салынды</div><h2>Тақырыптар</h2><div class="tlist">${RG.map((rg,r)=>{const open=regOpen(r);
@@ -1515,7 +1798,7 @@ function openPractice(){closePanels();const av=TP.filter(t=>stOf(t.id).stage>=1)
   showModal(`<h2>Жаттығу</h2><div class="gifts"><button class="gift" id="pA"><b>Аралас есептер</b><small>${av.length?'Өткен тақырыптарыңнан':'Ашық тақырыптардан'} 5 тапсырма. Қате кетсе, дәптерге жазылады.</small></button><button class="gift" id="pB"><b>ҰБТ тесті</b><small>10 сұрақ, әрқайсысына ${QTIME} секунд. Нағыз емтихандағыдай.</small></button></div><button class="go sc" id="pX">Жабу</button>`,true);
   $('pX').onclick=closeModal;$('pA').onclick=()=>{const tp=[];for(let i=0;i<5;i++)tp.push(pk(pool));drill(tp,'Аралас жаттығу')};$('pB').onclick=()=>{closeModal();practice()}}
 function openHelp(){showModal(`<div class="kick sc">Қалай ойнаймыз</div><h2>Есеп шығар — әлеміңді құр</h2><ol class="help">
-<li><b>Әр тақырып — бір ғимарат.</b> Картада алты өлке бар: Моль алқабы, Атом шыңы, Реакция жағалауы, Ерітінді көлі, Бейорганика қаласы, Органика орманы. Әр өлкеде ҰБТ химиясының 4 тақырыбы.</li>
+<li><b>Әр тақырып — бір ғимарат.</b> Картада тоғыз өлке бар: Моль алқабы, Атом шыңы, Реакция жағалауы, Ерітінді көлі, Бейорганика қаласы, Органика орманы, Кесте қамалы, Электр шатқалы және Ұлы зертхана. Әр өлкеде ҰБТ химиясының 4 тақырыбы.</li>
 <li><b>Сабақ 8 қадамнан тұрады.</b> Түсін (ереже мен формула), мысалды қадамдап аш, формуланы құрастыр, сәйкестендір, ақауды тап. Бұл бөлімде қателесуге болады.</li>
 <li><b>Өзіңді тексер.</b> Соңында екі есепті көмексіз, бірінші реттен шығарасың. Сабақты өтсең — қаңқа тұрады. Екі есеп те дұрыс болса — ғимарат салынады.</li>
 <li><b>Жақсарту.</b> Салынған ғимаратты басып, тексеруді қайта тапсыр: әр жолы жаңа есептер. Ғимарат 3 жұлдызға дейін өседі.</li>
@@ -1538,7 +1821,7 @@ function quizModal(qi,opt,done){
   $('modal').querySelectorAll('.qb').forEach(b=>b.onclick=()=>fin(+b.dataset.o));
   clearTimeout(qTimer);qTimer=setTimeout(()=>fin(-1),QTIME*1000)}
 function practice(){const qs=shuffle(QB.map((q,i)=>i)).slice(0,10),res=[];let i=0;G.streak=0;
-  const step=()=>{if(i>=qs.length){const ok=res.filter(Boolean).length,pc=Math.round(ok/qs.length*100);let best=0;try{best=+localStorage.getItem('atomArnaUnt')||0;if(pc>best)localStorage.setItem('atomArnaUnt',pc)}catch(e){}
+  const step=()=>{if(i>=qs.length){const ok=res.filter(Boolean).length,pc=Math.round(ok/qs.length*100);let best=0;try{best=+localStorage.getItem(UNTK)||0;if(pc>best)localStorage.setItem(UNTK,pc)}catch(e){}
       showModal(`<div class="kick sc">ҰБТ жаттығуының нәтижесі</div><h2>${ok} / ${qs.length}</h2><div class="stats"><div><b class="sc">Дұрыс</b><span>${pc}%</span></div><div><b class="sc">Рекорд</b><span>${Math.max(best,pc)}%</span></div></div><p style="text-align:center">${pc>=80?'Керемет! Емтиханға дайынсың.':pc>=50?'Жаман емес. Түсіндірмелерді қайта оқып шық.':'Формулалар кітабын қарап, тағы бір рет байқап көр.'}</p><div class="row2"><button class="go sc" id="pA">Тағы бір рет</button><button class="go sc" id="pB">${G.demo?'Мәзір':'Әлемге оралу'}</button></div>`,true);
       $('pA').onclick=()=>{closeModal();practice()};$('pB').onclick=()=>{closeModal();if(G.demo)menuInfo()};return}
     const prog=`<div class="prog">${qs.map((q,j)=>`<i class="${j<i?(res[j]?'ok':'bad'):j===i?'cur':''}"></i>`).join('')}</div>`;
@@ -1546,13 +1829,13 @@ function practice(){const qs=shuffle(QB.map((q,i)=>i)).slice(0,10),res=[];let i=
   step()}
 
 /* ----- menu ----- */
-function menuInfo(){const d=readSave();let u=0;try{u=+localStorage.getItem('atomArnaUnt')||0}catch(e){}
+function menuInfo(){const d=readSave();let u=0;try{u=+localStorage.getItem(UNTK)||0}catch(e){}
   const b=d?d.st.filter(x=>x[1]>=2).length:0;$('bNew').textContent=d?'Әлемге оралу':'Әлемді бастау';$('bReset').classList.toggle('hide',!d);
   $('best').textContent=(d?`«${d.name}»: ${b} / ${TP.length} ғимарат салынды. `:'')+(u?`ҰБТ жаттығуы: ${u}%.`:'')}
-function toMenu(){closePanels();hideTip();tipQ=[];clearNews();GAMEUI.forEach(i=>$(i).classList.add('hide'));$('bFit').classList.add('hide');$('sc').classList.add('hide');$('menu').classList.remove('hide');document.body.classList.add('inmenu');TILT=0;cam.manual=false;demoGame();menuInfo()}
+function toMenu(){whoUi();closePanels();hideTip();tipQ=[];clearNews();GAMEUI.forEach(i=>$(i).classList.add('hide'));$('bFit').classList.add('hide');$('sc').classList.add('hide');$('menu').classList.remove('hide');document.body.classList.add('inmenu');TILT=0;cam.manual=false;demoGame();menuInfo()}
 function askName(){showModal(`<div class="kick sc">Жаңа әлем</div><h2>Әлеміңе ат қой</h2><p style="text-align:center">Бұл — сенің жеке әлемің. Әр меңгерген тақырып оған бір ғимарат қосады.</p><div class="ans" style="max-width:420px;margin:12px auto"><input id="nmI" maxlength="28" value="Менің әлемім" aria-label="Әлемнің аты"></div><button class="go sc" id="nmGo">Бастау</button>`,true);
   const i=$('nmI');i.select();const go=()=>{const n=i.value.trim()||'Менің әлемім';closeModal();newGame(n)};$('nmGo').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()}}
-$('bNew').onclick=()=>{au();const d=readSave();if(d){loadFrom(d);G.unl0=G.unl;enterGame()}else askName()};
+$('bNew').onclick=()=>{au();if(!USER){showAuth();return}const d=readSave();if(d){loadFrom(d);G.unl0=G.unl;enterGame()}else askName()};
 $('bReset').onclick=()=>{showModal(`<h2>Жаңа әлем бастау?</h2><p style="text-align:center">Қазіргі әлемдегі барлық ғимараттар мен қателер дәптері өшіріледі. Мұны қайтару мүмкін емес.</p><div class="row2"><button class="go sc" id="rN">Жоқ, қалсын</button><button class="go sc danger" id="rY">Иә, жаңадан бастау</button></div>`,true);
   $('rN').onclick=closeModal;$('rY').onclick=()=>{try{localStorage.removeItem(SAVEK)}catch(e){}closeModal();askName()}};
 $('bUnt').onclick=()=>{au();practice()};$('bHelp0').onclick=openHelp;$('bBook0').onclick=()=>openBook(true);
@@ -1563,13 +1846,154 @@ const sndUi=()=>{$('bSnd').classList.toggle('on',muted);$('sndW').style.opacity=
 $('bMenu').onclick=()=>{showModal(`<h2>Мәзір</h2><div class="row2"><button class="go sc" id="pR">Жалғастыру</button><button class="go sc" id="pM">Басты бетке шығу</button></div><p class="hint" style="text-align:center">Прогресс автоматты түрде сақталады.</p>`,true);$('pR').onclick=closeModal;$('pM').onclick=()=>{closeModal();saveG();toMenu()}};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&modal){if(LS)lsExit();else closeModal()}});
 
+/* ================= BUILDING DECOR ================= */
+const DX0=100,DY0=64,DCW=200,DCH=136,DSC=3,DEC={};
+function decorC(r,lv,front){const key=r+'_'+lv+'_'+front;if(DEC[key])return DEC[key];
+  const c=mkC(DCW*DSC,DCH*DSC),g=c.getContext('2d');g.scale(DSC,DSC);g.translate(DX0,DY0);g.lineJoin='round';g.lineCap='round';
+  const col=RG[r].c,rnd=rng(r*97+lv*13+front*5+1),ink='#2b2118';
+  const tree=(x,y,s)=>{g.fillStyle='rgba(40,25,10,.18)';g.beginPath();g.ellipse(x+2,y+1,9*s,4*s,0,0,6.283);g.fill();g.fillStyle='#7a5532';g.fillRect(x-1.4*s,y-9*s,2.8*s,9*s);g.strokeStyle=ink;g.lineWidth=.8;g.strokeRect(x-1.4*s,y-9*s,2.8*s,9*s);
+    [[0,-17,8.5,'#4f8a3a'],[-5,-13,6,'#5f9a43'],[5,-13,6,'#5f9a43'],[0,-21,5.5,'#74ad52']].forEach(([dx,dy,rr,cc])=>{g.fillStyle=cc;g.beginPath();g.arc(x+dx*s,y+dy*s,rr*s,0,6.283);g.fill();g.lineWidth=.8;g.stroke()});
+    g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.arc(x-2.5*s,y-21*s,2.4*s,0,6.283);g.fill()};
+  const pine=(x,y,s)=>{g.fillStyle='rgba(40,25,10,.18)';g.beginPath();g.ellipse(x+2,y+1,7*s,3*s,0,0,6.283);g.fill();g.fillStyle='#6b4a2b';g.fillRect(x-1.2*s,y-6*s,2.4*s,6*s);
+    [[0,'#3f7a3c'],[6,'#4c8a45'],[12,'#5a9a4f']].forEach(([o,cc])=>{g.fillStyle=cc;g.beginPath();g.moveTo(x,y-28*s+o*s);g.lineTo(x+8*s-o*.2*s,y-6*s-o*.4*s+o*s*.2);g.lineTo(x-8*s+o*.2*s,y-6*s-o*.4*s+o*s*.2);g.closePath();g.fill();g.strokeStyle=ink;g.lineWidth=.8;g.stroke()})};
+  const lamp=(x,y)=>{g.fillStyle='rgba(243,212,124,.28)';g.beginPath();g.arc(x,y-24,8,0,6.283);g.fill();g.strokeStyle=ink;g.lineWidth=1.4;g.beginPath();g.moveTo(x,y);g.lineTo(x,y-22);g.stroke();g.fillStyle='#3a3128';g.fillRect(x-2.2,y-1.5,4.4,2);
+    g.fillStyle='#f6dc8a';g.beginPath();g.arc(x,y-24,2.8,0,6.283);g.fill();g.lineWidth=.8;g.stroke();g.fillStyle='#3a3128';g.beginPath();g.moveTo(x-3.4,y-26);g.lineTo(x+3.4,y-26);g.lineTo(x,y-29.5);g.closePath();g.fill()};
+  const bed=(x,y,w,cs)=>{g.fillStyle='#8a6440';g.beginPath();g.ellipse(x,y,w,w*.45,0,0,6.283);g.fill();g.strokeStyle=ink;g.lineWidth=.8;g.stroke();g.fillStyle='#5f9a43';g.beginPath();g.ellipse(x,y-1,w*.82,w*.33,0,0,6.283);g.fill();
+    for(let i=0;i<Math.round(w*1.1);i++){const a=rnd()*6.283,q=Math.sqrt(rnd());g.fillStyle=cs[i%cs.length];g.beginPath();g.arc(x+Math.cos(a)*q*w*.72,y-1+Math.sin(a)*q*w*.28,1.4,0,6.283);g.fill()}};
+  const hedge=(x0,y0,x1,y1)=>{const n=Math.max(2,Math.round(Math.hypot(x1-x0,y1-y0)/7));for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;g.fillStyle=i%2?'#4f8a3a':'#5a9645';g.beginPath();g.arc(x,y-3,4.4,0,6.283);g.fill();g.strokeStyle=ink;g.lineWidth=.6;g.stroke()}};
+  const bench=(x,y)=>{g.strokeStyle=ink;g.lineWidth=1;g.fillStyle='#a8622f';g.beginPath();g.moveTo(x-8,y-4);g.lineTo(x+8,y-1);g.lineTo(x+8,y+1);g.lineTo(x-8,y-2);g.closePath();g.fill();g.stroke();
+    g.beginPath();g.moveTo(x-7,y-2);g.lineTo(x-7,y+2);g.moveTo(x+7,y+1);g.lineTo(x+7,y+5);g.stroke();g.fillStyle='#8a4f24';g.fillRect(x-8,y-8,16,3);g.strokeRect(x-8,y-8,16,3)};
+  const sign=(x,y)=>{g.strokeStyle=ink;g.lineWidth=1.3;g.beginPath();g.moveTo(x,y);g.lineTo(x,y-16);g.stroke();g.fillStyle=col;g.fillRect(x-9,y-24,18,10);g.lineWidth=.9;g.strokeRect(x-9,y-24,18,10);g.fillStyle='rgba(255,255,255,.85)';g.fillRect(x-6,y-21,12,1.4);g.fillRect(x-6,y-18,8,1.4)};
+  const kiosk=(x,y)=>{g.fillStyle='rgba(40,25,10,.2)';g.beginPath();g.ellipse(x+2,y+1,15,6,0,0,6.283);g.fill();g.strokeStyle=ink;g.lineWidth=.9;g.fillStyle='#efe3c4';g.fillRect(x-11,y-15,22,15);g.strokeRect(x-11,y-15,22,15);
+    g.fillStyle='#8fb7d8';g.fillRect(x-7,y-11,6,6);g.strokeRect(x-7,y-11,6,6);g.fillStyle='#7a4f2a';g.fillRect(x+2,y-10,5,10);g.strokeRect(x+2,y-10,5,10);
+    g.fillStyle=col;g.beginPath();g.moveTo(x-14,y-15);g.lineTo(x,y-25);g.lineTo(x+14,y-15);g.closePath();g.fill();g.stroke()};
+  const fountain=(x,y)=>{g.fillStyle='#bfb59c';g.beginPath();g.ellipse(x,y,14,6.5,0,0,6.283);g.fill();g.strokeStyle=ink;g.lineWidth=.9;g.stroke();g.fillStyle='#6fb3d8';g.beginPath();g.ellipse(x,y-.5,11,4.6,0,0,6.283);g.fill();
+    g.fillStyle='#bfb59c';g.fillRect(x-1.6,y-10,3.2,9);g.strokeRect(x-1.6,y-10,3.2,9);g.strokeStyle='rgba(120,190,230,.9)';g.lineWidth=1.2;g.beginPath();g.moveTo(x,y-10);g.quadraticCurveTo(x-6,y-16,x-9,y-2);g.moveTo(x,y-10);g.quadraticCurveTo(x+6,y-16,x+9,y-2);g.stroke()};
+  const statue=(x,y)=>{g.fillStyle='rgba(40,25,10,.2)';g.beginPath();g.ellipse(x+2,y+1,10,4,0,0,6.283);g.fill();g.strokeStyle=ink;g.lineWidth=.9;g.fillStyle='#cfc6b0';g.fillRect(x-6,y-9,12,9);g.strokeRect(x-6,y-9,12,9);
+    g.fillStyle='#d9a943';g.beginPath();g.moveTo(x-3,y-9);g.lineTo(x+3,y-9);g.lineTo(x+2,y-20);g.lineTo(x-2,y-20);g.closePath();g.fill();g.stroke();g.beginPath();g.arc(x,y-23,3,0,6.283);g.fill();g.stroke();
+    g.beginPath();g.moveTo(x+2,y-18);g.lineTo(x+8,y-27);g.stroke();g.fillStyle='#f3d47c';g.beginPath();g.arc(x+8.5,y-28,2.4,0,6.283);g.fill();g.stroke()};
+  const flag=(x,y,c2)=>{g.strokeStyle=ink;g.lineWidth=1.1;g.beginPath();g.moveTo(x,y);g.lineTo(x,y-30);g.stroke();g.fillStyle=c2;g.beginPath();g.moveTo(x,y-30);g.quadraticCurveTo(x+7,y-32,x+13,y-27);g.lineTo(x,y-22);g.closePath();g.fill();g.lineWidth=.7;g.stroke()};
+  const FL=['#e0566a','#f3d47c','#f6f0e0','#c86bd0','#f39a3c'];
+  if(!front){
+    g.fillStyle='rgba(225,210,172,.9)';g.beginPath();g.ellipse(0,4,78,42,0,0,6.283);g.fill();g.strokeStyle='rgba(120,95,55,.55)';g.lineWidth=1.1;g.stroke();
+    g.strokeStyle='rgba(150,120,75,.35)';g.lineWidth=.7;for(let i=-3;i<=3;i++){g.beginPath();g.moveTo(i*20-16,-30);g.lineTo(i*20+16,38);g.stroke()}
+    g.fillStyle='rgba(225,210,172,.95)';g.beginPath();g.moveTo(-9,30);g.lineTo(9,30);g.lineTo(14,62);g.lineTo(-14,62);g.closePath();g.fill();g.strokeStyle='rgba(120,95,55,.5)';g.stroke();
+    tree(-70,-6,1);pine(66,-12,1);lamp(-58,-26);lamp(60,-30);
+    if(lv>=1){tree(-36,-36,.85);pine(30,-40,.9)}
+    if(lv>=2)kiosk(84,6);
+    if(lv>=3){flag(-24,-40,col);flag(20,-42,'#d9a943')}
+  }else{
+    hedge(-76,14,-22,40);hedge(22,40,76,14);
+    lamp(-20,46);lamp(20,46);sign(-84,26);bench(-48,46);
+    if(lv>=1){bed(-58,30,9,FL);bed(54,32,9,FL.slice(1))}
+    if(lv>=2)fountain(46,52);
+    if(lv>=3)statue(0,58);
+  }
+  return DEC[key]=c}
+
+/* ================= STORY ================= */
+const STORY=[
+ 'Моль алқабынан бастайық. Мұнда әр есеп мольден басталады — бұл бүкіл химияның тілі. Бірінші ғимаратты тұрғыз!',
+ 'Атом шыңы ашылды! Тұман ең алдымен атомның құрылысын ұмыттырды. Протон мен электронды қайта есіңе түсір.',
+ 'Реакция жағалауында тоқтап қалған зауыттар тұр. Теңдеулерді теңестірсең, олар қайта жұмыс істейді.',
+ 'Ерітінді көлінің суы бұлыңғыр тартты. Концентрация мен иондарды меңгер — көл қайта мөлдірленеді.',
+ 'Бейорганика қаласы — әлемнің астанасы. Оксидтер мен тұздарды білмей, қала қайта тұрмайды.',
+ 'Органика орманында мұнай мен полимер зауыттары жасырынған. Көмірсутектерді таны!',
+ 'Кесте қамалы ашылды! Менделеев кестесі — тұманға қарсы ең мықты қару. Ол Химлабтың сұрақтарымен қорғалған.',
+ 'Электр шатқалы — электрондар ағатын жер. ТТР мен электролизді меңгерсең, әлемге жарық оралады.',
+ 'Міне, Ұлы зертхана — «Ұмыт» тұманының ошағы. Соңғы күрделі есептерді шығарсаң, тұман мәңгіге сейіледі!'];
+function finale(){showModal(`<div class="fin"><div class="kick sc">Ұмыт тұманы сейілді</div><h2>Әлем қайта тұрды!</h2><p>Сен барлық ${TP.length} тақырыпты меңгеріп, тоғыз өлкені азат еттің. Зауыттар жұмыс істеп, көлдер жарқырап, тұрғындар үйлеріне оралды.</p>
+  <blockquote>«Енді сен — нағыз химиксің. Формулалар кітабы сенде қалсын. ҰБТ-да сәттілік!»<cite>— Ұстаз Ақыл</cite></blockquote><button class="go sc" id="fOk">Әлемге қарау</button></div>`,true);
+  $('fOk').onclick=closeModal;for(let i=0;i<8;i++)setTimeout(()=>{const s=pk(G.stations);burst(s.x,s.y-90,pk(['#f3d47c','#e0566a','#6fb3d8','#74ad52']),40,160)},i*350)}
+
+/* ================= CINEMA (camera zoom on build) ================= */
+let CINE=null;
+function cinema(s,o){closePanels();hideTip();const prev={x:cam.tx,y:cam.ty,s:cam.ts,m:cam.manual};
+  CINE={s,t:0,o,prev,fired:false,sp:0};document.body.classList.add('cine');const c=$('cine');c.style.setProperty('--cc',o.col);c.classList.remove('hide','cap');
+  $('cK').textContent=o.cap[0];$('cS').textContent=o.cap[1];c.classList.toggle('big',!!o.big);
+  cam.manual=true;cam.tx=clampX(s.x);cam.ty=clampY(s.y-(o.big?62:50));cam.ts=clampS(o.zoom||1.7)}
+function cineStep(dt){const C=CINE;C.t+=dt;
+  if(!C.fired&&C.t>=(C.o.at||.9)){C.fired=true;C.o.fn&&C.o.fn();$('cine').classList.add('cap')}
+  if(C.fired&&C.o.big&&C.t<C.o.dur-.9){C.sp-=dt;if(C.sp<=0){C.sp=.42;const s=C.s,a=R()*6.283;burst(s.x+Math.cos(a)*50,s.y-60-R()*70,pk(['#f3d47c',C.o.col,'#fff3c4']),14,80)}}
+  if(C.fired&&C.o.big)cam.ts=Math.min(2.4,cam.ts+dt*.03);
+  if(C.t>=C.o.dur)endCine()}
+function endCine(){const C=CINE;if(!C)return;if(!C.fired){C.fired=true;C.o.fn&&C.o.fn()}CINE=null;document.body.classList.remove('cine');$('cine').classList.add('hide');
+  cam.manual=C.prev.m;cam.tx=C.prev.x;cam.ty=C.prev.y;cam.ts=Math.max(C.prev.s,.6);if(C.o.end)C.o.end()}
+$('cine').onclick=()=>{if(CINE&&CINE.t>1.2)endCine()};
+
+/* ================= INTRO ================= */
+let INTRO=null;
+const ISC=[
+ {d:5.2,k:'Бір кездері…',p:'Химия әлемі гүлденіп тұрды. Зауыттар жұмыс істеп, көлдер жарқырап, тұрғындар әр формуланы жатқа білетін.'},
+ {d:5.6,k:'Бір күні',p:'Таулардың арғы жағынан сұр тұман — «Ұмыт» келді. Ол тиген жерде формулалар ұмытылып, түстер өше бастады.'},
+ {d:5.6,k:'Әлем сызбаға айналды',p:'Зауыттар тоқтады, тұрғындар кетті. Химия әлемінен тек қарындашпен салынған бос сызба ғана қалды.'},
+ {d:13,letter:1},
+ {d:0,title:1}];
+function itone(fs,dur,type){if(!AC||muted)return;try{const t=AC.currentTime,gn=AC.createGain();gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(.05,t+.4);gn.gain.exponentialRampToValueAtTime(.0008,t+dur);gn.connect(AC.destination);
+  fs.forEach(f=>{const o=AC.createOscillator();o.type=type||'sine';o.frequency.value=f;o.connect(gn);o.start(t);o.stop(t+dur+.1)})}catch(e){}}
+function playIntro(done){closePanels();hideTip();clearNews();closeModal();
+  INTRO={i:-1,t:0,done,ct:0};const el=$('intro');el.className='';$('menu').classList.add('hide');$('auth').classList.add('hide');document.body.classList.add('intro');
+  G=newState({demo:true,seed:20261208});setWorld();initStations();G.stations.forEach((s,i)=>{s.stage=2;s.lv=(i*7)%4;s.rv=1;s.born=1});G.unl=RG.length;walkers=[];syncWalkers(true);toasts=[];parts=[];mols=[];waves=[];
+  TILT=0;cv.style.filter='';cam.manual=true;cam.x=cam.tx=CX0;cam.y=cam.ty=CY0+40;cam.s=cam.ts=Math.min(SW/(WW*.82),SH/(WH*.86))*.95;cam.ts*=1.25;
+  $('iDots').innerHTML=ISC.map(()=>'<i></i>').join('');introGo(0)}
+function introGo(i){const I=INTRO;if(!I)return;I.i=i;I.t=0;const sc=ISC[i],el=$('intro');
+  $('iDots').querySelectorAll('i').forEach((d,j)=>d.className=j<i?'done':j===i?'on':'');
+  el.classList.toggle('fog',i>=1);el.classList.toggle('dim',i>=3);$('iLet').classList.toggle('hide',!sc.letter);$('iTit').classList.toggle('hide',!sc.title);$('iSkip').classList.toggle('hide',!!sc.title);
+  const cap=$('iCap');cap.classList.remove('on');if(sc.k){setTimeout(()=>{if(INTRO&&INTRO.i===i){$('iK').textContent=sc.k;$('iP').textContent=sc.p;cap.classList.add('on')}},250)}
+  if(i===1){cv.style.filter='grayscale(.85) sepia(.25) brightness(.88)';itone([110,164.8,196],5,'triangle')}
+  if(i===0)itone([261.6,329.6,392,523.3],4.5);
+  if(i===2)itone([98,146.8,174.6],5,'triangle');
+  if(i===3){itone([220,277.2,329.6],6);G.stations.forEach(s=>{s.stage=0;s.rv=0});walkers=[];pathsKey=''}
+  if(i===4){itone([196,246.9,293.7,392],6);cam.tx=CX0;cam.ty=CY0+40}}
+function introStep(dt){const I=INTRO,sc=ISC[I.i];I.t+=dt;cam.ts*=1+dt*.018;
+  if(I.i===1){G.stations.forEach(s=>{s.rv=Math.max(.25,s.rv-dt*.16)});if(walkers.length&&R()<dt*9)walkers.pop()}
+  if(I.i===2){I.ct-=dt;if(I.ct<=0){I.ct=.13;const b=G.stations.filter(s=>s.stage>=2);if(b.length){const s=pk(b);s.stage=0;s.rv=0;burst(s.x,s.y-40,'#9a9286',16,70);if(walkers.length)walkers.length=Math.max(0,walkers.length-3);pathsKey=''}}}
+  if(sc.d&&I.t>=sc.d)introGo(I.i+1)}
+function endIntro(){if(!INTRO)return;const d=INTRO.done;INTRO=null;try{localStorage.setItem('himiyaIntro','1')}catch(e){}
+  $('intro').classList.add('hide');document.body.classList.remove('intro');cv.style.filter='';$('iCap').classList.remove('on');if(d)d();else toMenu()}
+$('intro').onclick=e=>{if(!INTRO||e.target.closest('button'))return;const sc=ISC[INTRO.i];if(!sc.title)introGo(INTRO.i+1)};
+$('iSkip').onclick=endIntro;$('iGo').onclick=()=>{au();endIntro()};
+
+/* ================= STUDENT ACCOUNTS (device-local) ================= */
+const UK='himiyaUsers',CK='himiyaCur';let USER=null;
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const users=()=>{try{return JSON.parse(lsGet(UK)||'{}')||{}}catch(e){return{}}};
+async function phash(login,pw,salt){const s=salt+'|'+login+'|'+pw;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381,h2=52711;for(const c of s){h=(h*33^c.charCodeAt(0))>>>0;h2=(h2*31+c.charCodeAt(0))>>>0}return'f'+h.toString(16)+h2.toString(16)}}
+function setUser(login){const u=users()[login];if(!u)return false;USER=Object.assign({login},u);SAVEK='himiyaSave:'+login;UNTK='himiyaUnt:'+login;lsSet(CK,login);return true}
+function whoUi(){const w=$('who');if(!USER){w.classList.add('hide');return}w.classList.remove('hide');$('whoA').textContent=(USER.fn[0]||'?').toUpperCase();$('whoN').textContent=USER.fn+' '+(USER.ln||'');$('whoC').textContent=USER.cls==='Түлек'?'Түлек':USER.cls+'-сынып'}
+function showAuth(tab){$('menu').classList.add('hide');$('auth').classList.remove('hide');authTab(tab||(Object.keys(users()).length?1:2));
+  const us=users(),ks=Object.keys(us);$('aUs').innerHTML=ks.length?`<span>Осы құрылғыдағы оқушылар:</span>${ks.slice(0,8).map(k=>`<button type="button" data-l="${esc(k)}">${esc(us[k].fn)} ${esc((us[k].ln||'')[0]||'')}${us[k].ln?'.':''}</button>`).join('')}`:'';
+  $('aUs').querySelectorAll('button').forEach(b=>b.onclick=()=>{authTab(1);$('aL').value=b.dataset.l;$('aP').focus()})}
+function authTab(n){$('aT1').classList.toggle('on',n===1);$('aT2').classList.toggle('on',n===2);$('aF1').classList.toggle('hide',n!==1);$('aF2').classList.toggle('hide',n!==2);$('aE1').textContent=$('aE2').textContent=''}
+$('aT1').onclick=()=>authTab(1);$('aT2').onclick=()=>authTab(2);
+const normL=v=>v.trim().toLowerCase();
+$('aF1').onsubmit=async e=>{e.preventDefault();au();const l=normL($('aL').value),p=$('aP').value,u=users()[l],E=$('aE1');
+  if(!l||!p){E.textContent='Логин мен құпиясөзді жаз.';return}if(!u){E.textContent='Мұндай логин табылмады. Алдымен тіркел.';return}
+  if(await phash(l,p,u.salt)!==u.h){E.textContent='Құпиясөз қате.';$('aP').select();return}
+  $('aP').value='';loginDone(l)};
+$('aF2').onsubmit=async e=>{e.preventDefault();au();const fn=$('rF').value.trim(),ln=$('rS').value.trim(),cls=$('rC').value,l=normL($('rL').value),p=$('rP').value,p2=$('rP2').value,E=$('aE2'),us=users();
+  if(!fn){E.textContent='Атыңды жаз.';$('rF').focus();return}
+  if(!/^[\p{L}\p{N}_.-]{3,24}$/u.test(l)){E.textContent='Логин 3–24 таңба болсын: әріп, сан, _ . -';$('rL').focus();return}
+  if(us[l]){E.textContent='Бұл логин бос емес. Басқасын таңда.';$('rL').focus();return}
+  if(p.length<4){E.textContent='Құпиясөз кемінде 4 таңба болсын.';$('rP').focus();return}
+  if(p!==p2){E.textContent='Құпиясөздер сәйкес емес.';$('rP2').focus();return}
+  const salt=Math.random().toString(36).slice(2,10),first=!Object.keys(us).length;us[l]={fn,ln,cls,salt,h:await phash(l,p,salt),at:Date.now()};
+  if(first){const old=lsGet('atomAlemiSave');if(old&&!lsGet('himiyaSave:'+l))lsSet('himiyaSave:'+l,old);const ou=lsGet('atomArnaUnt');if(ou)lsSet('himiyaUnt:'+l,ou)}
+  lsSet(UK,JSON.stringify(us));['rP','rP2'].forEach(i=>$(i).value='');loginDone(l,true)};
+function loginDone(l,isNew){setUser(l);$('auth').classList.add('hide');toMenu();if(isNew)setTimeout(()=>news('Қош келдің, '+USER.fn+'!','Ұстаз Ақыл сені күтіп тұр. «Әлемді бастау» батырмасын бас.','#2c5649','★'),300)}
+$('bOut').onclick=()=>{saveG();USER=null;SAVEK='-';UNTK='-';lsSet(CK,null);whoUi();clearNews();showAuth(1)};
+$('bIntro').onclick=()=>{au();playIntro(()=>toMenu())};$('aIntro').onclick=()=>{au();playIntro(()=>{toMenu();showAuth()})};
+function restoreUser(){const c=lsGet(CK);return !!(c&&setUser(c))}
+function boot(){const logged=restoreUser();toMenu();
+  const after=()=>{if(!USER)showAuth()};if(!lsGet('himiyaIntro'))playIntro(()=>{toMenu();after()});else after()}
+
 /* ================= LOOP ================= */
 let last=performance.now(),uiT=0,looping=false;
 function frame(ts){step(ts);requestAnimationFrame(frame)}
 setInterval(()=>{const now=performance.now();if(looping&&now-last>140)step(now)},70);
 function step(ts){looping=true;const dt=Math.max(0,Math.min(.05,(ts-last)/1000));last=ts;CLK+=dt;DT=dt;
-  if(G){simW(dt);G.stations.forEach(s=>{if(s.born<1)s.born=Math.min(1,s.born+dt*1.1);if(s.stage>=2&&s.rv<1)s.rv=Math.min(1,s.rv+dt*.6);if(s.pop>0)s.pop=Math.max(0,s.pop-dt*1.4)});
-    if(!cam.manual&&!G.demo)fitCam(false);if(G.demo)fitCam(false);const f=1-Math.exp(-dt*2.6);
+  if(G){simW(dt);G.stations.forEach(s=>{if(s.hold)return;if(s.born<1)s.born=Math.min(1,s.born+dt*1.1);if(s.stage>=2&&s.rv<1)s.rv=Math.min(1,s.rv+dt*.6);if(s.pop>0)s.pop=Math.max(0,s.pop-dt*1.4)});
+    if(INTRO)introStep(dt);if(CINE)cineStep(dt);if(!cam.manual&&!G.demo)fitCam(false);if(G.demo&&!INTRO)fitCam(false);const f=1-Math.exp(-dt*2.6);
     if(Math.abs(cam.ts-cam.s)<.0008&&Math.abs(cam.tx-cam.x)<.3&&Math.abs(cam.ty-cam.y)<.3){cam.s=cam.ts;cam.x=cam.tx;cam.y=cam.ty}else{cam.s+=(cam.ts-cam.s)*f;cam.x+=(cam.tx-cam.x)*f;cam.y+=(cam.ty-cam.y)*f}
     toasts.forEach(t=>t.life-=dt);toasts=toasts.filter(t=>t.life>0);mols.forEach(m=>m.life-=dt);mols=mols.filter(m=>m.life>0);waves.forEach(w=>w.t+=dt);waves=waves.filter(w=>w.t<1.4);
     parts.forEach(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=160*dt*p.m;p.vx*=.98});parts=parts.filter(p=>p.life>0);
@@ -1579,7 +2003,7 @@ function step(ts){looping=true;const dt=Math.max(0,Math.min(.05,(ts-last)/1000))
 addEventListener('resize',resize);resize();
 window.claude?.hot?.snapshot?.(()=>G&&!G.demo?{S:saveObj()}:{});
 function start(data){
-  const go=()=>{buildSprites();if(data&&data.S&&data.S.ver===3){loadFrom(data.S);G.unl0=G.unl;enterGame()}else toMenu();requestAnimationFrame(frame)};
+  const go=()=>{buildSprites();if(data&&data.S&&data.S.ver===3&&restoreUser()){loadFrom(data.S);G.unl0=G.unl;enterGame()}else boot();requestAnimationFrame(frame)};
   const fl=document.fonts?Promise.race([Promise.all([document.fonts.load('700 20px Alegreya'),document.fonts.load('italic 20px Alegreya'),document.fonts.load('700 20px "Alegreya SC"'),document.fonts.load('800 20px Alegreya')]),new Promise(r=>setTimeout(r,1800))]):Promise.resolve();
   fl.then(go,go)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

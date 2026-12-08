@@ -512,6 +512,12 @@ body.intro #menu,body.intro #auth{display:none}
 .waterEquation label{white-space:nowrap}
 .waterEquation select{font:inherit;border:1px solid #b59e76;border-radius:5px;background:#fff8e6;color:#21433b;padding:5px}
 #waterCount{padding:10px;text-align:center}
+@media(max-width:699px){
+  #intro .fogL i{filter:none}
+  #intro .fogL i:nth-child(n+3),#intro .introMist i:nth-child(3){display:none}
+  #intro .istart{padding:16px;text-align:center}
+  #intro .istart .mbtn{font-size:clamp(15px,4.8vw,20px);padding:14px 18px}
+}
 </style>
 </head>
 <body class="inmenu">
@@ -1580,7 +1586,7 @@ function drawB(g,type){
 function toPencil(src){const c=mkC(src.width,src.height),g=c.getContext('2d');g.drawImage(src,0,0);
   try{const im=g.getImageData(0,0,c.width,c.height),d=im.data;for(let i=0;i<d.length;i+=4){const l=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255,t=Math.min(1,Math.pow(l,.55)*1.08);d[i]=60+(244-60)*t;d[i+1]=48+(236-48)*t;d[i+2]=36+(214-36)*t}g.putImageData(im,0,0)}catch(e){}return c}
 const cv=$('cv'),cx=cv.getContext('2d');let CW=0,CH0=0,SW=0,SH=0,DPR=1,viewC=null,viewKey='',TILT=0,TILTD=20,PERS=1400;
-function resize(){DPR=Math.min(1.5,devicePixelRatio||1);SW=innerWidth;SH=innerHeight;CW=Math.round(SW*1.26);CH0=Math.round(SH*1.44);cv.width=CW*DPR;cv.height=CH0*DPR;cv.style.width=CW+'px';cv.style.height=CH0+'px';
+function resize(){SW=innerWidth;SH=innerHeight;DPR=Math.min(SW<700?1:1.5,devicePixelRatio||1);CW=Math.round(SW*1.26);CH0=Math.round(SH*1.44);cv.width=CW*DPR;cv.height=CH0*DPR;cv.style.width=CW+'px';cv.style.height=CH0+'px';
   TILTD=SW<700?15:21;PERS=Math.max(1100,SH*1.5);cv.style.setProperty('--tilt',TILTD+'deg');cv.style.setProperty('--pp',PERS+'px');if(TILT)TILT=TILTD*Math.PI/180;
   viewC=mkC(CW*DPR,CH0*DPR);viewKey='';if(G)fitCam(false)}
 const toS=(x,y)=>[(x-cam.x)*cam.s+CW/2,(y-cam.y)*cam.s+CH0/2];
@@ -1709,13 +1715,18 @@ const inZ=()=>true;
 const regOpen=r=>r<G.unl;
 const builtN=()=>G.stations.filter(s=>s.stage>=2).length;
 const stars=()=>G.stations.reduce((a,s)=>a+(s.stage>=2?1+s.lv:0),0);
-function setWorld(){W=genWorld(G.seed);
+let paintedWorldKey=null;
+function setWorld(){
+  const key=JSON.stringify([G.seed,G.demo,G.demo?'':G.name]);
+  viewKey='';pathsKey='';
+  if(key===paintedWorldKey)return;
+  W=genWorld(G.seed);
   const P=W.plots,used=new Set(),gx=[WW/6,WW/2,WW*5/6],gy=[340,CY0,WH-330],cs=[[1,1],[1,0],[2,0],[2,1],[2,2],[1,2],[0,2],[0,1],[0,0]].map(([i,j])=>[gx[i],gy[j]]);
   W.tp=[];W.reg=RG.map((rg,r)=>{const c=cs[r],near=P.map((p,i)=>i).filter(i=>!used.has(i)).sort((a,b)=>d2(P[a].x,P[a].y,c[0],c[1])-d2(P[b].x,P[b].y,c[0],c[1])).slice(0,4);
     near.forEach(i=>used.add(i));near.sort((a,b)=>d2(P[a].x,P[a].y,CX0,CY0)-d2(P[b].x,P[b].y,CX0,CY0));
     TP.filter(t=>t.r===r).forEach((t,j)=>W.tp[t.i]=near[j]);
     const xs=near.map(i=>P[i].x),ys=near.map(i=>P[i].y);return{x:xs.reduce((a,b)=>a+b,0)/xs.length,y:Math.min(...ys)-150}});
-  LP=paintWorld(false);LC2=paintWorld(true);if(!DESK)DESK=paintDesk();viewKey='';pathsKey=''}
+  LP=paintWorld(false);LC2=paintWorld(true);if(!DESK)DESK=paintDesk();paintedWorldKey=key}
 function initStations(){G.stations=TP.map(t=>{const p=W.tp[t.i];return{id:G.nid++,type:t.id,p,x:W.plots[p].x,y:W.plots[p].y,stage:0,lv:0,born:1,rv:0,pop:0}})}
 function calcUnl(){let u=1;for(let r=1;r<RG.length;r++){if(G.stations.filter(s=>TPI[s.type].r===r-1&&s.stage>=1).length>=2)u=r+1;else break}return u}
 function nextSt(){const o=G.stations.filter(s=>regOpen(TPI[s.type].r));return o.find(s=>s.stage===0)||o.find(s=>s.stage===1)||null}
@@ -1845,7 +1856,10 @@ function drawRegions(){const f=Math.max(1,.55/cam.s);RG.forEach((rg,r)=>{const p
 function draw(){
   cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#1d150e';cx.fillRect(0,0,CW,CH0);if(!G||!LP)return;
   wt();if(DESK)cx.drawImage(DESK,DX,DY,DW,DH);cx.drawImage(LP,0,0,WW,WH);
-  colorView();cx.setTransform(1,0,0,1,0,0);cx.drawImage(viewC,0,0);wt();
+  if(INTRO&&SW<700){
+    const shade=INTRO.i<1?1:INTRO.i===1?Math.max(0,1-INTRO.t/3.5):0;
+    if(shade>0){cx.globalAlpha=shade;cx.drawImage(LC2,0,0,WW,WH);cx.globalAlpha=1}
+  }else{colorView();cx.setTransform(1,0,0,1,0,0);cx.drawImage(viewC,0,0);wt()}
   [[14,14],[WW-14,14],[14,WH-14],[WW-14,WH-14]].forEach(([x,y])=>{cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();cx.arc(x+2,y+3,8,0,6.283);cx.fill();cx.fillStyle='#c79a3e';cx.beginPath();cx.arc(x,y,8,0,6.283);cx.fill();cx.fillStyle='#f3d98f';cx.beginPath();cx.arc(x-2,y-2,3,0,6.283);cx.fill()});
   {const bx=WW+250,by=646;flame(bx,by,1.6,1);for(let i=0;i<5;i++){const ph=(CLK*.5+i/5)%1;cx.fillStyle=`rgba(255,255,255,${.6*(1-ph)})`;cx.beginPath();cx.arc(WW+232+i*7+Math.sin(ph*9+i)*3,420-ph*60,2+ph*2,0,6.283);cx.fill()}}
   const k=K(),nx=G.demo?null:nextSt();
@@ -2262,14 +2276,16 @@ function introPrompt(message,retry){
 function iplay(n,t){
   const intro=INTRO;
   if(!intro||!intro.snd)return;
-  const audio=iaud(n),scene=intro.i;
+  const audio=iaud(n);
+  intro.media={n,last:t,stalled:0};
   const attempt=++intro.attempt;
   const failed=()=>{
-    if(INTRO!==intro||intro.attempt!==attempt||intro.i!==scene||!intro.snd)return;
+    if(INTRO!==intro||intro.attempt!==attempt||intro.media?.n!==n||!intro.snd)return;
     intro.attempt++;
     audio.pause();
-    introPrompt('Диктор дауысы қосылмады. Қайта қосып көр немесе дыбыссыз жалғастыр.',{n,t});
+    introPrompt('Диктор дауысы қосылмады. Қайта қосып көр немесе дыбыссыз жалғастыр.',{n,t:Math.max(t,audio.currentTime||0)});
   };
+  intro.media.fail=failed;
   audio.onerror=failed;
   if(audio.error)audio.load();
   try{audio.currentTime=t}catch(e){}
@@ -2311,7 +2327,7 @@ function introGo(i,fromAudio){const I=INTRO;if(!I)return;const prev=I.i;I.i=i;I.
   }
   if(i===0)I.arrivalActive=I.arrival;
   if(i===0){itone([261.6,329.6,392,523.3],4.5);iplay(0,0)}
-  if(i===1){cv.style.filter='grayscale(.85) sepia(.25) brightness(.88)';itone([110,164.8,196],5,'triangle')}
+  if(i===1){if(SW>=700)cv.style.filter='grayscale(.85) sepia(.25) brightness(.88)';itone([110,164.8,196],5,'triangle')}
   if(i===2)itone([98,146.8,174.6],5,'triangle');
   if((i===1||i===2)&&!fromAudio&&I.snd&&IAU[0]){const a=IAU[0];if(!a.paused&&a.currentTime<IAB[i])try{a.currentTime=IAB[i]}catch(e){}}
   if(i===3){ipause(0);iplay(1,0);itone([220,277.2,329.6],6);G.stations.forEach(s=>{s.stage=0;s.rv=0});walkers=[];pathsKey=''}
@@ -2328,6 +2344,14 @@ function introStep(dt){const I=INTRO;if(I.wait||I.i<0)return;const sc=ISC[I.i];I
   if(I.i===1){G.stations.forEach(s=>{s.rv=Math.max(.25,s.rv-dt*.16)});if(walkers.length&&R()<dt*9)walkers.pop()}
   if(I.i===2){I.ct-=dt;if(I.ct<=0){I.ct=.2;const b=G.stations.filter(s=>s.stage>=2);if(b.length){const s=pk(b);s.stage=0;s.rv=0;burst(s.x,s.y-40,'#9a9286',16,70);if(walkers.length)walkers.length=Math.max(0,walkers.length-3);pathsKey=''}}}
   if(I.snd){
+    const media=I.media;
+    const playing=media&&IAU[media.n];
+    if(playing&&!playing.ended){
+      const current=playing.currentTime;
+      if(Math.abs(current-media.last)>.015){media.last=current;media.stalled=0}
+      else media.stalled+=dt;
+      if(media.stalled>=6){media.fail();return}
+    }
     if(I.i<3&&IAU[0]){const a=IAU[0],t=a.currentTime,tg=t>=IAB[2]?2:t>=IAB[1]?1:0;if(tg>I.i){introGo(tg,true);return}if(a.ended){I.et+=dt;if(I.et>.7)introGo(3)}return}
     if(I.i===3&&IAU[1]){if(IAU[1].ended){I.et+=dt;if(I.et>.9)introGo(4)}return}
     if(I.i===4)return}
@@ -2398,8 +2422,8 @@ function boot(){const logged=restoreUser();toMenu();
 
 /* ================= LOOP ================= */
 let last=performance.now(),uiT=0,looping=false;
-function frame(ts){step(ts);requestAnimationFrame(frame)}
-setInterval(()=>{const now=performance.now();if(looping&&now-last>140)step(now)},70);
+function frame(ts){if(!document.hidden&&(!INTRO||SW>=700||ts-last>=30))step(ts);requestAnimationFrame(frame)}
+setInterval(()=>{const now=performance.now();if(!document.hidden&&looping&&now-last>140)step(now)},70);
 function step(ts){looping=true;const dt=Math.max(0,Math.min(.05,(ts-last)/1000));last=ts;CLK+=dt;DT=dt;
   if(G){simW(dt);G.stations.forEach(s=>{if(s.hold)return;if(s.born<1)s.born=Math.min(1,s.born+dt*1.1);if(s.stage>=2&&s.rv<1)s.rv=Math.min(1,s.rv+dt*.6);if(s.pop>0)s.pop=Math.max(0,s.pop-dt*1.4)});
     if(INTRO)introStep(dt);if(CINE)cineStep(dt);if(!cam.manual&&!G.demo)fitCam(false);if(G.demo&&!INTRO)fitCam(false);const f=1-Math.exp(-dt*2.6);

@@ -593,6 +593,49 @@ body.intro #menu,body.intro #auth{display:none}
   #intro .istart{padding:16px;text-align:center}
   #intro .istart .mbtn{font-size:clamp(15px,4.8vw,20px);padding:14px 18px}
 }
+/* ===== visual layer: lesson hero, step icons, celebration, admin charts ===== */
+.lhero{position:relative;height:118px;margin:2px 0 12px;border-radius:10px;overflow:hidden;background:#f3ead2;isolation:isolate}
+.lhero:before{content:"";position:absolute;inset:-20%;background:radial-gradient(60% 70% at 22% 60%,color-mix(in srgb,var(--c) 42%,transparent),transparent 70%),radial-gradient(45% 60% at 78% 30%,color-mix(in srgb,var(--c) 26%,transparent),transparent 70%),radial-gradient(40% 50% at 60% 95%,rgba(196,154,69,.28),transparent 70%);filter:blur(2px);z-index:-1}
+.lhero:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 2px,transparent 2px 7px);mix-blend-mode:overlay;pointer-events:none}
+.lhero .hid{position:absolute;left:18px;top:12px;font:800 54px/1 "Alegreya SC",serif;color:color-mix(in srgb,var(--c) 70%,#2b2118);opacity:.85;letter-spacing:-.02em}
+.lhero .hrg{position:absolute;left:20px;bottom:12px;font:700 13px "Alegreya SC",serif;color:#2b2118;background:rgba(255,250,236,.78);padding:3px 10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 45%,#d6c08c)}
+.lhero .mols{position:absolute;right:14px;top:0;bottom:0;display:flex;align-items:center;gap:14px}.lhero figure{margin:0;display:flex;flex-direction:column;align-items:center;animation:molf 5s ease-in-out infinite alternate}.lhero figure:nth-child(2){animation-delay:-1.6s}.lhero figure:nth-child(3){animation-delay:-3.1s}.lhero figcaption{font:800 13px Alegreya,serif;color:#22408a;background:rgba(255,250,236,.7);padding:0 6px;border-radius:6px;margin-top:-4px}
+.lhero .mol{width:78px;height:78px;filter:drop-shadow(0 5px 4px rgba(43,33,24,.25))}
+
+@keyframes molf{from{transform:translateY(5px) rotate(-6deg)}to{transform:translateY(-6px) rotate(7deg)}}
+.sbadge .si{width:15px;height:15px;margin-left:-2px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lbar i{transition:background .3s}.lbar i.cur{animation:curp 1.6s ease-in-out infinite}
+@keyframes curp{50%{box-shadow:0 0 0 4px rgba(196,154,69,.18)}}
+.rhead{position:relative}
+.rays{position:absolute;left:50%;top:42px;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;background:repeating-conic-gradient(rgba(240,190,60,.28) 0 9deg,transparent 9deg 22deg);-webkit-mask:radial-gradient(circle,#000 22%,transparent 68%);mask:radial-gradient(circle,#000 22%,transparent 68%);animation:spin 22s linear infinite;pointer-events:none;z-index:0}
+.rhead>*:not(.rays):not(.conf){position:relative;z-index:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.conf{position:absolute;inset:-10px 0 auto;height:0;pointer-events:none;z-index:2}
+.conf i{position:absolute;top:30px;width:8px;height:13px;border-radius:2px;opacity:0;animation:cf 1.9s cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes cf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+.stars3{display:flex;justify-content:center;gap:6px;margin:6px 0 0;font-size:26px;color:#d9a943}
+.stars3 span{animation:stamp .45s cubic-bezier(.3,1.5,.5,1) backwards}.stars3 span:nth-child(2){animation-delay:.15s}.stars3 span:nth-child(3){animation-delay:.3s}.stars3 .off{color:#d8cba8}
+.ring{width:58px;height:58px;display:block;margin:2px auto 0}
+.ring circle{fill:none;stroke-width:7}.ring .bg{stroke:#e6d9b6}.ring .fg{stroke:var(--ok);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;animation:ringin 1s ease-out}
+@keyframes ringin{from{stroke-dashoffset:var(--L)}}
+.ring text{font:800 15px Alegreya,serif;fill:#2b2118;text-anchor:middle;dominant-baseline:central}
+.okbox{position:relative;overflow:hidden}.okbox:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-100%);animation:shine 1.1s .15s ease-out}
+@keyframes shine{to{transform:translateX(100%)}}
+.charts{display:grid;grid-template-columns:1.3fr 1fr;gap:10px;margin:0 0 10px}
+.chart{border:1px solid #d6c08c;border-radius:8px;background:rgba(255,250,236,.75);padding:10px 12px 8px}
+.chart h5{margin:0 0 6px;font:700 13px "Alegreya SC",serif;color:#5a4a33}
+.bars{display:flex;align-items:flex-end;gap:5px;height:92px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}
+.bars b{font-size:11.5px;color:#5a4a33}
+.bars i{display:block;width:100%;border-radius:4px 4px 2px 2px;background:linear-gradient(#5fa86f,#2f7d4a);transform-origin:bottom;animation:barin .7s cubic-bezier(.2,.8,.3,1) backwards}
+.bars div:nth-child(n+4) i{background:linear-gradient(#e7b25a,#c8752a)}.bars div:nth-child(n+6) i{background:linear-gradient(#d9786a,#b8392b)}
+.bars small{font-size:10.5px;color:var(--muted);white-space:nowrap}
+@keyframes barin{from{transform:scaleY(0)}}
+.donut{display:flex;align-items:center;gap:12px}.donut svg{width:92px;height:92px;flex:none}
+.donut ul{list-style:none;margin:0;padding:0;font-size:12.5px;display:grid;gap:3px}.donut li{display:flex;align-items:center;gap:6px}.donut li i{width:10px;height:10px;border-radius:3px}
+.sr .bb{grid-column:2/-1;height:4px;border-radius:2px;background:#eadfc2;overflow:hidden;margin-top:-2px}.sr .bb i{display:block;height:100%;background:linear-gradient(90deg,#c49a45,#2f7d4a)}
+@media(max-width:640px){.lhero{height:96px}.lhero .hid{font-size:42px}.lhero .mol{width:54px;height:54px}.lhero figure:nth-child(3){display:none}.lhero .mols{gap:6px}.charts{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.lhero figure,.rays,.lbar i.cur{animation:none}.conf{display:none}}
 </style>
 </head>
 <body class="inmenu">
@@ -2138,6 +2181,24 @@ function openWorkshop(s){
   },()=>{closeModal();openStation(s)},{question:work.question,recordErrors:true});
 }
 
+/* ===== visual layer helpers ===== */
+let MSV=0;
+function molSVG(p){const s=molShape(p),id='m'+(MSV++);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;s.a.forEach(t=>{x0=Math.min(x0,t.x-t.r);y0=Math.min(y0,t.y-t.r);x1=Math.max(x1,t.x+t.r);y1=Math.max(y1,t.y+t.r)});
+  const w=Math.max(x1-x0,y1-y0)+4,cx=(x0+x1)/2,cy=(y0+y1)/2;
+  const g=[...new Set(s.a.map(t=>t.e))].map(e=>`<radialGradient id="${id+e}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${ELC[e]||'#ccc'}"/><stop offset="1" stop-color="${ELC[e]||'#ccc'}" stop-opacity=".85"/></radialGradient>`).join('');
+  return`<svg class="mol" viewBox="${cx-w/2} ${cy-w/2} ${w} ${w}" aria-label="${esc(p)}"><defs>${g}</defs>${s.b.map(([i,j])=>`<line x1="${s.a[i].x}" y1="${s.a[i].y}" x2="${s.a[j].x}" y2="${s.a[j].y}" stroke="#5a5148" stroke-width="1.6" stroke-linecap="round"/>`).join('')}${s.a.map(t=>`<circle cx="${t.x}" cy="${t.y}" r="${t.r}" fill="url(#${id+t.e})" stroke="#2b2118" stroke-width=".5"/>`).join('')}</svg>`}
+function lsHero(t){const rg=RG[t.r],ms=MOLS[t.r].slice(0,3);return`<div class="lhero" style="--c:${rg.c}"><span class="hid">${esc(t.id)}</span><span class="hrg">${esc(rg.n)}</span><div class="mols">${ms.map(m=>`<figure>${molSVG(m)}<figcaption>${esc(m)}</figcaption></figure>`).join('')}</div></div>`}
+const SICO=['M4 5h7a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H4zM20 5h-4a3 3 0 0 0-2 1','M10 10m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M15 15l5 5','M4 4h7v7H4zM13 13h7v7h-7zM14 4h6v6M4 14h6v6','M7 7m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M17 17m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M9 9l6 6','M8 6h8v4a4 4 0 0 1-8 0zM5 9h3M16 9h3M5 15h3M16 15h3M12 14v6','M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0','M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0','M5 21V4M5 4h11l-2 4 2 4H5'];
+const sIco=i=>`<svg class="si" viewBox="0 0 24 24"><path d="${SICO[i]}"/></svg>`;
+function confetti(n){if(RM)return'';const C=['#d9a943','#2f7d4a','#b8392b','#3c63a8','#7b4fa0','#f3d47c'];let h='';for(let i=0;i<(n||46);i++){const a=-Math.PI/2+(R()-.5)*2.6,d=120+R()*220;h+=`<i style="left:${46+R()*8}%;background:${pk(C)};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d+260}px;--r:${(R()-.5)*900}deg;animation-delay:${R()*.25}s"></i>`}return`<div class="conf">${h}</div>`}
+function ring(v,lab){const r=24,L=2*Math.PI*r;return`<svg class="ring" viewBox="0 0 58 58" style="--L:${L}"><circle class="bg" cx="29" cy="29" r="${r}"/><circle class="fg" cx="29" cy="29" r="${r}" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-v)}"/><text x="29" y="29">${lab}</text></svg>`}
+function adminCharts(U,now){const D=864e5,B=[['бүгін',0,1],['1–2 к',1,3],['3–6 к',3,7],['1–2 ап',7,14],['2–4 ап',14,30],['30+ к',30,1e9]];
+  const cnt=B.map(([,a,b])=>U.filter(u=>{const d=(now-u.seen)/D;return d>=a&&d<b}).length),mx=Math.max(1,...cnt);
+  const bars=`<div class="chart"><h5>Соңғы кіру уақыты</h5><div class="bars">${B.map((b,i)=>`<div><b>${cnt[i]}</b><i style="height:${Math.max(3,cnt[i]/mx*70)}px;animation-delay:${i*.06}s"></i><small>${b[0]}</small></div>`).join('')}</div></div>`;
+  const tot=U.length||1,grp=[['Ғимарат жоқ',U.filter(u=>!u.built).length,'#d8cba8'],['1–11',U.filter(u=>u.built>=1&&u.built<12).length,'#e7b25a'],['12–23',U.filter(u=>u.built>=12&&u.built<24).length,'#5fa86f'],['24–36',U.filter(u=>u.built>=24).length,'#2b6f9e']];
+  let acc=0;const r=15.9155,segs=grp.map(([,n,c])=>{const p=n/tot*100,s=`<circle r="${r}" cx="21" cy="21" fill="none" stroke="${c}" stroke-width="7" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${25-acc}"/>`;acc+=p;return s}).join('');
+  const donut=`<div class="chart"><h5>Салған ғимараттары</h5><div class="donut"><svg viewBox="0 0 42 42"><circle r="${r}" cx="21" cy="21" fill="none" stroke="#eadfc2" stroke-width="7"/>${segs}<text x="21" y="21" text-anchor="middle" dominant-baseline="central" style="font:800 8px Alegreya,serif;fill:#2b2118">${U.length}</text></svg><ul>${grp.map(([n,v,c])=>`<li><i style="background:${c}"></i>${n}: <b>${v}</b></li>`).join('')}</ul></div></div>`;
+  return`<div class="charts">${bars}${donut}</div>`}
 /* ----- lesson: 8 steps ----- */
 const LSN=['түсін','мысалды талда','формуланы құрастыр','сәйкестендір','ақауды тап','өзіңді тексер · көмексіз','өзіңді тексер · көмексіз','нәтиже'];
 function lesson(s,mode){closePanels();hideTip();const t=TPI[s.type];if(!regOpen(t.r))return;au();
@@ -2145,10 +2206,10 @@ function lesson(s,mode){closePanels();hideTip();const t=TPI[s.type];if(!regOpen(
   LS={s,t,mode,step:mode==='full'?0:5,miss:{},q:[q1,q2],ans:[null,null],ord:[q1,q2].map(q=>q.o?shuffle([0,1,2,3]):null),rv:1,ev:null,prev:[s.stage,s.lv]};
   if(mode!=='full')LS.miss={};lsRender()}
 function lsHead(){const L=LS;const bar=LSN.map((n,i)=>{let c='';if(L.mode!=='full'&&i<5)c='skip';else if(i<L.step)c=(L.miss[i]||(i>=5&&i<=6&&L.ans[i-5]&&!L.ans[i-5].ok))?'miss':'done';if(i===L.step)c='cur';return`<i class="${c}"></i>`}).join('');
-  return`<div class="lsh"><b class="sc">${esc(L.t.id)} · ${esc(L.t.n)}</b><span>қадам ${L.step+1} / 8</span><button class="x" id="lX" aria-label="Сабақтан шығу">×</button></div><div class="lbar">${bar}</div><div class="sbadge"><u>${L.step+1}</u>${L.step+1}-қадам · ${LSN[L.step]}</div>`}
+  return`<div class="lsh"><b class="sc">${esc(L.t.id)} · ${esc(L.t.n)}</b><span>қадам ${L.step+1} / 8</span><button class="x" id="lX" aria-label="Сабақтан шығу">×</button></div><div class="lbar">${bar}</div><div class="sbadge"><u>${L.step+1}</u>${sIco(L.step)}${L.step+1}-қадам · ${LSN[L.step]}</div>`}
 const lbtn=(t,id,dis)=>`<button class="go sc" id="${id||'lN'}" ${dis?'disabled':''}>${t}</button>`;
 function lsRender(){const L=LS;if(!L)return;const t=L.t,st=L.step;let body='',foot='';
-  if(st===0){body=`<h3>${esc(t.n)}</h3><p class="lead">${esc(t.rule)}</p><div class="board"><div class="bt sc">Формулалар тақтасы</div>${t.f.map(f=>`<div class="fm">${esc(f[0])}${f[1]?`<small>${esc(f[1])}</small>`:''}</div>`).join('')}</div><details class="trap"><summary>Қай жерде қателесуге болады?</summary><p>${esc(t.trap)}</p></details><p class="hint">Келесі қадамдарда жаттығасың, соңында екі есепті көмексіз шығарасың — сонда ғимарат салынады.</p>`;foot=lbtn('Мысалды талдауға →')}
+  if(st===0){body=`${lsHero(t)}<h3>${esc(t.n)}</h3><p class="lead">${esc(t.rule)}</p><div class="board"><div class="bt sc">Формулалар тақтасы</div>${t.f.map(f=>`<div class="fm">${esc(f[0])}${f[1]?`<small>${esc(f[1])}</small>`:''}</div>`).join('')}</div><details class="trap"><summary>Қай жерде қателесуге болады?</summary><p>${esc(t.trap)}</p></details><p class="hint">Келесі қадамдарда жаттығасың, соңында екі есепті көмексіз шығарасың — сонда ғимарат салынады.</p>`;foot=lbtn('Мысалды талдауға →')}
   if(st===1){const n=t.ex.s.length;body=`<h3>Қадамды өзің аш</h3><p class="exq"><b>Есеп:</b> ${esc(t.ex.q)}</p><ol class="exs">${t.ex.s.map((x,i)=>`<li class="${i<L.rv?(i===L.rv-1?'new':''):'hid'}"><u>${i+1}</u><span>${i<L.rv?esc(x):'·'}</span></li>`).join('')}</ol>`;foot=L.rv<n?lbtn('Келесі қадамды аш','lR'):lbtn('Жаттығуға →')}
   if(st===2){const a=t.asm;if(!L.tiles){L.tiles=shuffle(a.ans.concat(a.ext).map((x,i)=>({x,i})));L.fill=[];L.adone=false}
     const slots=a.ans.map((x,j)=>{const f=L.fill[j];return`<button class="slot ${f!=null?'f':''} ${L.adone?'ok':(L.abad&&L.abad[j]?'bad':'')}" data-j="${j}" ${L.adone?'disabled':''}>${f!=null?esc(L.tiles[f].x):'?'}</button>`}).join('');
@@ -2160,7 +2221,7 @@ function lsRender(){const L=LS;if(!L)return;const t=L.t,st=L.step;let body='',fo
     foot=done?lbtn('Жалғастыру →'):''}
   if(st===4){const e=t.err;body=`<h3>Тізбекте ақау бар</h3><p class="exq"><b>Есеп:</b> ${esc(e.q)}. Қай қадамда қате кетті? Сол қадамды бас.</p><div class="ers">${e.s.map((x,i)=>`<button data-e="${i}" class="${L.eok&&i===e.bad?'ok':(L.ebad&&L.ebad[i]?'bad':'')}" ${L.eok?'disabled':''}><u>${i+1}</u><span>${esc(x)}</span>${L.ebad&&L.ebad[i]?'<small>бұл қадам дұрыс</small>':''}</button>`).join('')}</div>${L.eok?`<div class="okbox"><b>Таптың!</b>${esc(e.why)}</div>`:''}`;
     foot=L.eok?lbtn('Өзіңді тексеруге →'):''}
-  if(st===5||st===6){const i=st-5,q=L.q[i],res=L.ans[i];body=`<h3>${i+1}-тапсырма</h3><p class="hint" style="margin-top:0">Бұл бөлік ғимаратты салады. Көмек жоқ — бір рет жауап бересің.</p>${chkBody(q,res,L.ord[i])}`;
+  if(st===5||st===6){const i=st-5,q=L.q[i],res=L.ans[i];body=`${L.mode!=='full'&&i===0?lsHero(t):''}<h3>${i+1}-тапсырма</h3><p class="hint" style="margin-top:0">Бұл бөлік ғимаратты салады. Көмек жоқ — бір рет жауап бересің.</p>${chkBody(q,res,L.ord[i])}`;
     foot=res?lbtn(i===0?'Келесі тапсырма →':'Нәтиже →'):(q.o?'':lbtn('Тексеру','lGo',true))}
   if(st===7)body=lsResult();
   if(st===7)foot=`<button class="go ghost sc" id="lAgain">${L.allOk?'Сабаққа оралу':'Тексеруді қайталау'}</button>${lbtn('Әлемге оралу →','lHome')}`;
@@ -2185,7 +2246,7 @@ function lsResult(){const L=LS,t=L.t,s=L.s,ok=L.ans.every(a=>a&&a.ok);L.allOk=ok
   const sub=L.ev==='build'?`Екі тапсырманы да көмексіз шығардың. «${t.b}» әлеміңде бой көтерді.`:L.ev==='up'?`Ғимарат деңгейі: ${'★'.repeat(s.lv)}. ${s.lv<MAXLV?'Тағы жақсартуға болады.':'Ең жоғары деңгей!'}`:ok?'Бұл ғимарат ең жоғары деңгейде.':`Ғимарат салу үшін екі тапсырманы да бірінші реттен шығару керек. Қате кеткен есептер «Қателер дәптеріне» түсті.`;
   const rows=[];if(L.mode==='full'){rows.push(['Формуланы құрастыру',!L.miss[2]],['Сәйкестендіру',!L.miss[3]],['Ақауды табу',!L.miss[4]])}
   L.q.forEach((q,i)=>rows.push([`${i+1}-тапсырма · көмексіз`,L.ans[i]&&L.ans[i].ok,q.q]));
-  return`<div class="rhead"><div class="trophy ${L.ev?'gold':ok?'ok':''}">${L.ev?'★':ok?'✓':'↻'}</div><h3>${title}</h3><p>${esc(sub)}</p></div><div class="stats">${pr!=null?`<div><b class="sc">Жаттығу</b><span>${pr} / 3</span></div>`:''}<div><b class="sc">Көмексіз</b><span>${ck} / 2</span></div><div><b class="sc">Дәлдік</b><span>${acc()}</span></div></div>
+  return`<div class="rhead">${L.ev||ok?'<div class="rays"></div>'+(L.ev?confetti():''):''}<div class="trophy ${L.ev?'gold':ok?'ok':''}">${L.ev?'★':ok?'✓':'↻'}</div><h3>${title}</h3>${s.stage>=2?`<div class="stars3">${[1,2,3].map(k=>`<span class="${k<=s.lv?'':'off'}">★</span>`).join('')}</div>`:''}<p>${esc(sub)}</p></div><div class="stats">${pr!=null?`<div><b class="sc">Жаттығу</b><span>${pr} / 3</span></div>`:''}<div><b class="sc">Көмексіз</b><span>${ck} / 2</span></div><div><b class="sc">Дәлдік</b><span>${acc()}</span></div></div>
    <ul class="rlist">${rows.map(r=>`<li class="${r[1]?'ok':'no'}"><span>${esc(r[0])}${r[2]?`<small>${esc(r[2])}</small>`:''}</span><em>${r[1]?'өзі шығарды':'қайталауға'}</em></li>`).join('')}</ul>
    <p class="hint" style="text-align:center">«Өзі шығарды» — бірінші реттен, көмексіз. Қалғандары қайталауға түседі.</p>`}
 function lsExit(silent){const L=LS;closeModal();if(!L)return;const s=L.s,t=L.t,rc=RG[t.r].c;
@@ -2705,14 +2766,14 @@ function drawAll(){const b=$('stfB');if(!b)return;const A=STAFF.admin,T=A.totals
   const S={seen:(a,b)=>b.seen-a.seen,score:(a,b)=>b.score-a.score,built:(a,b)=>b.built-a.built||b.score-a.score,name:(a,b)=>a.name.localeCompare(b.name,'kk'),fresh:(a,b)=>b.created-a.created};L.sort(S[STAFF.asort]);
   const lost=A.users.filter(u=>u.role!=='admin'&&now-u.seen>=7*864e5).length,cls=[...new Set(A.users.map(u=>u.cls).filter(Boolean))].sort();
   const chip=(k,n)=>`<button data-af="${k}" class="${STAFF.af===k?'on':''}">${n}</button>`;
-  b.innerHTML=`<div class="kpi"><div><b>${T.users}</b><small>барлық оқушы</small></div><div class="g"><b>${T.day}</b><small>бүгін кірді</small></div><div><b>${T.week}</b><small>7 күнде</small></div><div class="r"><b>${lost}</b><small>7+ күн жоқ</small></div><div><b>${T.fresh}</b><small>жаңа (7 күн)</small></div></div>
+  b.innerHTML=`<div class="kpi"><div><b>${T.users}</b><small>барлық оқушы</small></div><div class="g"><b>${T.day}</b><small>бүгін кірді</small></div><div><b>${T.week}</b><small>7 күнде</small></div><div class="r"><b>${lost}</b><small>7+ күн жоқ</small></div><div><b>${T.fresh}</b><small>жаңа (7 күн)</small></div></div>${adminCharts(A.users.filter(u=>u.role!=='admin'),now)}
    <div class="gchips">${chip('all','Бәрі')}${chip('day','Бүгін белсенді')}${chip('week','7 күнде')}${chip('lost','7+ күн кірмеген')}${chip('zero','Ғимарат салмаған')}</div>
    <div class="stools"><input id="saQ" type="search" placeholder="Аты бойынша іздеу" value="${esc(STAFF.aq)}">
     <select id="saC"><option value="">Барлық сынып</option>${cls.map(c=>`<option value="${esc(c)}" ${STAFF.acls===c?'selected':''}>${esc(clsTxt(c))}</option>`).join('')}</select>
     <select id="saS">${[['seen','Соңғы кіру'],['score','Ұпай'],['built','Ғимарат'],['fresh','Жаңа тіркелгендер'],['name','Аты (А–Я)']].map(([k,n])=>`<option value="${k}" ${STAFF.asort===k?'selected':''}>${n}</option>`).join('')}</select>
     <button class="chp" id="saCsv">CSV ↓</button><button class="chp" id="saRe" title="Жаңарту">↻</button></div>
    <p class="hint" style="margin:0 0 8px">Көрсетілді: ${L.length} оқушы · тізім ${ago(STAFF.at)} жаңартылды</p>
-   <div class="slist">${L.map(u=>{const off=now-u.seen>=7*864e5;return`<div class="sr ${off?'out':'in'}"><span class="ra">${avatarSVG(u.avatar,'head')}</span><div class="rt"><b>${esc(u.name)}</b><small>${u.cls?esc(clsTxt(u.cls))+' · ':''}${u.logins||1} рет кірді · тіркелді ${ago(u.created)}</small></div><span class="pill">${ago(u.seen)}</span><div class="rv"><b>${u.built}/36</b><small>${u.acc?u.acc+'% · ':''}${u.score} ұпай</small></div></div>`}).join('')||'<p class="hint">Ешкім табылмады.</p>'}</div>`;
+   <div class="slist">${L.map(u=>{const off=now-u.seen>=7*864e5;return`<div class="sr ${off?'out':'in'}"><span class="ra">${avatarSVG(u.avatar,'head')}</span><div class="rt"><b>${esc(u.name)}</b><small>${u.cls?esc(clsTxt(u.cls))+' · ':''}${u.logins||1} рет кірді · тіркелді ${ago(u.created)}</small></div><span class="pill">${ago(u.seen)}</span><div class="rv"><b>${u.built}/36</b><small>${u.acc?u.acc+'% · ':''}${u.score} ұпай</small></div><div class="bb"><i style="width:${Math.round(u.built/36*100)}%"></i></div></div>`}).join('')||'<p class="hint">Ешкім табылмады.</p>'}</div>`;
   b.querySelectorAll('[data-af]').forEach(x=>x.onclick=()=>{STAFF.af=x.dataset.af;drawAll()});
   const qi=$('saQ');qi.oninput=()=>{STAFF.aq=qi.value;const p=qi.selectionStart;drawAll();const n=$('saQ');n.focus();try{n.setSelectionRange(p,p)}catch(e){}};
   $('saC').onchange=e=>{STAFF.acls=e.target.value;drawAll()};$('saS').onchange=e=>{STAFF.asort=e.target.value;drawAll()};

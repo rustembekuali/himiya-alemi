@@ -704,16 +704,14 @@ body.intro{background:#d9e2e0}
 <div id="cine" class="hide"><i class="lb t"></i><i class="lb b"></i><div class="ccap"><b class="sc" id="cK"></b><span id="cS"></span></div><small class="ctap">Жалғастыру үшін бас</small></div>
 <div id="auth" class="hide"><div class="acard">
   <h1>Химия <i>әлемі</i></h1>
-  <p class="asub">JUZ40 аккаунтыңмен кір — прогресің мен рейтингің кез келген құрылғыда сақталады.</p>
-  <div class="ajuz"><b>JUZ40</b><span>Химлабқа қалай кірсең, осында да солай кір: логин — поштаң немесе телефон нөмірің.</span></div>
+  <p class="asub">Атыңды жаз да, ойынды баста — прогресің осы құрылғыда сақталады.</p>
   <form id="aF1" autocomplete="on">
-    <label>Логин (пошта немесе телефон)<input id="aL" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="80" inputmode="email" placeholder="example@mail.kz немесе 8 7xx xxx xx xx"></label>
-    <label>Құпиясөз<input id="aP" name="password" type="password" autocomplete="current-password" maxlength="128"></label>
+    <label>Атың<input id="aN" name="given-name" autocomplete="given-name" maxlength="40" placeholder="Мысалы: Айгерім"></label>
     <p class="aerr" id="aE1" role="alert"></p>
-    <button class="mbtn pri sc" type="submit" id="aGo">Кіру</button>
+    <button class="mbtn pri sc" type="submit" id="aGo">Бастау</button>
   </form>
-  <p class="anote">Құпиясөзің сақталмайды: ол тек JUZ40-қа тексеруге жіберіледі. Кіргеннен кейін ойын өз сессиясын ашады.</p>
-  <div class="aalt"><button type="button" class="alink" id="aGuest">Қонақ ретінде ойнау ›</button><button type="button" class="alink" id="aIntro">Сюжетті көру ›</button></div>
+  <p class="anote">Химлабтан ашсаң, ойын сені өзі таниды: прогресің мен рейтингің кез келген құрылғыда сақталады.</p>
+  <div class="aalt"><button type="button" class="alink" id="aIntro">Сюжетті көру ›</button></div>
 </div></div>
 <div id="intro" class="hide">
   <div id="iHaze" aria-hidden="true"></div><div id="iReg" aria-hidden="true"></div>
@@ -2687,16 +2685,21 @@ async function api(path,opt){opt=opt||{};const h={'Content-Type':'application/js
 function setUser(u,guest){USER=Object.assign({},u,{guest:!!guest});SAVEK='himiyaSave:'+(guest?'guest':u.id);UNTK='himiyaUnt:'+(guest?'guest':u.id);if(!guest)lsSet(MK,JSON.stringify(u));lsSet(CK,guest?'guest':u.id);return true}
 const fullName=u=>(u.fn||'')+(u.ln?' '+u.ln:'');
 const clsTxt=c=>!c?'':c==='Түлек'?'Түлек':c+'-сынып';
-function whoUi(){const w=$('who');if(!USER){w.classList.add('hide');return}w.classList.remove('hide');$('whoA').innerHTML=avatarSVG(USER.avatar,'head');$('whoN').textContent=fullName(USER);$('who').classList.toggle('staff',USER.role==='admin');$('whoC').textContent=USER.role==='admin'?'Әкімші · кабинетті ашу':USER.guest?'Қонақ · рейтингке кірмейді':(statusOf(USER).n+(USER.cls?' · '+clsTxt(USER.cls):''));
+function whoUi(){const w=$('who');if(!USER){w.classList.add('hide');return}w.classList.remove('hide');$('whoA').innerHTML=avatarSVG(USER.avatar,'head');$('whoN').textContent=fullName(USER);$('who').classList.toggle('staff',USER.role==='admin');$('whoC').textContent=USER.role==='admin'?'Әкімші · кабинетті ашу':USER.guest?'Осы құрылғыда · рейтингке кірмейді':(statusOf(USER).n+(USER.cls?' · '+clsTxt(USER.cls):''));
   const tb=$('bProf');if(tb)tb.innerHTML=avatarSVG(USER.avatar,'head')}
-function showAuth(){$('menu').classList.add('hide');$('auth').classList.remove('hide');$('aE1').textContent='';setTimeout(()=>{if(!matchMedia('(pointer:coarse)').matches)$('aL').focus()},50)}
-$('aF1').onsubmit=async e=>{e.preventDefault();au();const l=$('aL').value.trim(),p=$('aP').value,E=$('aE1'),B=$('aGo');
-  if(!l||!p){E.textContent='JUZ40 логинің мен құпиясөзіңді жаз.';return}
-  B.disabled=true;B.textContent='Тексеріп жатырмыз…';E.textContent='';
-  try{const d=await api('/api/login',{method:'POST',body:{login:l,password:p}});$('aP').value='';lsSet(TK,d.token);RANK=d.rank;
-    setUser(d.user);mergeSave(d.save);loginDone(!d.user.cls)}
-  catch(err){E.textContent=err.message}finally{B.disabled=false;B.textContent='Кіру'}};
-$('aGuest').onclick=()=>{au();setUser({id:'guest',fn:'Қонақ',ln:'',cls:'',avatar:jget('himiyaGuestAv')},true);loginDone(false)};
+function showAuth(){$('menu').classList.add('hide');$('auth').classList.remove('hide');$('aE1').textContent='';setTimeout(()=>{if(!matchMedia('(pointer:coarse)').matches)$('aN').focus()},50)}
+const GN='himiyaGuestName',guestU=()=>({id:'guest',fn:lsGet(GN)||'Ойыншы',ln:'',cls:'',avatar:jget('himiyaGuestAv')});
+$('aF1').onsubmit=e=>{e.preventDefault();au();const n=$('aN').value.replace(/\s+/g,' ').trim().slice(0,40);
+  if(!n){$('aE1').textContent='Атыңды жаз.';$('aN').focus();return}
+  lsSet(GN,n);setUser(guestU(),true);loginDone(false)};
+/* Химлабтан келу: сілтеме #juz=<JUZ40 токені>. Токенді сервер JUZ40-та тексереді, біз оны сақтамаймыз. */
+function juzFromUrl(){const m=(location.hash+'&'+location.search).match(/[#?&]juz=([A-Za-z0-9._~+\/=-]{20,3800})/);if(!m)return null;
+  try{history.replaceState(null,'',location.pathname)}catch(e){}return decodeURIComponent(m[1])}
+async function juzEnter(tok){const gs=(()=>{try{return localStorage.getItem('himiyaSave:guest')}catch(e){return null}})();
+  try{const d=await api('/api/juz',{method:'POST',body:{token:tok}});lsSet(TK,d.token);RANK=d.rank;setUser(d.user);
+    if(!d.save&&!readSave()&&gs)try{localStorage.setItem(SAVEK,gs)}catch(e){}
+    mergeSave(d.save);return d}catch(e){JERR=e.message||'Байланыс болмады.';return null}}
+let JERR='';
 function mergeSave(srv){const loc=readSave();if(!srv||srv.ver!==3){if(loc)queueSync(true);return}
   const n=d=>d?d.st.filter(x=>x[1]>=2).length*10+d.st.filter(x=>x[1]>=1).length+(d.chk||0)*.01:-1;
   if(n(srv)>=n(loc))try{localStorage.setItem(SAVEK,JSON.stringify(srv))}catch(e){}else queueSync(true)}
@@ -2706,14 +2709,14 @@ $('who').onclick=()=>{if(USER)openProfile(USER.role==='admin'?'staff':'')};
 function queueSync(now){if(!USER||USER.guest||!lsGet(TK))return;clearTimeout(syncT);syncT=setTimeout(flushSync,now?300:4000)}
 async function flushSync(extra){clearTimeout(syncT);if(!USER||USER.guest||!lsGet(TK)||syncing)return;const s=readSave();if(!s&&!extra)return;syncing=true;
   try{const d=await api('/api/progress',{method:'PUT',body:Object.assign({save:s||undefined},extra||{})});RANK=d.rank;Object.assign(USER,d.user);lsSet(MK,JSON.stringify(USER));whoUi()}
-  catch(e){if(e.status===401){lsSet(TK,null);news('Сессия аяқталды','Прогресс осы құрылғыда сақталды. Мәзірден шығып, JUZ40 арқылы қайта кір.','#b8392b','!')}}
+  catch(e){if(e.status===401){lsSet(TK,null);news('Сессия аяқталды','Прогресс осы құрылғыда сақталды. Ойынды Химлабтан қайта аш.','#b8392b','!')}}
   finally{syncing=false}}
 addEventListener('visibilitychange',()=>{if(document.hidden)flushSync()});
 $('bIntro').onclick=()=>{au();playIntro(()=>toMenu())};$('aIntro').onclick=()=>{au();playIntro(()=>{toMenu();showAuth()})};
-function restoreUser(){const c=lsGet(CK);if(c==='guest'){setUser({id:'guest',fn:'Қонақ',ln:'',cls:'',avatar:jget('himiyaGuestAv')},true);return true}
+function restoreUser(){const c=lsGet(CK);if(c==='guest'){setUser(guestU(),true);return true}
   const me=jget(MK);if(me&&lsGet(TK)){setUser(me);api('/api/me').then(d=>{RANK=d.rank;Object.assign(USER,d.user);lsSet(MK,JSON.stringify(USER));mergeSave(d.save);whoUi();if(!G||G.demo)menuInfo()}).catch(e=>{if(e.status===401){lsSet(TK,null)}});return true}return false}
-function boot(){restoreUser();toMenu();
-  const after=()=>{if(!USER)showAuth()};if(!lsGet('himiyaIntro'))playIntro(()=>{toMenu();after()});else after()}
+async function boot(){const jt=juzFromUrl();let jd=null;if(jt)jd=await juzEnter(jt);if(!jd)restoreUser();toMenu();if(jd&&!jd.user.cls)setTimeout(()=>openProfile('cls'),350);if(JERR&&USER)setTimeout(()=>{showModal(`<div class="kick sc">Химлаб</div><h2>Химлабтан кіру сәтсіз</h2><p style="text-align:center">${esc(JERR)} Әзірге осы құрылғыдағы прогресіңмен ойнай бер.</p><button class="go sc" id="jOk">Түсіндім</button>`);$('jOk').onclick=closeModal},400);
+  const after=()=>{if(!USER){showAuth();if(JERR)$('aE1').textContent=JERR+' Атыңды жазып ойнай бер.'}};if(!lsGet('himiyaIntro'))playIntro(()=>{toMenu();after()});else after()}
 
 /* ================= STATUSES & BADGES ================= */
 const STATUS=[[0,'Жас зерттеуші','#7d8f6a'],[3,'Лаборант','#2f8a6a'],[8,'Химик','#2a56b0'],[15,'Аға химик','#7b4fa0'],[24,'Профессор','#b8392b'],[36,'Әлем сақтаушысы','#c79a12']];
@@ -2803,9 +2806,9 @@ function renderProfile(focus){const s=myStats();s.st9=TP.filter(t=>t.r===8).some
   let body='';
   if(PTAB==='me'){
     const rk=RANK&&!g?`<div class="rk"><div><small>Жалпы рейтинг</small><b>#${RANK.all}</b><span>${RANK.total} оқушы</span></div><div><small>Сыныбымда</small><b>${RANK.cls?'#'+RANK.cls:'—'}</b><span>${RANK.cls?RANK.clsTot+' оқушы':'сыныпты таңда'}</span></div><div><small>Ұпай</small><b>${USER.score||0}</b><span>рейтинг ұпайы</span></div></div>`:
-      g?`<p class="hint">Қонақ режимінде рейтингке кірмейсің. JUZ40 аккаунтымен кірсең, нәтижең ортақ рейтингке түседі.</p>`:`<p class="hint">Рейтинг серверден жүктелуде…</p>`;
+      g?`<p class="hint">Бұл прогресс тек осы құрылғыда сақталады, сондықтан рейтингке кірмейді. Ойынды Химлабтан ашсаң, нәтижең ортақ рейтингке түседі.</p>`:`<p class="hint">Рейтинг серверден жүктелуде…</p>`;
     body=`<div class="phero" style="--sc:${st.c}"><div class="pav">${avatarSVG(USER.avatar)}<button class="go sc" id="pEdit">Кейіпкерді өзгерту</button></div>
-      <div class="pinfo"><h2>${esc(fullName(USER))}</h2><div class="pcls">${g?'Қонақ режимі':`<label>Сынып: <select id="pCls"><option value="">таңда</option>${['7','8','9','10','11','Түлек'].map(c=>`<option ${USER.cls===c?'selected':''}>${c}</option>`).join('')}</select></label>`}</div>
+      <div class="pinfo"><h2>${esc(fullName(USER))}</h2><div class="pcls">${g?'Осы құрылғыда ойнап жүрсің':`<label>Сынып: <select id="pCls"><option value="">таңда</option>${['7','8','9','10','11','Түлек'].map(c=>`<option ${USER.cls===c?'selected':''}>${c}</option>`).join('')}</select></label>`}</div>
       <div class="ribbon"><span class="rseal">${st.i+1}</span><div><small>Статус</small><b>${st.n}</b></div></div>
       <div class="pbar"><i style="width:${Math.round(st.p*100)}%"></i></div><p class="pnext">${st.next?`Келесі статус «${st.next[1]}» — ${st.next[0]} ғимаратта (қазір ${s.built})`:'Ең жоғары статус!'}</p>
       <div class="pstats"><div><b>${s.built}/${TP.length}</b><small>ғимарат</small></div><div><b>${s.stars}</b><small>жұлдыз</small></div><div><b>${s.chk?s.acc+'%':'—'}</b><small>дәлдік</small></div><div><b>${s.found}</b><small>ғажайып</small></div></div></div></div>

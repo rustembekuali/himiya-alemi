@@ -61,11 +61,17 @@ async function juzSignin(username, password) {
   const s = await r.json().catch(() => null);
   const token = s && s.token;
   if (typeof token !== 'string' || token.length > 3800) return { err: 502 };
+  return juzProfile(token, username);
+}
+
+// Химлабтан келген JUZ40 токенін тексеру: профильді JUZ40-тан сұраймыз, токенді сақтамаймыз.
+async function juzProfile(token, username) {
   const p = await fetch(JUZ40 + '/v1/users/profile', { headers: { ...JH, Authorization: 'Bearer ' + token }, redirect: 'manual', signal: AbortSignal.timeout(12000) });
+  if (p.status === 401 || p.status === 403) return { err: 401 };
   if (!p.ok) return { err: 502 };
   const u = await p.json().catch(() => null);
   if (!u || typeof u.id !== 'string' || !u.id) return { err: 502 };
-  return { id: u.id, fn: str(u.firstname, 40) || 'Оқушы', ln: str(u.lastname, 40), keys: identifiers(u, username) };
+  return { id: u.id, fn: str(u.firstname, 40) || 'Оқушы', ln: str(u.lastname, 40), keys: identifiers(u, username || '') };
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -175,11 +181,14 @@ export default {
     try {
       if (p === '' || p === '/api') return json(req, 200, { ok: true, name: 'himiya-alemi' });
 
-      if (p === '/api/login' && req.method === 'POST') {
+      if ((p === '/api/login' || p === '/api/juz') && req.method === 'POST') {
         const body = await req.json().catch(() => null);
-        const login = normLogin(body?.login);
+        const viaJuz = p === '/api/juz';
+        const login = viaJuz ? '' : normLogin(body?.login);
         const pw = typeof body?.password === 'string' ? body.password : '';
-        if (!login || !pw || pw.length > 512) return json(req, 400, { error: 'Логин мен құпиясөзді жаз.' });
+        const jt = viaJuz && typeof body?.token === 'string' ? body.token.trim() : '';
+        if (viaJuz ? !/^[A-Za-z0-9._~+\/=-]{20,3800}$/.test(jt) : !login || !pw || pw.length > 512)
+          return json(req, 400, { error: viaJuz ? 'Химлаб токені жарамсыз.' : 'Логин мен құпиясөзді жаз.' });
         const ip = req.headers.get('cf-connecting-ip') || '';
         const key = await sha('rl:' + ip);
         const now = Date.now();
@@ -188,8 +197,8 @@ export default {
         await env.DB.prepare('INSERT INTO ratelimit (k, n, t) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN ? - t > 600000 THEN 1 ELSE n + 1 END, t = CASE WHEN ? - t > 600000 THEN ? ELSE t END')
           .bind(key, now, now, now, now).run();
         let j;
-        try { j = await juzSignin(login, pw); } catch { return json(req, 502, { error: 'JUZ40-пен байланысу мүмкін болмады. Кейінірек қайталап көр.' }); }
-        if (j.err) return json(req, j.err >= 500 ? 502 : j.err, { error: j.err >= 500 ? 'JUZ40 кіру қызметі қазір қолжетімсіз. Кейінірек қайталап көр.' : LOGIN_ERR[j.err] || LOGIN_ERR[401] });
+        try { j = viaJuz ? await juzProfile(jt, '') : await juzSignin(login, pw); } catch { return json(req, 502, { error: 'JUZ40-пен байланысу мүмкін болмады. Кейінірек қайталап көр.' }); }
+        if (j.err) return json(req, j.err >= 500 ? 502 : j.err, { error: j.err >= 500 ? 'JUZ40 кіру қызметі қазір қолжетімсіз. Кейінірек қайталап көр.' : viaJuz ? 'Химлаб сессиясы аяқталған. Химлабқа қайта кіріп, ойынды сол жерден аш.' : LOGIN_ERR[j.err] || LOGIN_ERR[401] });
         const id = await userIdOf(j.id);
         const role = isAdmin(env, j.keys) ? 'admin' : '';
         await env.DB.prepare(

@@ -151,6 +151,11 @@ const pub = (u) => ({
   id: u.id, fn: u.fn, ln: u.ln, cls: u.cls || '', avatar: safeJSON(u.avatar),
   built: u.built || 0, stars: u.stars || 0, acc: u.acc || 0, score: u.score || 0, role: u.role || '',
 });
+const ITEM = /^(L[0-8]|R:(stone|flask|pen|medal|gem)|WORD)$/;
+async function prizesOf(env, uid) {
+  const { results } = await env.DB.prepare('SELECT item, prize AS note, prize_t AS t, seen FROM finds WHERE user_id = ? AND prize IS NOT NULL ORDER BY prize_t DESC').bind(uid).all();
+  return results.map((r) => ({ item: r.item, note: r.note, t: r.t, seen: !!r.seen }));
+}
 function safeJSON(s) { try { return JSON.parse(s || 'null'); } catch { return null; } }
 
 function cleanAvatar(a) {
@@ -207,7 +212,7 @@ export default {
         const token = rnd(32);
         await env.DB.prepare('INSERT INTO sessions (token_hash, user_id, expires) VALUES (?, ?, ?)').bind(await sha(token), id, now + SESSION_DAYS * 864e5).run();
         const u = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(id).first();
-        return json(req, 200, { token, user: pub(u), save: safeJSON(u.save), rank: await rank(env, u) });
+        return json(req, 200, { token, user: pub(u), save: safeJSON(u.save), rank: await rank(env, u), prizes: await prizesOf(env, id) });
       }
 
       if (p === '/api/rating' && req.method === 'GET') {
@@ -224,7 +229,7 @@ export default {
       if (!me) return json(req, 401, { error: 'Сессия аяқталды. Қайта кір.' });
 
       if (p === '/api/me' && req.method === 'GET') {
-        return json(req, 200, { user: pub(me), save: safeJSON(me.save), rank: await rank(env, me) });
+        return json(req, 200, { user: pub(me), save: safeJSON(me.save), rank: await rank(env, me), prizes: await prizesOf(env, me.id) });
       }
 
       if (p === '/api/progress' && req.method === 'PUT') {
@@ -239,10 +244,19 @@ export default {
         }
         if (body.avatar) { sets.push('avatar = ?'); vals.push(JSON.stringify(cleanAvatar(body.avatar))); }
         if (typeof body.cls === 'string') { sets.push('cls = ?'); vals.push(str(body.cls, 12)); }
+        let find = null;
+        if (typeof body.find === 'string' && ITEM.test(body.find)) {
+          const now = Date.now();
+          const ins = await env.DB.prepare('INSERT OR IGNORE INTO finds (user_id, item, t) VALUES (?, ?, ?)').bind(me.id, body.find, now).run();
+          const firstRow = await env.DB.prepare('SELECT user_id FROM finds WHERE item = ? ORDER BY t ASC, rowid ASC LIMIT 1').bind(body.find).first();
+          const n = (await env.DB.prepare('SELECT COUNT(*) AS n FROM finds WHERE item = ?').bind(body.find).first()).n;
+          find = { item: body.find, first: !!firstRow && firstRow.user_id === me.id, n, fresh: !!ins.meta?.changes };
+        }
+        if (body.prizeSeen === true) await env.DB.prepare('UPDATE finds SET seen = 1 WHERE user_id = ? AND prize IS NOT NULL').bind(me.id).run();
         sets.push('seen = ?'); vals.push(Date.now());
         await env.DB.prepare(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`).bind(...vals, me.id).run();
         const u = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(me.id).first();
-        return json(req, 200, { user: pub(u), rank: await rank(env, u) });
+        return json(req, 200, { user: pub(u), rank: await rank(env, u), find });
       }
 
       // ---------- әкімші кабинеті ----------
@@ -259,6 +273,26 @@ export default {
         };
         const { results } = await env.DB.prepare('SELECT * FROM users ORDER BY seen DESC LIMIT 2000').all();
         return json(req, 200, { totals, users: results.map((u) => ({ id: u.id, name: (u.fn + ' ' + (u.ln || '')).trim(), role: u.role || '', ...brief(u) })) });
+      }
+
+      if (p === '/api/staff/finds' && req.method === 'GET') {
+        if (me.role !== 'admin') return json(req, 403, { error: 'Бұл бөлім тек әкімшіге арналған.' });
+        const { results } = await env.DB.prepare(
+          `SELECT f.user_id, f.item, f.t, f.prize, u.fn, u.ln, u.cls,
+             (SELECT g.user_id FROM finds g WHERE g.item = f.item ORDER BY g.t ASC, g.rowid ASC LIMIT 1) AS first_user
+           FROM finds f JOIN users u ON u.id = f.user_id ORDER BY f.t DESC LIMIT 300`
+        ).all();
+        return json(req, 200, { finds: results.map((r) => ({ user: r.user_id, item: r.item, t: r.t, prize: r.prize || '', name: (r.fn + ' ' + (r.ln || '')).trim(), cls: r.cls || '', first: r.first_user === r.user_id })) });
+      }
+
+      if (p === '/api/staff/prize' && req.method === 'POST') {
+        if (me.role !== 'admin') return json(req, 403, { error: 'Бұл бөлім тек әкімшіге арналған.' });
+        const body = await req.json().catch(() => null);
+        const user = str(body?.user, 64), item = str(body?.item, 16), note = str(body?.note, 120);
+        if (!user || !ITEM.test(item) || !note) return json(req, 400, { error: 'Сыйлықты жаз.' });
+        const r = await env.DB.prepare('UPDATE finds SET prize = ?, prize_t = ?, seen = 0 WHERE user_id = ? AND item = ?').bind(note, Date.now(), user, item).run();
+        if (!r.meta?.changes) return json(req, 404, { error: 'Олжа табылмады.' });
+        return json(req, 200, { ok: true });
       }
 
       if (p === '/api/logout' && req.method === 'POST') {

@@ -5,7 +5,7 @@
 const JUZ40 = 'https://api.juz40-edu.kz';
 const JH = { Accept: 'application/json', 'X-Device-Name': 'WEB', 'Accept-Language': 'kk' };
 const SESSION_DAYS = 60;
-const TOPICS = 36;
+const TOPICS = 45;
 
 const ALLOWED = [
   /^https:\/\/rustembekuali\.github\.io$/,

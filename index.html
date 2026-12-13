@@ -2826,6 +2826,7 @@ addEventListener('keydown',event=>{
 
 function newGame(name){G=newState({name});setWorld();initStations();G.unl=1;walkers=[];toasts=[];parts=[];mols=[];waves=[];saveG();enterGame(openWaterStation)}
 function enterGame(after) {
+  initWeather();
   if(!modal && !document.querySelector('.departingSheet'))fadeSheet();
   closePanels();hideTip();clearNews();showGameUI();
   cam.manual=false;
@@ -2991,7 +2992,7 @@ function drawStationArt(s,k){const t=TPI[s.type],open=regOpen(t.r),S0=BSC*k;
   cx.globalAlpha=opacity;
   const born=s.born<1?1+2.70158*(s.born-1)**3+1.70158*(s.born-1)**2:1,sc=Math.max(.05,born)*(1+.14*Math.sin(s.pop*9)*s.pop)*(1+s.lv*.05),S=S0*sc,bw=BW*S,bh=BH*S,bx=s.x-BOX*S,by=s.y-GY*k-BOY*S;
   const da=opacity*clamp(born*1.6,0,1),DK=k*Math.max(.3,Math.min(1,born*1.3));
-  const snow=INTRO?0:climate.weights[0];
+  const snow=climate.weights[0];
   if(da>0){
     const garden=(frost,alpha)=>{
       cx.globalAlpha=alpha;cx.drawImage(decorC(t.r,s.lv,0,frost),s.x-DX0*DK,s.y-DY0*DK,DCW*DK,DCH*DK);
@@ -3116,7 +3117,6 @@ function setSeason(i,auto){
   el.setAttribute('aria-label','Ауа райы · '+name+' · '+info);el.title='Ауа райын өзгерту';
   el.style.setProperty('--rim',col);$('weatherIcon').innerHTML=seasonSymbol(i);
   $('seasonLabel').textContent=name+' · '+info;
-  lsSet('himiyaWeather',auto?'auto':String(i));
 }
 function chooseSeason(){
   showModal(`<div class="kick sc">Химия әлемі</div><h2>Ауа райы</h2><div class="weatherChoices">
@@ -3130,9 +3130,8 @@ function chooseSeason(){
   });
 }
 function initWeather(){
-  const choice=lsGet('himiyaWeather'),fixed=/^[0-3]$/.test(choice);
-  setSeason(fixed?Number(choice):0,!fixed);
-  climate.weights=seasons.map((_,i)=>+(i===climate.ix));
+  setSeason(0,true);
+  climate.weights=[1,0,0,0];
   $('emb').onclick=chooseSeason;
 }
 function advanceWeather(dt){
@@ -3158,9 +3157,9 @@ function seasonGround(){
 }
 const weatherSeeds=(()=>{const r=rng(739);return Array.from({length:225},()=>[r(),r(),r(),r()])})();
 function weatherParticles(){
-  if(RM||INTRO)return;
+  if(RM||INTRO?.wait)return;
   const [ice,rain,sun,leaves]=climate.weights;
-  const w=CW+90,h=CH0+56,t=CLK,n=clamp(Math.round(CW*CH0/5500),67,225);
+  const w=CW+90,h=CH0+56,t=CLK,n=clamp(Math.round(CW*CH0/5500),67,INTRO?80:225);
   cx.save();
   cx.setTransform(DPR,0,0,DPR,-45*DPR,-28*DPR);
   for(let j=0;j<n;j++){
@@ -3229,7 +3228,7 @@ function draw(){
     const shade=INTRO.i<1?1:INTRO.i===1?Math.max(0,1-INTRO.t/3.5):0;
     if(shade>0){cx.globalAlpha=shade;cx.drawImage(LC2,0,0,WW,WH);cx.globalAlpha=1}
   }else{colorView();cx.setTransform(1,0,0,1,0,0);cx.drawImage(viewC,0,0);wt()}
-  if(!INTRO)seasonGround();
+  seasonGround();
   brassStud(36,36);
   brassStud(36,WH-36);
   brassStud(WW-68,36);
@@ -3673,7 +3672,7 @@ function practice(){const qs=shuffle(QB.map((q,i)=>i)).slice(0,10),res=[];let i=
 function menuInfo(){const d=readSave();let u=0;try{u=+localStorage.getItem(UNTK)||0}catch(e){}
   const b=d?d.st.filter(x=>x[1]>=2).length:0;$('bNew').textContent=d?'Әлемге оралу':'Әлемді бастау';$('bReset').classList.toggle('hide',!d);
   $('best').textContent=(d?`«${d.name}»: ${b} / ${TP.length} ғимарат салынды. `:'')+(u?`ҰБТ жаттығуы: ${u}%.`:'')}
-function toMenu(){whoUi();closePanels();hideTip();tipQ=[];clearNews();GAMEUI.forEach(i=>$(i).classList.add('hide'));$('bFit').classList.add('hide');$('sc').classList.add('hide');$('menu').classList.remove('hide');document.body.classList.add('inmenu');TILT=0;cam.manual=false;demoGame();menuInfo()}
+function toMenu(){initWeather();whoUi();closePanels();hideTip();tipQ=[];clearNews();GAMEUI.forEach(i=>$(i).classList.add('hide'));$('bFit').classList.add('hide');$('sc').classList.add('hide');$('menu').classList.remove('hide');document.body.classList.add('inmenu');TILT=0;cam.manual=false;demoGame();menuInfo()}
 function askName(){showModal(`<div class="kick sc">Жаңа әлем</div><h2>Әлеміңе ат қой</h2><p style="text-align:center">Бұл — сенің жеке әлемің. Әр меңгерген тақырып оған бір ғимарат қосады.</p><div class="ans" style="max-width:420px;margin:12px auto"><input id="nmI" maxlength="28" value="Менің әлемім" aria-label="Әлемнің аты"></div><button class="go sc" id="nmGo">Бастау</button>`,true);
   const i=$('nmI');i.select();const go=()=>{const n=i.value.trim()||'Менің әлемім';fadeSheet();closeModal();newGame(n)};$('nmGo').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()}}
 $('bNew').onclick=()=>{au();if(!USER){showAuth();return}const d=readSave();if(d){loadFrom(d);G.unl0=G.unl;enterGame()}else askName()};
@@ -4317,7 +4316,7 @@ function step(ts){looping=true;const elapsed=Math.max(0,(ts-last)/1000),dt=Math.
 addEventListener('resize',resize);resize();
 window.claude?.hot?.snapshot?.(()=>G&&!G.demo?{S:saveObj()}:{});
 function start(data){
-  const go=()=>{initWeather();buildSprites();if(data&&data.S&&data.S.ver===3&&restoreUser()){loadFrom(data.S);G.unl0=G.unl;enterGame()}else boot();requestAnimationFrame(frame)};
+  const go=()=>{buildSprites();if(data&&data.S&&data.S.ver===3&&restoreUser()){loadFrom(data.S);G.unl0=G.unl;enterGame()}else boot();requestAnimationFrame(frame)};
   const fl=document.fonts?Promise.race([Promise.all([document.fonts.load('700 20px Alegreya'),document.fonts.load('italic 20px Alegreya'),document.fonts.load('700 20px "Alegreya SC"'),document.fonts.load('800 20px Alegreya')]),new Promise(r=>setTimeout(r,1800))]):Promise.resolve();
   fl.then(go,go)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

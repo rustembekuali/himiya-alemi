@@ -712,6 +712,48 @@ body.inmenu:not(.intro) #cv { transform:translate(-50%,-50%) perspective(1800px)
   body.inmenu:not(.intro) #cv { transform:translate(-50%,-50%) perspective(1200px) rotateX(14deg); }
 }
 
+/* Season dial and field journal */
+#emb{padding:0;border:none;cursor:pointer;background:conic-gradient(var(--rim,#315875) var(--p,0%),#dfc075 0);box-shadow:0 0 0 1px #543215,0 0 0 3px #e0be69,0 0 0 4px #6c4a21,0 4px 7px #331e0877}
+#emb>span{box-shadow:inset 0 2px 5px #72491b63}
+#emb:hover span{background:#fff7df}
+#emb:focus-visible{outline:3px solid #31605a;outline-offset:6px}
+#when b{display:inline-block}
+#when #wName{max-width:118px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+#when #seasonLabel{font-size:14px;margin-left:6px;color:#305146;vertical-align:middle}
+#when span{display:block;margin-top:3px;font-size:21px}
+#weatherIcon svg{width:68%;height:68%}
+.weatherChoices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.weatherChoices button{padding:14px 4px;border-radius:6px;background:linear-gradient(145deg,#fcf4db,#e8d6ae);border:1px solid #a47a3e;box-shadow:0 2px 0 #927946;display:grid;justify-items:center;gap:3px;color:#402d1c;font:inherit;cursor:pointer}
+.weatherChoices b{font-size:20px}
+.weatherChoices small{font-size:14px}
+.weatherChoices button[aria-pressed=true]{background:#264f46;color:#fff4cd}
+.weatherChoices button[aria-pressed=true] svg{stroke:#f3d88b}
+.weatherChoices button:last-child{grid-column:1/-1}
+.weatherChoices button:hover{outline:2px solid #b38737;outline-offset:1px}
+#wordHunt{text-align:center;border-block:1px dashed #97704488;padding:14px 0 12px;margin-top:12px}
+#wordHunt .huntHint{font-size:16px;line-height:1.35;margin:0 auto;max-width:440px}
+#wordHunt .go{margin:10px auto 0;padding:10px 16px;text-decoration:none}
+#wordHunt .prz{line-height:1.35;margin:8px auto;padding:12px}
+#wordHunt .winner{background:#214c42;color:#fff5d2}
+#wordHunt .winner :is(p,b){color:#fff1bd;margin:6px 0}
+#wordHunt .winner a{background:#ffdf8f;color:#38220b}
+.foundLetter{display:block;color:#275548;font-size:22px}
+.loot.huntTiles{display:grid;grid-template-columns:repeat(10,minmax(0,36px));gap:clamp(2px,.7vw,5px);max-width:420px;margin:12px auto}
+.huntTiles span{width:auto;min-width:0;height:clamp(34px,9vw,44px);font-size:clamp(17px,4vw,23px)}
+#tray #nLoot{min-width:30px;font-size:12px;padding:0 3px}
+#who>div{max-width:min(300px,50vw);overflow-wrap:anywhere}
+.pcls{overflow-wrap:anywhere}
+#auth{align-items:safe center}
+.curatorEdit{margin-top:4px;font-size:14px}
+.curatorEdit summary{color:#295349;cursor:pointer;font-weight:700;overflow-wrap:anywhere;white-space:normal}
+.curatorEdit input,.curatorEdit button{font:inherit;color:#362214;border:1px solid #ac8952;border-radius:4px;padding:6px 8px;background:#fff6df;max-width:100%;min-width:0}
+.curatorEdit button{cursor:pointer;background:#265047;color:#fff6df}
+.winEntry{display:flex;align-items:center;gap:5px 12px;flex-wrap:wrap;border-top:1px dashed #9a713955;padding:7px 0;overflow-wrap:anywhere}
+.winEntry code{margin-left:auto;font-weight:bold;color:#275548}
+@media(max-width:1080px){#when #wName{display:none}#when #seasonLabel{margin-left:0}}
+@media(max-width:500px){.acard{padding:20px 16px 14px}.acard form{gap:8px}#auth .anote{font-size:13px;line-height:1.3}.curatorEdit form{display:grid;gap:3px}}
+@media(max-width:355px){.loot.huntTiles{grid-template-columns:repeat(5,34px)}}
+
 </style>
 </head>
 <body class="inmenu">
@@ -737,8 +779,8 @@ body.inmenu:not(.intro) #cv { transform:translate(-50%,-50%) perspective(1800px)
 </div>
 
 <div id="top" class="hide">
-  <div id="emb"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2b2118" stroke-width="1.8" stroke-linejoin="round"><path d="M3 21V11l5 3v-3l5 3v-3l5 3V4h3v17z"/><path d="M6.5 18h2M11.5 18h2M16.5 18h2"/></svg></span><em id="yrN">0</em></div>
-  <div id="when"><b class="sc" id="wName">Менің әлемім</b><span id="wReg">Моль алқабы</span></div>
+  <button id="emb" type="button" aria-label="Ауа райы"><span id="weatherIcon"></span><em id="yrN">0</em></button>
+  <div id="when"><b class="sc" id="wName">Менің әлемім</b><b id="seasonLabel"></b><span id="wReg">Моль алқабы</span></div>
   <div class="sp"></div>
   <div id="fare"><b class="sc">Салынды</b><span id="sc0">0</span></div>
   <div id="box"><b class="sc">Жұлдыз</b><span id="sc1">0</span></div>
@@ -765,20 +807,21 @@ body.inmenu:not(.intro) #cv { transform:translate(-50%,-50%) perspective(1800px)
   <button class="tc" id="tPrac" style="--u:#2f7d4a"><svg viewBox="0 0 24 24" fill="none" stroke="#2b2118" stroke-width="1.8" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 18a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M10.5 13.5a1.6 1.6 0 1 1 2.2 1.5c-.5.2-.7.6-.7 1M12 18.3v.2"/></svg><i class="sc">Жаттығу</i></button>
   <button class="tc" id="tMis" style="--u:#b8392b"><em id="nMis">0</em><svg viewBox="0 0 24 24" fill="none" stroke="#2b2118" stroke-width="1.7" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 9l6 6M15 9l-6 6"/></svg><i class="sc">Қателер</i></button>
   <button class="tc" id="tBook" style="--u:#7b4fa0"><em id="nBook">0</em><svg viewBox="0 0 24 24" fill="none" stroke="#2b2118" stroke-width="1.7" stroke-linejoin="round"><path d="M12 6c-2.5-2-5.5-2-9-1.4v13c3.5-.6 6.5-.6 9 1.4 2.5-2 5.5-2 9-1.4v-13C17.5 4 14.5 4 12 6zM12 6v13"/></svg><i class="sc">Кітап</i></button>
-  <button class="tc" id="tLoot" style="--u:#c79a12"><em id="nLoot">0</em><svg viewBox="0 0 24 24" fill="none" stroke="#2b2118" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><i class="sc">Олжа</i></button>
+  <button class="tc" id="tLoot" aria-label="Жасырын сөз және олжалар" style="--u:#c79a12"><em id="nLoot">0</em><svg viewBox="0 0 24 24" fill="none" stroke="#2b2118" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><i class="sc">Құпия</i></button>
 </div>
 <div id="sc" class="pnl hide"></div>
 <div id="tip" class="hide"><p id="tipT"></p><button id="tipB" class="sc">Түсіндім</button></div>
 <div id="cine" class="hide"><i class="lb t"></i><i class="lb b"></i><div class="ccap"><b class="sc" id="cK"></b><span id="cS"></span></div><small class="ctap">Жалғастыру үшін бас</small></div>
 <div id="auth" class="hide"><div class="acard">
   <h1>Химия <i>әлемі</i></h1>
-  <p class="asub">Атыңды жаз да, ойынды баста — прогресің осы құрылғыда сақталады.</p>
+  <p class="asub">11-сынып · Уәли ағайдың химия әлемі</p>
   <form id="aF1" autocomplete="on">
-    <label>Атың<input id="aN" name="given-name" autocomplete="given-name" maxlength="40" placeholder="Мысалы: Айгерім"></label>
+    <label>Аты-жөнің<input id="aN" name="name" autocomplete="name" maxlength="40" placeholder="Мысалы, Айгерім Серік" required></label>
+    <label>Кураторыңның аты<input id="aCur" autocomplete="off" maxlength="80" placeholder="Кураторыңның атын жаз" required></label>
     <p class="aerr" id="aE1" role="alert"></p>
     <button class="mbtn pri sc" type="submit" id="aGo">Бастау</button>
   </form>
-  <p class="anote">Химлабтан ашсаң, ойын сені өзі таниды: прогресің мен рейтингің кез келген құрылғыда сақталады.</p>
+  <p class="anote">Қонақтың ойыны осы браузерде сақталады. Жасырын сөзді толық жинасаң, атың мен кураторың жүлдені тексеру үшін әкімшіге көрінеді. Химлабтан кірсең, профилің автоматты түрде ашылады.</p>
   <div class="aalt"><button type="button" class="alink" id="aIntro">Сюжетті көру ›</button></div>
 </div></div>
 <div id="intro" class="hide">
@@ -1432,7 +1475,7 @@ TP.forEach(t=>{const h=HARD[t.id];if(!h)return;const g=t.gen;t.gen=function(){re
 const T={};TP.forEach(t=>{T[t.id]={sym:t.id,n:t.b,c:RG[t.r].c,t:'#fff',k:t.k,pile:t.pile,roof:t.roof}});
 const STG=['Іргетас','Қаңқа','Ғимарат','Жақсарту'];
 const STGD=['Бос алаң. Сабақты бастасаң, құрылыс басталады.','Сабақ өтілді. Екі есепті көмексіз шығарсаң, ғимарат салынады.','Ғимарат салынды! Тексеруді қайта тапсырып, жақсарта аласың.','Ғимарат жақсартылды.'];
-const HINTS=['Жыпылықтаған «Сабақ» белгісін бас — келесі тақырып сені күтіп тұр.','Ғимаратты бас: сабақты қайталауға, тексеруді қайта тапсыруға болады.','Аралдағы 2 сабақты өтсең, келесі өлке ашылады.','Қате шықса — қорықпа. Ол «Қателер дәптеріне» түседі, кейін қайта шығарасың.','Әр ғимарат 3 рет жақсарады: тексеруді көмексіз қайта тапсыр.','Картаны саусақпен жылжыт, дөңгелекпен жақында.','Жарқыраған жұлдызшалар — химиялық ғажайыптар. Тауып көр!','Салынған ғимараттардың арасында тұрғындар серуендейді: әлем өскен сайын олар көбейеді.'];
+const HINTS=['Жыпылықтаған «Сабақ» белгісін бас — келесі тақырып сені күтіп тұр.','Жарқыраған он нысанда бір-бір әріп бар. «Құпия» батырмасын басып, сөзді жина.','Сол жақ жоғарыдағы дөңгелек белгіні басып, ауа райын таңда.','Ғимаратты бас: сабақты қайталауға, тексеруді қайта тапсыруға болады.','Аралдағы 2 сабақты өтсең, келесі өлке ашылады.','Қате шықса — қорықпа. Ол «Қателер дәптеріне» түседі, кейін қайта шығарасың.','Әр ғимарат 3 рет жақсарады: тексеруді көмексіз қайта тапсыр.','Картаны саусақпен жылжыт, дөңгелекпен жақында.','Жарқыраған жұлдызшалар — химиялық ғажайыптар. Тауып көр!','Салынған ғимараттардың арасында тұрғындар серуендейді: әлем өскен сайын олар көбейеді.'];
 
 const ZONES=[[700,440]];
 const PN=['Ақбұлақ','Көктөбе','Тасжол','Қарасай','Жаңатас','Бозарал','Сарыбел','Құмкөл','Ақсу','Шалқар','Ортаауыл','Бестау','Жасылсай','Тереңөзек','Үшқайың','Талды','Майтөбе','Қызылжар','Ақжар','Көлсай','Сұлутөр','Бұлақты','Қоңыртөбе','Белағаш','Шыбындыкөл','Қарабұлақ','Кеңсай','Алтынкөл','Ойжайлау','Тұзтөбе','Тамшы','Жарқын','Сарыарқа','Көкжиек','Ақтоғай','Жезді','Қаражал','Шолақ','Айыртау','Боралдай','Теректі','Жетісу','Арыстан','Мыңбұлақ','Көкпекті','Ақкөл','Сайрам','Ұлытау','Ертіс','Нұрлы','Талдыкөл','Бесқала','Қызылтас','Жаңаарқа','Ақтас','Көктерек'];
@@ -2124,53 +2167,109 @@ function finishFacade(g, x, y, z, width, height) {
   g.restore();
 }
 
-function factoryEntry(g,kind) {
-  // Door positions on the existing floor plans, in local building coordinates.
-  const doors={
-    mine:[-14,14],electro:[-25,23],tower:[-27,21],glass:[-10,22],
-    kiln:[24,20],reactor:[-11,23],sulfur:[12,26],furnace:[-23,16],
-    refinery:[-19,22],fert:[-20,23],steel:[-11,23],pump:[-6,27],city:[2,31]
+// Small timber workshops on the near side of the existing factory platforms.
+// The winter layer uses the same elevation and transform as the inked facade.
+const workshops={
+  // x, y, width scale, height scale, roof, gables (left, right or both)
+  mine:[-4,15,1,.98,0,3],electro:[-9,14,.87,1.1,1,1],tower:[-10,14,.89,.98,2,1],
+  glass:[-4,15,1,.94,1,3],kiln:[6,17,.92,1.03,0,2],reactor:[-7,15,.86,.91,1,1],
+  sulfur:[4,16,.96,.92,2,2],furnace:[-8,15,.83,1.06,0,1],refinery:[-9,16,.88,.88,1,1],
+  fert:[-6,16,1.04,1.03,2,3],steel:[-5,16,.89,.92,0,2],pump:[2,17,.93,.93,1,2],city:[0,18,1.12,1.16,0,3]
+};
+function factoryEntry(g,kind,winter=false){
+  if(!workshops[kind])return;
+  const [x,y,w,h,palette,towers]=workshops[kind];
+  const [tile,light,door]=[['#a83f25','#df7841','#27605c'],['#305866','#618088','#963f27'],['#87502c','#be7740','#415937']][palette];
+  const ink='#392519',timber='#583421',snow='#fffaf0';
+  g.save();g.translate(x,y);g.transform(w,.056,0,h,0,0);g.lineCap='round';g.lineJoin='round';
+  const path=(d,fill,stroke=ink,size=1.2)=>{
+    const p=new Path2D(d);
+    if(fill){g.fillStyle=fill;g.fill(p)}
+    if(stroke){g.lineWidth=size;g.strokeStyle=stroke;g.stroke(p)}
   };
-  if(!doors[kind])return;
-  const [X,Y]=doors[kind];
-  const [x,y]=I(X,Y,3);
-  g.save();
-  g.translate(x,y);
-  const poly=(points,fill,outline='#492d1d',width=1.1)=>{
-    g.beginPath();
-    for(const [a,b] of points)g.lineTo(a,b);
-    g.closePath();
-    g.fillStyle=fill;g.fill();
-    g.lineWidth=width;g.strokeStyle=outline;g.stroke();
+  const beam=(d,size=1.5,c=timber)=>path(d,null,c,size);
+  const rect=(a,b,u,v,color,c=ink,l=1)=>{g.fillStyle=color;g.fillRect(a,b,u,v);if(c){g.strokeStyle=c;g.lineWidth=l;g.strokeRect(a,b,u,v)}};
+  const halo=(a,b,r,hot)=>{
+    const q=g.createRadialGradient(a,b,0,a,b,r);
+    q.addColorStop(0,hot?'#fff9c5':'#ffdf7c99');q.addColorStop(.28,'#ffc44566');q.addColorStop(1,'#ffae3600');
+    g.fillStyle=q;g.fillRect(a-r,b-r,2*r,2*r);
   };
-  const slate=['pump','city','glass','electro','reactor'].includes(kind);
-  const roof=slate?'#39716a':'#a64425';
-  poly([[-15,-1],[12,2],[21,8],[-12,6]],'#40281a40','#0000');
-  poly([[9,-14],[15,-19],[15,-2],[9,1]],'#985331');
-  poly([[-12,-1],[-12,-15],[-2,-24],[9,-14],[9,1]],'#ecb76a');
-  poly([[-2,-25],[4,-28],[18,-18],[11,-13]],roof);
-  poly([[-15,-15],[-2,-26],[12,-14],[11,-12],[-2,-22],[-14,-13]],'#673c26');
-  // Individual fascia boards and the warm reflection along the ridge.
-  g.lineWidth=.63;
-  for(let j=1;j<5;j++){
-    g.strokeStyle='#4b241b9c';
-    g.beginPath();g.moveTo(-2+j*2.7,-24+j*2.3);
-    g.lineTo(4+j*2.7,-27.6+j*2.04);g.stroke();
+  const pane=(a,b,on)=>{
+    rect(a-3,b-3,6,5.6,on?'#ffda6a':'#40505a',ink,.95);
+    if(on)halo(a,b,6,false);
+    g.save();g.translate(a,b);
+    beam('M-3 -1L0 2L3 -1M-3 0L0 -3L3 0M-1.5 -1.5L1.5 1.5M1.5 -1.5L-1.5 1.5',.41,on?'#8f461a':'#99a699');
+    beam('M-3.6 3H3.6',.92);g.restore();
+  };
+  const gate=(a,c)=>{
+    g.save();g.translate(a,0);
+    path('M-3.9 0V-7C-3.9 -12.7 3.9 -12.7 3.9 -7V0Z',c);
+    beam('M-2.4 -7V-1M0 -9V-1M2.2 -7V-1',.48,'#27161188');
+    beam('M-4.9 -5V-7A4.9 4.9 0 0 1 4.9 -7V-5',.67,'#f2cb87');
+    rect(1.4,-5,1.4,1.5,'#ffda6e',null);g.restore();
+  };
+  if(!winter){
+    path('M-34 1L-24 -5L38 -6L45 1L30 4Z','#35220e44',null);
+    path('M29 0L38 -5V-27L29 -21Z','#996744');
+    beam('M29 -12L38 -17M34 -3V-23');
+    rect(-30,-24,60,24,'#f0d59e',ink,1.5);
+    rect(-30,-24,60,6,'#99584055',null);
+    beam('M-30 -12.6H30M-30 -21H30M-30 0H30M-28 0V-22M28 0V-22M-12 0V-23M12 0V-23M-1 0V-20',1.8);
+    beam('M-28 -13L-21 -21M-12 -21L-19 -13M13 -13L19 -21M27 -13L21 -21',1.1);
+    path('M-33 -21L-27 -32L35 -32L39 -24L32 -20Z',tile);
+    beam('M-26 -31L34 -31M-30 -26L34 -26',1,light);
+    for(let i=-27;i<31;i+=4)beam(`M${i} -30l-3 8`,.52,'#542b22a3');
+    beam('M-33 -21L32 -20L39 -24',1.8);
+    rect(-18,-41,4.5,11,'#ad6240');rect(-18.9,-41.5,6.3,2.6,'#683e2a');
+    beam('M-17 -37h2M-16 -35h2',.55,'#f4b470');
+    pane(-6,-16,true);pane(5,-16,false);pane(-6,-6,true);gate(5,door);
+    for(const i of [-1,1]){pane(i*20,-16,i>0);pane(i*24,-6,false);gate(i*16,i>0?'#743422':'#694020')}
+    beam('M-32 .7H31',2.1,'#573928');beam('M-31 1H30',.7,'#c5ac84');
+  }else{
+    path('M-32 -25Q-29 -30 -27 -33Q-17 -34 -9 -33T8 -33T25 -33L35 -33L38 -27L32 -24Q29 -22 26 -24Q20 -22 15 -24Q12 -21 7 -23Q4 -22 2 -24Q-5 -22 -9 -24T-19 -24Q-27 -21 -32 -25Z',snow,'#918781',.6);
+    beam('M-28 -25Q-21 -24 -12 -25T2 -25T19 -25T33 -26',1.6,'#d3dbe2');
+    beam('M-18 -41v9h4v-9M-19 -40h6',1.2);
+    rect(-17.6,-40,3.1,7,'#a25e3e',null);
+    beam('M-19 -42Q-16 -43 -13 -42',1.7,snow);
+    beam('M-33 1Q-29 0 -24 1M12 1Q23 -.5 30 1',1.8,snow);
   }
-  g.strokeStyle='#ffdf96';g.beginPath();g.moveTo(-13,-15);g.lineTo(-2,-24.5);g.stroke();
-  g.fillStyle='#ffdf98';g.fillRect(-10,-11,1.1,8);
-  g.fillStyle='#81482d';g.fillRect(6,-12,1.4,11);
-  g.fillStyle='#482c1d';
-  g.beginPath();g.arc(-1.5,-7,5,Math.PI,2*Math.PI);
-  g.lineTo(3.5,0);g.lineTo(-6.5,-1);g.fill();
-  g.fillStyle=slate?'#356260':'#854228';
-  g.fillRect(-5.5,-7,8,6.7);
-  g.fillStyle='#eeb760';g.fillRect(-4.9,-9,6.5,1.6);
-  g.fillStyle='#361f18';g.fillRect(-2,-7,.7,6.8);
-  g.fillStyle='#ffdfa0';g.fillRect(-.5,-4,1.2,1);
-  g.fillStyle='#583221';g.beginPath();g.arc(-1.5,-16,2.9,0,Math.PI*2);g.fill();
-  g.fillStyle='#fff0a7';g.beginPath();g.arc(-1.5,-16,1.85,0,Math.PI*2);g.fill();
+  for(const side of [-1,1]){
+    if(!(towers&(side<0?1:2)))continue;
+    g.save();g.translate(side*21,0);
+    const shape='M-12 -22L0 -38L12 -22';
+    if(!winter){
+      path('M-9 -13V-22L0 -36L9 -22V-13Z','#f8e6be');
+      beam('M-9 -22H9M0 -35V-22M-8 -22L0 -28L8 -22M-9 -13H9M-8 -22V-13M8 -22V-13',1.4);
+      beam(shape,4,ink);beam(shape,1.7,'#875034');
+      pane(0,-17.5,side>0);
+    }else{
+      path('M-10 -22L0 -36L10 -22Z','#f9e6be');
+      beam('M-10 -22H10M0 -36V-22M-8 -22L0 -28L8 -22',1.5);
+      beam('M-12 -23L0 -39L12 -23',3.5,'#bcc5cb');
+      beam('M-12 -24L0 -40L12 -24',2.6,snow);
+      beam('M-9 -28v3M8 -29v3',.75,snow);
+    }
+    g.restore();
+  }
+  if(!winter){
+    beam('M12 -11h-2v2',1);
+    rect(8.4,-9.3,3.2,4.5,'#fff7b1',ink,.9);
+    path('M7.5 -9L10 -11L12.5 -9Z',ink,null);
+    halo(10,-7,10,true);
+  }else{
+    halo(10,-7,20,true);halo(-6,-16,10,false);
+    path('M7 -5L12 -5L22 9L-2 8Z','#ffde793b',null);
+  }
   g.restore();
+}
+const frostSprites={};
+function coldWorkshop(kind){
+  if(!frostSprites[kind]){
+    const c=mkC(BW*SPR,BH*SPR),ctx=c.getContext('2d');
+    ctx.scale(SPR,SPR);ctx.translate(BOX,BOY);
+    factoryEntry(ctx,kind,true);frostSprites[kind]=c;
+  }
+  return frostSprites[kind];
 }
 
 function facadeWindow(g,x,y,z,w,h,color){
@@ -2395,7 +2494,7 @@ function drawB(g,type){
 }
 function litB(g){g.save();g.globalCompositeOperation='source-atop';const q=g.createLinearGradient(-60,-130,60,40);q.addColorStop(0,'rgba(255,238,190,.22)');q.addColorStop(.45,'rgba(255,238,190,0)');q.addColorStop(1,'rgba(40,30,70,.16)');g.fillStyle=q;g.fillRect(-BOX,-BOY,BW,BH);
   const ao=g.createLinearGradient(0,-6,0,30);ao.addColorStop(0,'rgba(30,20,10,0)');ao.addColorStop(.5,'rgba(30,20,10,.12)');ao.addColorStop(1,'rgba(30,20,10,0)');g.fillStyle=ao;g.fillRect(-BOX,-6,BW,36);g.restore();
-  [[34,-30,5.5],[38,-18,4],[30,34,4.5]].forEach(([X,Y,r])=>{const p=I(X,Y,3);g.fillStyle='rgba(30,40,10,.25)';g.beginPath();g.ellipse(p[0]+2,p[1]+1,r*1.2,r*.55,0,0,6.283);g.fill();const q=g.createRadialGradient(p[0]-r*.4,p[1]-r*1.3,r*.2,p[0],p[1]-r*.8,r*1.2);q.addColorStop(0,'#a9cf6e');q.addColorStop(1,'#4f7a2e');g.fillStyle=q;g.beginPath();g.arc(p[0],p[1]-r*.8,r,0,6.283);g.fill();g.lineWidth=.8;g.strokeStyle=INK;g.stroke()})}
+  [[34,-30,5.5],[38,-18,4],[46,28,3.4]].forEach(([X,Y,r])=>{const p=I(X,Y,3);g.fillStyle='rgba(30,40,10,.25)';g.beginPath();g.ellipse(p[0]+2,p[1]+1,r*1.2,r*.55,0,0,6.283);g.fill();const q=g.createRadialGradient(p[0]-r*.4,p[1]-r*1.3,r*.2,p[0],p[1]-r*.8,r*1.2);q.addColorStop(0,'#a9cf6e');q.addColorStop(1,'#4f7a2e');g.fillStyle=q;g.beginPath();g.arc(p[0],p[1]-r*.8,r,0,6.283);g.fill();g.lineWidth=.8;g.strokeStyle=INK;g.stroke()})}
 function toPencil(src) {
   const c=mkC(src.width,src.height), g=c.getContext('2d');
   g.drawImage(src,0,0);
@@ -2474,9 +2573,9 @@ function riverAt(u){const r=W.river,f=clamp(u,0,.999)*(r.length-1),i=Math.floor(
 function curPos(id){if(!W)return null;if(W.cur[id]){const c=W.cur[id];return{x:c.x,y:c.y,hy:c.y-10}}
   if(id==='aurora')return{x:CX0,y:230,hy:200};
   if(id==='balloon'){const x=CX0+520*Math.cos(CLK*.031),y=CY0-30+250*Math.sin(CLK*.047);return{x,y,hy:y-95}}
-  if(id==='storm'){const x=((CLK*13)%(WW+700))-350,y=CY0-200+90*Math.sin(CLK*.05);return{x,y,hy:y-150}}
+  if(id==='storm'){const x=WW/2-(WW/2-125)*Math.cos(CLK*.015),y=CY0-200+90*Math.sin(CLK*.05);return{x,y,hy:y-150}}
   if(id==='barge'){const u=.08+((CLK*.007)%1)*.84,r=riverAt(u);return{x:r[0],y:r[1],hy:r[1]-8,a:r[2]}}}
-function glint(x,y,k,id){if(G.found.includes(id))return;const s=(3+2*Math.sin(CLK*3+id.length))*k,a=CLK*1.5;cx.save();cx.translate(x,y);cx.rotate(a);cx.fillStyle='rgba(255,230,120,.95)';cx.beginPath();for(let i=0;i<8;i++){const r=i%2?s*.35:s*1.6,b=i*Math.PI/4;cx.lineTo(Math.cos(b)*r,Math.sin(b)*r)}cx.closePath();cx.fill();cx.restore()}
+function glint(x,y,k,id){if(hasLetter(id))return;const s=(4+1.8*Math.sin(CLK*3+id.length))*Math.max(k,.8/cam.s),a=CLK*1.5;cx.save();cx.translate(x,y);cx.rotate(a);cx.fillStyle='rgba(255,230,120,.95)';cx.beginPath();for(let i=0;i<8;i++){const r=i%2?s*.35:s*1.6,b=i*Math.PI/4;cx.lineTo(Math.cos(b)*r,Math.sin(b)*r)}cx.closePath();cx.fill();cx.restore()}
 function drawCurGround(k){const c=W.cur;
   {const p=c.geyser,ph=(CLK*.14)%1,h=ph<.35?Math.sin(ph/.35*Math.PI)*42:0;cx.fillStyle='#8a7d6a';for(let i=0;i<7;i++){const a=i/7*6.283;cx.beginPath();cx.arc(p.x+Math.cos(a)*11,p.y+Math.sin(a)*5,3.2,0,6.283);cx.fill()}cx.fillStyle='#7fc4d6';cx.beginPath();cx.ellipse(p.x,p.y,8,3.5,0,0,6.283);cx.fill();
     if(h>1){cx.fillStyle='rgba(225,245,252,.85)';cx.beginPath();cx.moveTo(p.x-3,p.y);cx.quadraticCurveTo(p.x-6,p.y-h*.6,p.x,p.y-h);cx.quadraticCurveTo(p.x+6,p.y-h*.6,p.x+3,p.y);cx.fill()}
@@ -2556,6 +2655,9 @@ function grainC(){if(GRAIN)return GRAIN;const c=mkC(220,220),g=c.getContext('2d'
   for(let i=0;i<70;i++){g.strokeStyle=`rgba(80,55,30,${.03+r()*.05})`;g.lineWidth=.5;g.beginPath();const x=r()*220,y=r()*220;g.moveTo(x,y);g.lineTo(x+(r()-.5)*24,y+(r()-.5)*24);g.stroke()}return GRAIN=c}
 function wcB(src,seed){const w=src.width,h=src.height,c=mkC(w,h),g=c.getContext('2d');let s=seed*7919+13;const r=()=>(s=(s*16807)%2147483647)/2147483647;
   try{g.filter=`blur(${3*SPR}px) saturate(1.5)`;g.globalAlpha=.28;g.drawImage(src,SPR*2.4,SPR*1.4);g.filter=`blur(${1.4*SPR}px) saturate(1.3)`;g.globalAlpha=.21;g.drawImage(src,-SPR,0);g.filter='none'}catch(e){}g.globalAlpha=1;
+  // A narrow cream edge keeps the cut-out silhouette distinct from the terrain.
+  for(let i=0;i<8;i++)g.drawImage(src,Math.cos(i*Math.PI/4)*SPR*1.45,Math.sin(i*Math.PI/4)*SPR*1.45);
+  g.globalCompositeOperation='source-in';g.fillStyle='#fff2d7';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over';
   g.drawImage(src,0,0);g.globalCompositeOperation='source-atop';
   for(let i=0;i<9;i++){const x=r()*w,y=r()*h*.85,rr=(.12+r()*.22)*w,q=g.createRadialGradient(x,y,0,x,y,rr),lt=r()<.5;q.addColorStop(0,lt?'rgba(255,252,240,.3)':'rgba(110,60,40,.16)');q.addColorStop(.7,lt?'rgba(255,252,240,.1)':'rgba(110,60,40,.05)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,w,h)}
   g.globalAlpha=.52;g.fillStyle=g.createPattern(grainC(),'repeat');g.fillRect(0,0,w,h);g.globalAlpha=1;
@@ -2795,8 +2897,12 @@ cv.addEventListener('pointerup',e=>{ptrs.delete(e.pointerId);if(!drag)return;con
 cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null});
 cv.addEventListener('wheel',e=>{if(!G||G.demo||modal||CINE||opening)return;e.preventDefault();const[px,py]=evPt(e),[wx,wy]=toW(px,py),s=clampS(cam.s*Math.exp(-e.deltaY*.0015));cam.s=cam.ts=s;cam.x=cam.tx=clampX(wx-(px-CW/2)/s);cam.y=cam.ty=clampY(wy-(py-CH0/2)/s);cam.manual=true},{passive:false});
 function clickAt(px,py){const[wx,wy]=toW(px,py),k=K();
+  if(huntTarget&&CLK<huntUntil){
+    const p=curPos(huntTarget);
+    if(p&&d2(p.x,p.hy,wx,wy)<Math.max(36,20/cam.s)){openCur(huntTarget);return}
+  }
   const n=nextSt();if(n){const[mx,my]=toS(...medPos(n,k));if(d2(mx,my,px,py)<Math.max(30,26*k*cam.s)){lesson(n,n.stage===0?'full':'chk');return}}
-  const c=Object.keys(CURF).find(id=>{const p=curPos(id);return p&&d2(p.x,p.hy,wx,wy)<36*Math.max(1,k*.8)});if(c){openCur(c);return}
+  const c=Object.keys(CURF).find(id=>{const p=curPos(id);return p&&d2(p.x,p.hy,wx,wy)<Math.max(36,18/cam.s)});if(c){openCur(c);return}
   const s=hitSt(px,py);if(s){openStation(s);snd('ui');return}
   closePanels()}
 function hitSt(sx,sy) {
@@ -2884,11 +2990,23 @@ function drawStationArt(s,k){const t=TPI[s.type],open=regOpen(t.r),S0=BSC*k;
   const opacity=1-sketch;
   cx.globalAlpha=opacity;
   const born=s.born<1?1+2.70158*(s.born-1)**3+1.70158*(s.born-1)**2:1,sc=Math.max(.05,born)*(1+.14*Math.sin(s.pop*9)*s.pop)*(1+s.lv*.05),S=S0*sc,bw=BW*S,bh=BH*S,bx=s.x-BOX*S,by=s.y-GY*k-BOY*S;
-  const da=opacity*clamp(born*1.6,0,1),DK=k*Math.max(.3,Math.min(1,born*1.3));if(da>0){cx.globalAlpha=da;cx.drawImage(decorC(t.r,s.lv,0),s.x-DX0*DK,s.y-DY0*DK,DCW*DK,DCH*DK);cx.globalAlpha=opacity}
+  const da=opacity*clamp(born*1.6,0,1),DK=k*Math.max(.3,Math.min(1,born*1.3));
+  const snow=INTRO?0:climate.weights[0];
+  if(da>0){
+    const garden=(frost,alpha)=>{
+      cx.globalAlpha=alpha;cx.drawImage(decorC(t.r,s.lv,0,frost),s.x-DX0*DK,s.y-DY0*DK,DCW*DK,DCH*DK);
+    };
+    if(snow<1)garden(false,da*(1-snow));
+    if(snow>0)garden(true,da*snow);
+    cx.globalAlpha=opacity;
+  }
   cx.fillStyle='rgba(40,25,10,.14)';cx.beginPath();cx.ellipse(s.x,s.y+2*k,36*k,22*k,0,0,6.283);cx.fill();
   if(s.born<1){const B=S0;cx.globalAlpha=(1-s.born)*.8;cx.drawImage(SP.bp[s.type],s.x-BOX*B,s.y-GY*k-BOY*B,BW*B,BH*B);cx.globalAlpha=1}
-  cx.drawImage(SP.b[s.type],bx,by,bw,bh);if(born>.9&&!sketch)animB(s,S,k);
+  cx.drawImage(SP.b[s.type],bx,by,bw,bh);
+  if(snow){cx.globalAlpha=opacity*snow;cx.drawImage(coldWorkshop(T[s.type].k),bx,by,bw,bh);cx.globalAlpha=opacity}
+  if(born>.9&&!sketch)animB(s,S,k);
   if(da>0){cx.globalAlpha=da;cx.drawImage(decorC(t.r,s.lv,1),s.x-DX0*DK,s.y-DY0*DK,DCW*DK,DCH*DK);cx.globalAlpha=opacity}
+  if(snow&&da>0)snowGarden(s.x,s.y,DK,snow*da);
   if(s.lv){const f=[s.x+40*k,s.y-8*k];cx.strokeStyle=INK;cx.lineWidth=1.4*k;cx.beginPath();cx.moveTo(f[0],f[1]);cx.lineTo(f[0],f[1]-34*k);cx.stroke();const wv=Math.sin(CLK*4+s.id)*2*k;
     cx.fillStyle=RG[t.r].c;cx.beginPath();cx.moveTo(f[0],f[1]-34*k);cx.quadraticCurveTo(f[0]+9*k,f[1]-36*k+wv,f[0]+18*k,f[1]-30*k);cx.lineTo(f[0],f[1]-24*k);cx.closePath();cx.fill();cx.lineWidth=.9*k;cx.stroke();
     cx.fillStyle='#f3d47c';cx.font=`800 ${7*k}px ${FNT}`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('★'.repeat(s.lv),f[0]+7*k,f[1]-29*k)}}
@@ -2981,6 +3099,123 @@ function drawRegions(reserve) {
   [[-1,1],[1,1]].forEach(([sx])=>{cx.fillStyle=rg.c;cx.beginPath();cx.moveTo(p.x+sx*w/2,p.y-h/2+6*f);cx.lineTo(p.x+sx*(w/2+16*f),p.y-h/2+6*f);cx.lineTo(p.x+sx*(w/2+9*f),p.y+3*f);cx.lineTo(p.x+sx*(w/2+16*f),p.y+h/2+6*f);cx.lineTo(p.x+sx*w/2,p.y+h/2+6*f);cx.closePath();cx.fill();cx.lineWidth=f;cx.stroke()});
   cx.fillStyle=INK;cx.fillText(t,p.x,p.y+2*f);cx.font=`italic 700 ${13*f}px ${FNT}`;cx.lineWidth=3.5*f;cx.strokeStyle='rgba(244,236,214,.9)';const sub=`${n} / ${RGN[r]} ғимарат салынды`;cx.strokeText(sub,p.x,p.y+h/2+17*f);cx.fillStyle='#5a4a32';cx.fillText(sub,p.x,p.y+h/2+17*f);
   cx.restore()})}
+/* Жыл мезгілдері. All weather is painted inside the moving parchment clip. */
+const seasons=[
+  ['Қыс','Баяу қар','#325e7c','M12 2V22M3.34 7L20.66 17M3.34 17L20.66 7M9 4L12 7L15 4M9 20L12 17L15 20M4 10.5L7.6 9.5L6.6 5.7M17.4 18.3L16.4 14.5L20 13.5M4 13.5L7.6 14.5L6.6 18.3M17.4 5.7L16.4 9.5L20 10.5'],
+  ['Көктем','Сіркіреме жаңбыр','#316252','M6 14A4 4 0 0 1 6 6A6 6 0 0 1 17.5 8A3.5 3.5 0 1 1 18 15H6M8 17L6 20M13 17L11 21M18 17L16 20'],
+  ['Жаз','Шуақты күн','#a15a12','M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12M12 1V4M12 20V23M1 12H4M20 12H23M4 4L6 6M18 18L20 20M4 20L6 18M18 6L20 4'],
+  ['Күз','Алтын жапырақтар','#97401b','M4 21L16 9M7 18Q0 7 20 3Q20 23 7 18ZM11 14V10M11 14H15']
+];
+const climate={ix:0,auto:true,elapsed:0,weights:[1,0,0,0]};
+function seasonSymbol(i){
+  return `<svg aria-hidden="true" viewBox="0 0 24 24" width="29" height="29" fill="none" stroke="${seasons[i][2]}" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="${seasons[i][3]}"/></svg>`;
+}
+function setSeason(i,auto){
+  climate.ix=i;climate.auto=auto;climate.elapsed=0;
+  const [name,info,col]=seasons[i],el=$('emb');
+  el.setAttribute('aria-label','Ауа райы · '+name+' · '+info);el.title='Ауа райын өзгерту';
+  el.style.setProperty('--rim',col);$('weatherIcon').innerHTML=seasonSymbol(i);
+  $('seasonLabel').textContent=name+' · '+info;
+  lsSet('himiyaWeather',auto?'auto':String(i));
+}
+function chooseSeason(){
+  showModal(`<div class="kick sc">Химия әлемі</div><h2>Ауа райы</h2><div class="weatherChoices">
+    ${seasons.map(([name,info],i)=>`<button data-climate="${i}" aria-pressed="${!climate.auto&&climate.ix===i}">${seasonSymbol(i)}<b>${name}</b><small>${info}</small></button>`).join('')}
+    <button data-climate="auto" aria-pressed="${climate.auto}"><b>Жыл мезгілдері</b><small>Әр 3 минут сайын ауысады</small></button></div>
+    <button class="go ghost sc" id="weatherClose">Жабу</button>`,true);
+  $('weatherClose').onclick=closeModal;
+  $('modal').querySelectorAll('[data-climate]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.climate;
+    setSeason(k==='auto'?climate.ix:Number(k),k==='auto');closeModal();
+  });
+}
+function initWeather(){
+  const choice=lsGet('himiyaWeather'),fixed=/^[0-3]$/.test(choice);
+  setSeason(fixed?Number(choice):0,!fixed);
+  climate.weights=seasons.map((_,i)=>+(i===climate.ix));
+  $('emb').onclick=chooseSeason;
+}
+function advanceWeather(dt){
+  if(climate.auto&&!G.demo&&!modal&&!INTRO&&!CINE&&!opening&&(climate.elapsed+=dt)>=180)
+    setSeason((climate.ix+1)%4,true);
+  const ease=RM?1:1-Math.exp(-dt*1.8);
+  for(let i=0;i<4;i++){
+    const goal=+(i===climate.ix),v=climate.weights[i];
+    climate.weights[i]=Math.abs(goal-v)<.002?goal:v+(goal-v)*ease;
+  }
+}
+function seasonGround(){
+  const [ice,rain,sun,leaves]=climate.weights;
+  cx.save();
+  const wash=(a,color)=>{if(a>.002){cx.globalAlpha=a;cx.fillStyle=color;cx.fillRect(0,0,WW,WH)}};
+  if(ice){
+    const q=cx.createLinearGradient(0,WH,WW,0);
+    q.addColorStop(0,'#c8dbe7');q.addColorStop(.36,'#fbfaf9');q.addColorStop(.63,'#c3d2e9');q.addColorStop(1,'#8ea5cb');
+    wash(ice*.52,q);
+  }
+  wash(rain*.19,'#779897');wash(leaves*.21,'#ed9846');wash(sun*.11,'#ffda6c');
+  cx.restore();
+}
+const weatherSeeds=(()=>{const r=rng(739);return Array.from({length:225},()=>[r(),r(),r(),r()])})();
+function weatherParticles(){
+  if(RM||INTRO)return;
+  const [ice,rain,sun,leaves]=climate.weights;
+  const w=CW+90,h=CH0+56,t=CLK,n=clamp(Math.round(CW*CH0/5500),67,225);
+  cx.save();
+  cx.setTransform(DPR,0,0,DPR,-45*DPR,-28*DPR);
+  for(let j=0;j<n;j++){
+    const [a,b,c,d]=weatherSeeds[j],p=a*w,q=b*h,phase=t*1.5+d*40;
+    const x=(p+t*(10+c*9))%w+Math.sin(phase*.6)*16;
+    if(ice>.01){
+      const y=(q+t*(18+c*39))%h;
+      cx.globalAlpha=ice*(.55+d*.42);cx.fillStyle='#fffefa';cx.beginPath();
+      cx.arc(x,y,.77+c*c*1.9,0,Math.PI*2);cx.fill();
+    }
+    if(rain>.01){
+      const y=(q+t*(220+200*c))%h;
+      cx.globalAlpha=rain*(.31+d*.35);cx.strokeStyle=j%3?'#eff9ff':'#586e83';cx.lineWidth=.8+c*.6;
+      cx.beginPath();cx.moveTo(x,y);cx.lineTo(x-3-c*2,y+8+c*10);cx.stroke();
+      if(y/h>.95){cx.globalAlpha=rain*(1-y/h)*9;cx.beginPath();cx.ellipse(x,h*.94,(y/h-.94)*125,1.6,0,0,Math.PI*2);cx.stroke()}
+    }
+    if(sun>.01&&j%3===0){
+      const y=h-((q+t*(7+c*8))%h);
+      cx.globalAlpha=sun*(.5+.45*Math.sin(phase));cx.fillStyle='#fff598';
+      cx.beginPath();cx.arc(x,y,1.3+c,0,Math.PI*2);cx.fill();
+    }
+    if(leaves>.01&&j%4===0){
+      const y=(q+t*(23+c*26))%h;
+      cx.save();cx.globalAlpha=leaves*.9;cx.translate(x,y);cx.rotate(phase*.8);
+      cx.scale(.69+c*.54,.45+.48*Math.abs(Math.cos(phase)));
+      cx.fillStyle=j%3===0?'#a84420':j%3===1?'#de7e21':'#ecb325';
+      cx.beginPath();cx.moveTo(-5,0);cx.quadraticCurveTo(-2,-6,5,0);cx.quadraticCurveTo(-1,6,-5,0);cx.fill();
+      cx.strokeStyle='#7e4519';cx.lineWidth=.8;cx.beginPath();cx.moveTo(-6,0);cx.lineTo(3,0);cx.stroke();cx.restore();
+    }
+  }
+  cx.restore();
+}
+let iceGarden;
+function snowGarden(x,y,k,a){
+  if(!iceGarden){
+    iceGarden=mkC(400,224);
+    const g=iceGarden.getContext('2d');g.scale(2,2);g.translate(100,64);
+    g.lineCap='round';
+    for(const dir of [-1,1]){
+      g.save();g.scale(dir,1);
+      for(let i=0;i<=9;i++){
+        const x=22+6*i,y=40-26*i/9;
+        g.fillStyle='#496551';g.beginPath();g.arc(x,y-3,4.1,0,Math.PI*2);g.fill();
+        g.fillStyle=i%2?'#f8f8ef':'#edf0f2';g.beginPath();g.ellipse(x-.3,y-6,4.55,2.25,-.29,0,Math.PI*2);g.fill();
+      }
+      const q=g.createRadialGradient(20,22,0,20,22,23);
+      q.addColorStop(0,'#ffffeb');q.addColorStop(.13,'#ffe596');q.addColorStop(.45,'#ffd45177');q.addColorStop(1,'#ffcc3e00');
+      g.fillStyle=q;g.fillRect(-4,-2,48,48);
+      g.fillStyle='#fffce7';g.beginPath();g.ellipse(20,22,2.1,2.9,0,0,6.284);g.fill();
+      g.restore();
+    }
+  }
+  cx.save();cx.globalAlpha=a;cx.drawImage(iceGarden,x-100*k,y-64*k,200*k,112*k);cx.restore();
+}
+
 function draw(){
   cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#1d150e';cx.fillRect(0,0,CW,CH0);if(!G||!LP)return;
   wt();
@@ -2994,6 +3229,7 @@ function draw(){
     const shade=INTRO.i<1?1:INTRO.i===1?Math.max(0,1-INTRO.t/3.5):0;
     if(shade>0){cx.globalAlpha=shade;cx.drawImage(LC2,0,0,WW,WH);cx.globalAlpha=1}
   }else{colorView();cx.setTransform(1,0,0,1,0,0);cx.drawImage(viewC,0,0);wt()}
+  if(!INTRO)seasonGround();
   brassStud(36,36);
   brassStud(36,WH-36);
   brassStud(WW-68,36);
@@ -3014,7 +3250,8 @@ function draw(){
       });
     }
   }
-  drawBirds(k);if(!INTRO)cloudShade();drawSun();drawCurSky(k);mols.forEach(m=>drawMol(m,k));
+  drawBirds(k);if(!INTRO)cloudShade();cx.save();cx.globalAlpha=INTRO?1:.24+.76*climate.weights[2];drawSun();cx.restore();
+  drawCurSky(k);weatherParticles();huntMarker();mols.forEach(m=>drawMol(m,k));
   if(nx){
     const [x,y]=medPos(nx,k), r=clamp(16/cam.s,17*k,25*k);
     cx.save();
@@ -3040,7 +3277,8 @@ function draw(){
   }
 }
 let CSH=null;function cloudShade(){if(!CSH){CSH=mkC(256,160);const g=CSH.getContext('2d');[[128,80,110],[80,70,60],[180,90,64],[120,60,70]].forEach(([x,y,r])=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba(40,40,60,.10)');q.addColorStop(1,'rgba(40,40,60,0)');g.fillStyle=q;g.fillRect(0,0,256,160)})}
-  for(let i=0;i<4;i++){const sp=14+i*5,x=((CLK*sp+i*900)%(WW+1400))-700,y=250+i*390+Math.sin(CLK*.05+i)*60,w=900+i*120;cx.drawImage(CSH,x,y,w,w*.62)}}
+  cx.save();cx.globalAlpha=Math.min(1,.48+.5*climate.weights[0]+.65*climate.weights[1]);
+  for(let i=0;i<4;i++){const sp=14+i*5,x=(((RM?0:CLK)*sp+i*900)%(WW+1400))-700,y=250+i*390+Math.sin(CLK*.05+i)*60,w=900+i*120;cx.drawImage(CSH,x,y,w,w*.62)}cx.restore()}
 function burst(x,y,col,n,sp){for(let i=0;i<n&&parts.length<380;i++){const a=R()*6.283,v=(.3+R())*sp;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.3,life:.6+R()*.6,m:1,c:col,s:1.4+R()*2})}}
 
 /* ================= UI ================= */
@@ -3050,7 +3288,7 @@ function acc(){return G.chk?Math.round(G.chkOk/G.chk*100)+'%':'—'}
 function ui(){if(!G||G.demo)return;const b=builtN();
   setNum('yrN',b);setNum('sc0',b+'/'+TP.length);setNum('sc1',stars());setNum('sc2',acc());$('emb').style.setProperty('--p',(b/TP.length*100).toFixed(1)+'%');
   $('wName').textContent=G.name;const n=nextSt();$('wReg').textContent=n?RG[TPI[n.type].r].n:'Әлем толық салынды';
-  setNum('nTop',G.stations.filter(s=>s.stage>=1).length+'/'+TP.length);setNum('nMis',G.mis.length);$('tMis').classList.toggle('zero',!G.mis.length);setNum('nBook',G.stations.filter(s=>s.stage>=1).length);setNum('nLoot',(G.lt||[]).length+(G.rare||[]).length);
+  setNum('nTop',G.stations.filter(s=>s.stage>=1).length+'/'+TP.length);setNum('nMis',G.mis.length);$('tMis').classList.toggle('zero',!G.mis.length);setNum('nBook',G.stations.filter(s=>s.stage>=1).length);setNum('nLoot',letterCount(hunt)+'/'+CURN);
   $('tNextL').textContent=n?(n.stage?'Ғимаратты сал':'Келесі сабақ'):'Жаттығу';renderChips();if(openS)renderSt()}
 let chipsKey='';
 function renderChips(){if(!G||G.demo)return;const key=RG.map((rg,r)=>regOpen(r)+':'+G.stations.filter(s=>TPI[s.type].r===r&&s.stage>=2).length).join('|');if(key===chipsKey)return;chipsKey=key;
@@ -3096,8 +3334,97 @@ $('tipB').onclick=hideTip;
 function showModal(html,sm,cls){modal=true;drag=null;ptrs.clear();const m=$('modal');m.innerHTML=`<div class="sheet ${sm?'sm':''} ${cls||''}">${html}</div>`;m.classList.remove('hide');if(!matchMedia('(pointer:coarse)').matches)m.querySelector('button')?.focus({preventScroll:true})}
 function closeModal(){clearTimeout(qTimer);modal=false;LS=null;NAV=[];CURP=null;$('modal').classList.add('hide');$('modal').innerHTML='';if(!tipKey&&tipQ.length)showTip(tipQ.shift(),true)}
 function sheet(html,cls){const sh=$('modal').querySelector('.sheet');if(modal&&sh&&sh.classList.contains(cls)){sh.innerHTML=html;sh.scrollTop=0;return}showModal(html,false,cls)}
-function openCur(id){const c=CURF[id],first=!G.found.includes(id);if(first){G.found.push(id);G.score+=2;const p=curPos(id);burst(p.x,p.hy,'#f3d47c',30,110);waves.push({x:p.x,y:p.y,t:0,c:'243,212,124'});snd('level');saveG()}
-  showModal(`<div class="kick sc">Химиялық ғажайып · ${G.found.length}/${CURN}</div><h2>${esc(c[0])}</h2><div class="cur"><div class="ic">${esc(c[1])}</div><p>${esc(c[2])}</p></div><button class="go sc" id="cOk">Жалғастыру</button>`,true);$('cOk').onclick=()=>{closeModal();ui()}}
+/* Жасырын сөз. Ойынның сақталған күйі мен жарыс нәтижесі бір-бірінен тәуелсіз. */
+let hunt=null, huntKey='', huntTarget='', huntUntil=0;
+function guestSuffix(name,curator){
+  return 'guest:'+JSON.stringify([name,curator].map(v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ')));
+}
+function startHunt(){
+  hunt=null;huntKey='';huntTarget='';
+  if(USER.guest){
+    const key='himiyaWord:'+guestSuffix(USER.fn,USER.curator);
+    huntKey=lsGet(key);
+    if(!huntKey){
+      huntKey=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
+      lsSet(key,huntKey);
+    }
+  }
+  if(USER.role!=='admin')syncHunt().catch(()=>{});
+}
+const letterCount=h=>h?h.tiles.filter(Boolean).length:0;
+const hasLetter=id=>hunt&&hunt.tiles.some(t=>t&&t.object===id);
+async function syncHunt(object){
+  const player=USER;
+  const data=await api('/api/hunt',{method:'POST',guestKey:player.guest?huntKey:null,
+    body:player.guest?{object,name:player.fn,curator:player.curator}:{object}});
+  if(USER!==player)return;
+  if(!Array.isArray(data.tiles)||data.tiles.length!==CURN)throw new Error('Жарысқа қосылу мүмкін болмады.');
+  if(letterCount(data)>=letterCount(hunt))hunt=data;
+  if(G&&!G.demo)ui();
+}
+function tilesHtml(id){
+  const cells=hunt?hunt.tiles:Array(CURN).fill(null);
+  return `<div class="loot huntTiles" aria-label="Жасырын сөз">${cells.map(t=>t?
+    `<span class="on ${t.object===id?'new':''}" title="${esc(CURF[t.object][0])}">${esc(t.letter)}</span>`:'<span>·</span>').join('')}</div>`;
+}
+function huntResult(){
+  const word=hunt.tiles.map(t=>t.letter).join('');
+  if(!hunt.won)return `<div class="prz"><b>«${esc(word)}» сөзін толық жинадың!</b><p>Өкінішке қарай, сәл кешіктің. Алғашқы бес оқушы сыйлықтарды алып қойды. Келесі жолы сәттілік!</p></div>`;
+  const phone=AUTHOR.wa.replace(/^8/,'7'),text=`Сәлеметсіз бе, Уәли ағай! Мен ${fullName(USER)}. Жасырын сөзді таптым — ${word}. Менің кодым — ${hunt.code}.`;
+  return `<div class="prz winner"><b>Құттықтаймыз! Сен ${hunt.place}-орын алдың!</b>
+    <p>«${esc(word)}» сөзін және кодыңды <strong>${esc(AUTHOR.wa)}</strong> нөміріне WhatsApp арқылы жібер. Уәли ағайдан саған сыйлық бар!</p>
+    <p>Жеке кодың <b>${esc(hunt.code)}</b></p>
+    <a class="go sc" target="_blank" rel="noopener noreferrer" href="https://wa.me/${phone}?text=${encodeURIComponent(text)}">WhatsApp-та ашу ↗</a></div>`;
+}
+async function showWord(id){
+  const box=$('wordHunt'),student=USER;
+  if(!box||!student)return;
+  if(student.role==='admin'){box.textContent='Әкімші жарысқа қатыспайды. Нәтижелер әкімші кабинетінде.';return}
+  const fresh=id&&!hasLetter(id);
+  box.innerHTML='<p class="hint">Әріптер тексеріліп жатыр…</p>';
+  try{if(!hunt||fresh||(!id&&!hunt.complete))await syncHunt(id)}
+  catch(e){
+    if(!box.isConnected||student!==USER)return;
+    box.innerHTML=`${tilesHtml()}<p class="hint">${esc(e.message)} ${id?'Әріптің сақталғанын тексеру үшін қайта бас.':''}</p><button class="go ghost sc" id="retryHunt">Қайталау</button>`;
+    $('retryHunt').onclick=()=>showWord(id);return;
+  }
+  if(!box.isConnected||student!==USER||!hunt)return;
+  const tile=id&&hunt.tiles.find(t=>t?.object===id);
+  if(fresh&&tile)snd('level');
+  box.innerHTML=`<div class="kick sc">Жасырын сөз · ${letterCount(hunt)} / ${CURN}</div>
+    ${tile?`<b class="foundLetter">«${esc(tile.letter)}» ${fresh?'әрпін таптың!':'әрпі жиналған'}</b>`:''}
+    ${tilesHtml(fresh?id:null)}${hunt.complete?huntResult():`<p class="huntHint">Картадағы жарқыраған он нысанды аш. Әрқайсысында бір әріп бар. Сөзді алғаш жинаған бес оқушыға сыйлық беріледі.</p>
+    ${id?'':'<button id="seekObject" class="go ghost sc">Картадан іздеу ⌖</button>'}`}`;
+  if($('seekObject'))$('seekObject').onclick=seekObject;
+}
+function seekObject(){
+  const options=Object.keys(CURF).filter(id=>!hasLetter(id));
+  const id=options.find(o=>{const p=curPos(o);return p&&p.x>40&&p.x<WW-40})||options[0];
+  if(!id)return;
+  closeModal();huntTarget=id;huntUntil=CLK+18;
+  const p=curPos(id);
+  focusOn(clamp(p.x,45,WW-45),p.hy,1.36);
+  news(CURF[id][0],'Алтын белгі тұрған нысанды бас.','#906216','✦');
+}
+function huntMarker(){
+  if(!huntTarget||G.demo||INTRO||CLK>huntUntil)return;
+  const p=curPos(huntTarget);if(!p)return;
+  const x=clamp(p.x,35,WW-35),y=p.hy;
+  cx.save();cx.translate(x,y);
+  cx.lineWidth=3/cam.s;cx.strokeStyle='#fff4c4';cx.beginPath();cx.arc(0,0,29,0,Math.PI*2);cx.stroke();
+  cx.lineWidth=1.8/cam.s;cx.strokeStyle='#ad6418';cx.stroke();
+  cx.fillStyle='#ffd758';cx.beginPath();cx.moveTo(-7,-41);cx.lineTo(7,-41);cx.lineTo(0,-31);cx.closePath();cx.fill();cx.stroke();cx.restore();
+}
+function openCur(id){
+  huntTarget='';
+  const c=CURF[id],first=!G.found.includes(id);
+  if(first){G.found.push(id);G.score+=2;const p=curPos(id);burst(p.x,p.hy,'#f3d47c',30,110);
+    waves.push({x:p.x,y:p.hy,t:0,c:'243,212,124'});snd('level');saveG()}
+  showModal(`<div class="kick sc">Химиялық ғажайып · ${G.found.length}/${CURN}</div><h2>${esc(c[0])}</h2>
+    <div class="cur"><div class="ic">${esc(c[1])}</div><p>${esc(c[2])}</p></div>
+    <section id="wordHunt" aria-live="polite"></section><button class="go sc" id="cOk">Жалғастыру</button>`,true);
+  $('cOk').onclick=()=>{closeModal();ui()};showWord(id);
+}
 
 /* ----- answer checking ----- */
 const KP=['1','2','3','4','5','6','7','8','9','0',',','−','+','/','⌫'];
@@ -3264,7 +3591,7 @@ function lsWire(){const L=LS,t=L.t,m=$('modal'),on=(id,f)=>{const e=$(id);if(e)e
   if((L.step===5||L.step===6)&&!L.ans[L.step-5]){const i=L.step-5,q=L.q[i];chkWire(q,res=>{L.ans[i]=res;G.chk++;G.qn++;if(res.ok){G.chkOk++;G.qok++;lootRoll(t)}else addMis(t,q,res);snd(res.ok?'ok':'bad');saveG();lsRender()})}
   if(L.step===7){on('lHome',()=>lsExit());on('lAgain',()=>{const s=L.s;lsExit(true);lesson(s,L.allOk?'full':(s.stage>=2?'up':'chk'))})}}
 function lsResult(){const L=LS,t=L.t,s=L.s,ok=L.ans.every(a=>a&&a.ok);L.allOk=ok;
-  if(!L.applied){L.applied=1;if(ok){if(s.stage<2){s.stage=2;L.ev='build'}else if(s.lv<MAXLV){s.lv++;L.ev='up'}}G.unl=Math.max(G.unl,calcUnl());if(L.ev==='build')lootRegion(t.r);saveG()}
+  if(!L.applied){L.applied=1;if(ok){if(s.stage<2){s.stage=2;L.ev='build'}else if(s.lv<MAXLV){s.lv++;L.ev='up'}}G.unl=Math.max(G.unl,calcUnl());saveG()}
   const pr=L.mode==='full'?[2,3,4].filter(i=>!L.miss[i]).length:null,ck=L.ans.filter(a=>a&&a.ok).length;
   const title=L.ev==='build'?'Ғимарат салынды!':L.ev==='up'?'Ғимарат жақсартылды!':ok?'Тамаша, бәрі дұрыс!':s.stage===1?'Қаңқа тұр':'Тағы бір талпыныс';
   const sub=L.ev==='build'?`Екі тапсырманы да көмексіз шығардың. «${t.b}» әлеміңде бой көтерді.`:L.ev==='up'?`Ғимарат деңгейі: ${'★'.repeat(s.lv)}. ${s.lv<MAXLV?'Тағы жақсартуға болады.':'Ең жоғары деңгей!'}`:ok?'Бұл ғимарат ең жоғары деңгейде.':`Ғимарат салу үшін екі тапсырманы да бірінші реттен шығару керек. Қате кеткен есептер «Қателер дәптеріне» түсті.`;
@@ -3356,39 +3683,36 @@ $('bUnt').onclick=()=>{au();practice()};$('bHelp0').onclick=openHelp;$('bBook0')
 $('bHelp').onclick=openHelp;$('bBook').onclick=()=>openBook(false);$('bFit').onclick=()=>{cam.manual=false};
 $('tNext').onclick=()=>{const n=nextSt();if(n){focusOn(n.x,n.y-40,Math.max(cam.s,.8));lesson(n,n.stage===0?'full':'chk')}else openPractice()};
 /* ---------- Олжалар: жоғалған әріптер мен сирек заттар ---------- */
-const WORD='МЕНДЕЛЕЕВ',LOOTQ=[];
+const LOOTQ=[];
 const RARE=[['stone','🪨','Философ тасы','Ортағасыр алхимиктері ол қорғасынды алтынға айналдырады деп сенген. Бүгін білеміз: элементті басқа элементке тек ядролық реакция айналдырады.'],
  ['flask','⚗️','Алтын колба','Ұстаз Ақылдың ең алғашқы колбасы. Ол тұман түскенде жоғалып кеткен еді.'],
  ['pen','🖋️','Менделеевтің қаламы','1869 жылы периодтық кестенің алғашқы нұсқасы осындай қаламмен жазылды. Менделеев әлі ашылмаған элементтерге бос орын қалдырған.'],
  ['medal','🏅','Кюри медалі','Мария Кюри — Нобель сыйлығын әрі физикадан, әрі химиядан алған жалғыз адам. Ол полоний мен радийді ашты.'],
  ['gem','💎','Мөлдір алмаз','Алмаз бен графит — екеуі де таза көміртек. Айырмасы тек кристалдық торында: алмаз — атомдық тордың ең берік түрі.']];
 const RAREI={};RARE.forEach(r=>RAREI[r[0]]=r);
-const lootName=id=>id==='WORD'?'Менделеев кілті (толық сөз)':id[0]==='L'?`«${WORD[+id.slice(1)]}» әрпі · ${RG[+id.slice(1)].n}`:(RAREI[id.slice(2)]||[0,0,id])[2];
-const lootIcon=id=>id==='WORD'?'🗝️':id[0]==='L'?WORD[+id.slice(1)]:(RAREI[id.slice(2)]||[0,'★'])[1];
-function giveLoot(id){if(!G||G.demo)return;G.lt=G.lt||[];G.rare=G.rare||[];
-  if(id[0]==='L'){const r=+id.slice(1);if(G.lt.includes(r))return;G.lt.push(r)}else if(id.startsWith('R:')){const k=id.slice(2);if(G.rare.includes(k))return;G.rare.push(k)}else if(id==='WORD'){if(G.rare.includes('WORD'))return;G.rare.push('WORD')}
-  G.score+=id==='WORD'?20:id[0]==='L'?3:8;const item={id,first:null};LOOTQ.push(item);saveG();
-  if(USER&&!USER.guest&&lsGet(TK))api('/api/progress',{method:'PUT',body:{find:id,save:readSave()||undefined}}).then(d=>{if(d.find)item.first=!!d.find.first;if(d.user){Object.assign(USER,d.user);lsSet(MK,JSON.stringify(USER))}}).catch(()=>{});
-  if(id[0]==='L'&&G.lt.length===WORD.length)giveLoot('WORD')}
-function lootRoll(t){if(!G||G.demo)return;G.lt=G.lt||[];G.rare=G.rare||[];
-  if(!G.lt.includes(t.r)&&R()<.2){giveLoot('L'+t.r);return}
-  const left=RARE.filter(x=>!G.rare.includes(x[0]));if(left.length&&R()<.04)giveLoot('R:'+pk(left)[0])}
-function lootRegion(r){G.lt=G.lt||[];if(!G.lt.includes(r)&&TP.filter(t=>t.r===r).every(t=>stOf(t.id).stage>=2))giveLoot('L'+r)}
-function wordRow(nw){return`<div class="loot" aria-label="Жоғалған әріптер">${[...WORD].map((c,i)=>`<span class="${(G.lt||[]).includes(i)?'on':''} ${nw===i?'new':''}">${(G.lt||[]).includes(i)?c:'?'}</span>`).join('')}</div>`}
+const lootName=id=>id.startsWith('R:')?(RAREI[id.slice(2)]||[0,0,id])[2]:'Бұрынғы олжа';
+const lootIcon=id=>id.startsWith('R:')?(RAREI[id.slice(2)]||[0,'★'])[1]:'★';
+function lootRoll(){
+  if(!G||G.demo)return;
+  G.rare=G.rare||[];
+  const left=RARE.filter(x=>!G.rare.includes(x[0]));
+  if(!left.length||R()>=.04)return;
+  const key=pk(left)[0],id='R:'+key,item={id,first:null};
+  G.rare.push(key);G.score+=8;LOOTQ.push(item);saveG();
+  if(USER&&!USER.guest&&lsGet(TK))api('/api/progress',{method:'PUT',body:{find:id,save:readSave()||undefined}}).then(d=>{if(d.find)item.first=!!d.find.first;if(USER&&d.user&&d.user.id===USER.id){Object.assign(USER,d.user);lsSet(MK,JSON.stringify(USER))}}).catch(()=>{});
+}
 function showLootQ(){if(!LOOTQ.length)return;if(!G||G.demo||modal||CINE||INTRO){setTimeout(showLootQ,900);return}const it=LOOTQ.shift(),id=it.id;snd('level');
-  let body;if(id[0]==='L'){const r=+id.slice(1);body=`<div class="kick sc">Жоғалған әріп · ${(G.lt||[]).length} / ${WORD.length}</div><h2>«${WORD[r]}» әрпін таптың!</h2><p style="text-align:center">«Ұмыт» тұманы ұлы ғалымның есімін әріп-әріпке бөліп, өлкелерге шашып жіберген. Бұл әріп «${esc(RG[r].n)}» өлкесінде жасырынған еді.</p>${wordRow(r)}<p class="hint" style="text-align:center">Әр өлкеде бір әріп бар. Есепті көмексіз дұрыс шығарғанда кейде табылады, ал өлкенің барлық ғимаратын салсаң — міндетті түрде.</p>`}
-  else if(id==='WORD')body=`<div class="kick sc">Аңыздық олжа</div><div class="ic">🗝️</div><h2>МЕНДЕЛЕЕВ</h2><p style="text-align:center">Барлық әріп жиналды! Сен ұлы ғалымның есімін қайта құрастырдың — «Менделеев кілті» сенде. Тұманның ошағы — Ұлы зертхананың есігі енді саған бағынады.</p>${wordRow()}`;
-  else{const x=RAREI[id.slice(2)];body=`<div class="kick sc">Сирек олжа · ${(G.rare||[]).filter(k=>RAREI[k]).length} / ${RARE.length}</div><div class="ic">${x[1]}</div><h2>${esc(x[2])}</h2><p style="text-align:center">${esc(x[3])}</p><p class="hint" style="text-align:center">Мұндай заттар өте сирек түседі — тек есепті көмексіз дұрыс шығарғанда.</p>`}
+  const x=RAREI[id.slice(2)],body=`<div class="kick sc">Сирек олжа · ${(G.rare||[]).filter(k=>RAREI[k]).length} / ${RARE.length}</div><div class="ic">${x[1]}</div><h2>${esc(x[2])}</h2><p style="text-align:center">${esc(x[3])}</p><p class="hint" style="text-align:center">Мұндай заттар өте сирек түседі — тек есепті көмексіз дұрыс шығарғанда.</p>`;
   const fl=()=>it.first===true?'<span class="first">🥇 Бұл олжаны ойында бірінші болып сен таптың!</span>':'';
   showModal(`<div class="lootpop">${body}<div id="lpF">${fl()}</div></div><button class="go sc" id="lpOk">${LOOTQ.length?'Келесі олжа →':'Керемет!'}</button>`,true);
   if(it.first===null)setTimeout(()=>{const e=$('lpF');if(e)e.innerHTML=fl()},1500);
   $('lpOk').onclick=()=>{closeModal();ui();if(LOOTQ.length)setTimeout(showLootQ,300)}}
-function openLoot(){const g=G&&!G.demo,lt=g?G.lt||[]:[],rr=g?G.rare||[]:[],pz=(USER&&USER.prizes)||[];
-  showModal(`<div class="kick sc">Олжалар · ${lt.length+rr.length}</div><h2>Олжалар қоржыны</h2><p style="text-align:center">Әр өлкеде ұлы ғалым есімінің бір әрпі жасырынған. Тоғызын жинасаң — аңыздық «Менделеев кілтін» аласың.</p>${g?wordRow():''}
-   <h3 style="text-align:center;margin:14px 0 0">Сирек заттар</h3><div class="rare">${RARE.map(x=>{const on=rr.includes(x[0]);return`<div class="${on?'':'off'}"><i>${on?x[1]:'?'}</i><b>${on?esc(x[2]):'Әлі табылмаған'}</b>${on?`<small>${esc(x[3])}</small>`:''}</div>`}).join('')}<div class="${rr.includes('WORD')?'':'off'}"><i>${rr.includes('WORD')?'🗝️':'?'}</i><b>Менделеев кілті</b><small>Барлық 9 әріпті жина.</small></div></div>
+function openLoot(){const rr=G&&!G.demo?G.rare||[]:[],pz=USER?.prizes||[];
+  showModal(`<h2>Жасырын сөз</h2><section id="wordHunt" aria-live="polite"></section>
+   <h3 style="text-align:center;margin:14px 0 0">Сирек заттар</h3><div class="rare">${RARE.map(x=>{const on=rr.includes(x[0]);return`<div class="${on?'':'off'}"><i>${on?x[1]:'?'}</i><b>${on?esc(x[2]):'Әлі табылмаған'}</b>${on?`<small>${esc(x[3])}</small>`:''}</div>`}).join('')}</div>
    ${pz.length?`<h3 style="text-align:center;margin:14px 0 0">Сыйлықтарың</h3>${pz.map(p=>`<div class="prz"><b>🎁 ${esc(lootName(p.item))}</b><br>${esc(p.note)}</div>`).join('')}`:''}
-   <p class="hint" style="text-align:center">${USER&&!USER.guest?'Олжа тапқаныңда ұстаз хабарлама алады — бірінші тапқандарға сыйлық беріледі.':'Ойынды Химлабтан ашсаң, олжаларың ұстазға көрінеді және сыйлық алуға болады.'}</p><button class="go sc" id="loX">Жабу</button>`);$('loX').onclick=closeModal}
-function showPrizes(list){if(!list||!list.length)return;const go=()=>{if(modal||INTRO||CINE){setTimeout(go,1200);return}snd('level');
+   <button class="go sc" id="loX">Жабу</button>`);$('loX').onclick=closeModal;showWord()}
+function showPrizes(list){if(!list||!list.length)return;const owner=USER;const go=()=>{if(USER!==owner)return;if(modal||INTRO||CINE){setTimeout(go,1200);return}snd('level');
   showModal(`<div class="lootpop"><div class="kick sc">Ұстаздан</div><div class="ic">🎁</div><h2>Саған сыйлық бар!</h2>${list.map(p=>`<div class="prz"><b>${esc(lootName(p.item))}</b> үшін:<br>${esc(p.note)}</div>`).join('')}</div><button class="go sc" id="pzOk">Рақмет!</button>`,true);
   $('pzOk').onclick=()=>{closeModal();api('/api/progress',{method:'PUT',body:{prizeSeen:true}}).catch(()=>{})}};go()}
 /* ---------- әр бөлімде «Артқа» ---------- */
@@ -3406,7 +3730,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&modal){if(LS)lsExit();else n
 
 /* ================= BUILDING DECOR ================= */
 const DX0=100,DY0=64,DCW=200,DCH=136,DSC=2,DEC={};
-function decorC(r,lv,front){const key=r+'_'+lv+'_'+front;if(DEC[key])return DEC[key];
+function decorC(r,lv,front,frost=false){const key=r+'_'+lv+'_'+front+'_'+frost;if(DEC[key])return DEC[key];
   const c=mkC(DCW*DSC,DCH*DSC),g=c.getContext('2d');g.scale(DSC,DSC);g.translate(DX0,DY0);g.lineJoin='round';g.lineCap='round';
   const col=RG[r].c,rnd=rng(r*97+lv*13+front*5+1),ink='#2b2118';
   const tree=(x,y,s)=>{g.fillStyle='rgba(40,25,10,.18)';g.beginPath();g.ellipse(x+2,y+1,9*s,4*s,0,0,6.283);g.fill();g.fillStyle='#7a5532';g.fillRect(x-1.4*s,y-9*s,2.8*s,9*s);g.strokeStyle=ink;g.lineWidth=.8;g.strokeRect(x-1.4*s,y-9*s,2.8*s,9*s);
@@ -3436,8 +3760,24 @@ function decorC(r,lv,front){const key=r+'_'+lv+'_'+front;if(DEC[key])return DEC[
     g.fillStyle='rgba(225,210,172,.9)';g.beginPath();g.ellipse(0,4,78,42,0,0,6.283);g.fill();g.strokeStyle='rgba(120,95,55,.55)';g.lineWidth=1.1;g.stroke();
     g.strokeStyle='rgba(150,120,75,.35)';g.lineWidth=.7;for(let i=-3;i<=3;i++){g.beginPath();g.moveTo(i*20-16,-30);g.lineTo(i*20+16,38);g.stroke()}
     g.fillStyle='rgba(225,210,172,.95)';g.beginPath();g.moveTo(-9,30);g.lineTo(9,30);g.lineTo(14,62);g.lineTo(-14,62);g.closePath();g.fill();g.strokeStyle='rgba(120,95,55,.5)';g.stroke();
-    tree(-70,-6,1);pine(66,-12,1);lamp(-58,-26);lamp(60,-30);
-    if(lv>=1){tree(-36,-36,.85);pine(30,-40,.9)}
+    if(frost){
+      const snowyPine=(x,y,s)=>{
+        g.save();g.translate(x,y);g.scale(s,s);g.lineJoin='round';
+        g.fillStyle='#734b2f';g.fillRect(-1.4,-7,2.8,7);
+        for(let i=0;i<3;i++){
+          const z=-6-7*i,a=9-i*1.75;
+          g.fillStyle=['#234838','#335444','#436457'][i];g.strokeStyle='#48352a';g.lineWidth=1;
+          g.beginPath();g.moveTo(0,z-15);g.lineTo(a,z);g.lineTo(-a,z);g.closePath();g.fill();g.stroke();
+          g.fillStyle='#eaf1f2';g.beginPath();g.moveTo(-a*.67,z-5);g.lineTo(0,z-16);g.lineTo(a*.68,z-5);
+          g.lineTo(1,z-7);g.lineTo(-1,z-5);g.lineTo(-2,z-7);g.closePath();g.fill();
+        }
+        g.restore();
+      };
+      snowyPine(-71,-6,1.12);snowyPine(-62,-4,.73);snowyPine(66,-12,1);
+      if(lv>=1){snowyPine(-36,-36,.8);snowyPine(30,-40,.77)}
+    }else{tree(-70,-6,1);pine(66,-12,1)}
+    lamp(-58,-26);lamp(60,-30);
+    if(lv>=1&&!frost){tree(-36,-36,.85);pine(30,-40,.9)}
     if(lv>=2)kiosk(84,6);
     if(lv>=3){flag(-24,-40,col);flag(20,-42,'#d9a943')}
   }else{
@@ -3708,32 +4048,48 @@ const API='https://himiya-alemi.rustembekuali.workers.dev';
 const TK='himiyaTok',MK='himiyaMe',CK='himiyaCur';let USER=null,RANK=null,syncT=null,syncing=false;
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 const jget=k=>{try{return JSON.parse(lsGet(k)||'null')}catch(e){return null}};
-async function api(path,opt){opt=opt||{};const h={'Content-Type':'application/json'};const t=lsGet(TK);if(t)h.Authorization='Bearer '+t;
+async function api(path,opt){opt=opt||{};const h={'Content-Type':'application/json'};const t=lsGet(TK);if(opt.guestKey)h.Authorization='Guest '+opt.guestKey;else if(t)h.Authorization='Bearer '+t;
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
   try{const r=await fetch(API+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined,signal:ctl.signal});const d=await r.json().catch(()=>({}));clearTimeout(to);if(!r.ok)throw Object.assign(new Error(d.error||'Қате'),{status:r.status});return d}
   catch(e){clearTimeout(to);if(e.status)throw e;throw Object.assign(new Error('Серверге қосылу мүмкін болмады. Интернетті тексер.'),{status:0})}}
-function setUser(u,guest){USER=Object.assign({},u,{guest:!!guest});SAVEK='himiyaSave:'+(guest?'guest':u.id);UNTK='himiyaUnt:'+(guest?'guest':u.id);if(!guest)lsSet(MK,JSON.stringify(u));lsSet(CK,guest?'guest':u.id);return true}
+function setUser(u,guest){USER=Object.assign({},u,{guest:!!guest,cls:'11'});const owner=guest?guestSuffix(u.fn,u.curator):u.id;
+  SAVEK='himiyaSave:'+owner;UNTK='himiyaUnt:'+owner;
+  if(guest)USER.avatar=jget('himiyaAvatar:'+owner);
+  startHunt();
+  if(!guest)lsSet(MK,JSON.stringify(u));
+  lsSet(CK,guest?'guest':u.id);return true}
 const fullName=u=>(u.fn||'')+(u.ln?' '+u.ln:'');
-const clsTxt=c=>!c?'':c==='Түлек'?'Түлек':c+'-сынып';
-function whoUi(){const w=$('who');if(!USER){w.classList.add('hide');return}w.classList.remove('hide');{const k=JSON.stringify(USER.avatar||null);if($('whoA').dataset.k!==k){$('whoA').innerHTML=avatarSVG(USER.avatar,'head');$('whoA').dataset.k=k}}$('whoN').textContent=fullName(USER);$('who').classList.toggle('staff',USER.role==='admin');$('whoC').textContent=USER.role==='admin'?'Әкімші · кабинетті ашу':USER.guest?'Осы құрылғыда · рейтингке кірмейді':(statusOf(USER).n+(USER.cls?' · '+clsTxt(USER.cls):''));
+const clsTxt=()=>'11-сынып';
+function whoUi(){const w=$('who');if(!USER){w.classList.add('hide');return}w.classList.remove('hide');{const k=JSON.stringify(USER.avatar||null);if($('whoA').dataset.k!==k){$('whoA').innerHTML=avatarSVG(USER.avatar,'head');$('whoA').dataset.k=k}}$('whoN').textContent=fullName(USER);$('who').classList.toggle('staff',USER.role==='admin');$('whoC').textContent=USER.role==='admin'?'Әкімші · кабинетті ашу':('11-сынып · Куратор — '+(USER.curator||'көрсетілмеген'));
   const tb=$('bProf');if(tb){const k=JSON.stringify(USER.avatar||null);if(tb.dataset.k!==k){tb.innerHTML=avatarSVG(USER.avatar,'head');tb.dataset.k=k}}}
 function showAuth(){$('menu').classList.add('hide');$('auth').classList.remove('hide');$('aE1').textContent='';setTimeout(()=>{if(!matchMedia('(pointer:coarse)').matches)$('aN').focus()},50)}
-const GN='himiyaGuestName',guestU=()=>({id:'guest',fn:lsGet(GN)||'Ойыншы',ln:'',cls:'',avatar:jget('himiyaGuestAv')});
+const GN='himiyaGuestName',GC='himiyaGuestCurator',guestU=()=>({id:'guest',fn:lsGet(GN)||'Ойыншы',ln:'',cls:'11',curator:lsGet(GC)||''});
 $('aF1').onsubmit=e=>{e.preventDefault();au();const n=$('aN').value.replace(/\s+/g,' ').trim().slice(0,40);
   if(!n){$('aE1').textContent='Атыңды жаз.';$('aN').focus();return}
-  lsSet(GN,n);setUser(guestU(),true);loginDone(false)};
+  const curator=$('aCur').value.replace(/\s+/g,' ').trim();
+  if(!curator){$('aE1').textContent='Кураторыңның атын жаз.';$('aCur').focus();return}
+  if(!lsGet(GC)&&lsGet(GN)===n){
+    const owner=guestSuffix(n,curator);
+    for(const prefix of ['himiyaSave:','himiyaUnt:']){
+      if(!lsGet(prefix+owner)&&lsGet(prefix+'guest'))lsSet(prefix+owner,lsGet(prefix+'guest'));
+    }
+    if(lsGet('himiyaGuestAv'))lsSet('himiyaAvatar:'+owner,lsGet('himiyaGuestAv'));
+  }
+  lsSet(GN,n);lsSet(GC,curator);setUser({...guestU(),fn:n,curator},true);loginDone()};
 /* Химлабтан келу: сілтеме #juz=<JUZ40 токені>. Токенді сервер JUZ40-та тексереді, біз оны сақтамаймыз. */
 function juzFromUrl(){const m=(location.hash+'&'+location.search).match(/[#?&]juz=([A-Za-z0-9._~+\/=-]{20,3800})/);if(!m)return null;
   try{history.replaceState(null,'',location.pathname)}catch(e){}return decodeURIComponent(m[1])}
-async function juzEnter(tok){const gs=(()=>{try{return localStorage.getItem('himiyaSave:guest')}catch(e){return null}})();
-  try{const d=await api('/api/juz',{method:'POST',body:{token:tok}});lsSet(TK,d.token);RANK=d.rank;setUser(d.user);USER.prizes=d.prizes||[];setTimeout(()=>afterMe(d),600);
-    if(!d.save&&!readSave()&&gs)try{localStorage.setItem(SAVEK,gs)}catch(e){}
+async function juzEnter(tok){
+  const guest=lsGet(CK)==='guest'?guestU():null;
+  const gs=guest&&lsGet('himiyaSave:'+(guest.curator?guestSuffix(guest.fn,guest.curator):'guest'));
+  try{const d=await api('/api/juz',{method:'POST',body:{token:tok}});lsSet(TK,d.token);RANK=d.rank;setUser(d.user);USER.prizes=d.prizes||[];setTimeout(()=>{if(USER?.id===d.user.id)afterMe(d)},600);
+    if(!d.save&&!readSave()&&gs&&[d.user.fn,fullName(d.user)].includes(guest.fn))try{localStorage.setItem(SAVEK,gs)}catch(e){}
     mergeSave(d.save);return d}catch(e){JERR=e.message||'Байланыс болмады.';return null}}
 let JERR='';
 function afterMe(d){showPrizes((d.prizes||[]).filter(p=>!p.seen));if(USER&&USER.role==='admin')adminFinds()}
 const FSK='himiyaFindSeen';
 async function adminFinds(){let d;try{d=await api('/api/staff/finds')}catch(e){return}STAFF.finds=d.finds||[];const seen=+lsGet(FSK)||0,nw=STAFF.finds.filter(f=>f.t>seen);if(!nw.length)return;
-  const go=()=>{if(modal||INTRO||CINE){setTimeout(go,1500);return}snd('level');
+  const go=()=>{if(USER?.role!=='admin')return;if(modal||INTRO||CINE){setTimeout(go,1500);return}snd('level');
     showModal(`<div class="kick sc">Әкімшіге хабарлама</div><h2>Жаңа олжалар: ${nw.length}</h2><div class="flist">${nw.slice(0,6).map(findRow).join('')}</div>${nw.length>6?`<p class="hint" style="text-align:center">Тағы ${nw.length-6} олжа кабинетте.</p>`:''}<div class="row2"><button class="go sc" id="afK">Кабинетті ашу</button><button class="go ghost sc" id="afX">Кейін</button></div>`);
     wireFinds($('modal'));$('afX').onclick=()=>{lsSet(FSK,String(Date.now()));closeModal()};$('afK').onclick=()=>{lsSet(FSK,String(Date.now()));closeModal();openProfile('staff')}};go()}
 function findRow(f){return`<div class="frow" data-u="${esc(f.user)}" data-it="${esc(f.item)}"><span class="fi">${esc(lootIcon(f.item))}</span><div class="fn"><b>${esc(f.name)}</b>${f.first?' <span class="gold">🥇 бірінші</span>':''}<small>${esc(lootName(f.item))}${f.cls?' · '+esc(clsTxt(f.cls)):''} · ${ago(f.t)}</small></div>${f.prize?`<span class="pz">🎁 ${esc(f.prize)}</span>`:'<button type="button" class="fz">Сыйлық беру</button>'}</div>`}
@@ -3744,20 +4100,20 @@ function wireFinds(root){root.querySelectorAll('.frow .fz').forEach(b=>b.onclick
 function mergeSave(srv){const loc=readSave();if(!srv||srv.ver!==3){if(loc)queueSync(true);return}
   const n=d=>d?d.st.filter(x=>x[1]>=2).length*10+d.st.filter(x=>x[1]>=1).length+(d.chk||0)*.01:-1;
   if(n(srv)>=n(loc))try{localStorage.setItem(SAVEK,JSON.stringify(srv))}catch(e){}else queueSync(true)}
-function loginDone(askCls){$('auth').classList.add('hide');toMenu();if(askCls)setTimeout(()=>openProfile('cls'),350)}
-$('bOut').onclick=e=>{e.stopPropagation();saveG();flushSync();if(USER&&!USER.guest)api('/api/logout',{method:'POST'}).catch(()=>{});USER=null;RANK=null;SAVEK='-';UNTK='-';lsSet(TK,null);lsSet(MK,null);lsSet(CK,null);whoUi();clearNews();showAuth()};
+function loginDone(){$('auth').classList.add('hide');toMenu()}
+$('bOut').onclick=e=>{e.stopPropagation();saveG();flushSync();if(USER&&!USER.guest)api('/api/logout',{method:'POST'}).catch(()=>{});USER=null;hunt=null;huntKey='';STAFF.admin=null;STAFF.finds=[];$('aF1').reset();RANK=null;SAVEK='-';UNTK='-';lsSet(TK,null);lsSet(MK,null);lsSet(CK,null);whoUi();clearNews();showAuth()};
 $('who').onclick=()=>{if(USER)openProfile(USER.role==='admin'?'staff':'')};
 function queueSync(now){if(!USER||USER.guest||!lsGet(TK))return;clearTimeout(syncT);syncT=setTimeout(flushSync,now?300:4000)}
-async function flushSync(extra){clearTimeout(syncT);if(!USER||USER.guest||!lsGet(TK)||syncing)return;const s=readSave();if(!s&&!extra)return;syncing=true;
-  try{const d=await api('/api/progress',{method:'PUT',body:Object.assign({save:s||undefined},extra||{})});RANK=d.rank;Object.assign(USER,d.user);lsSet(MK,JSON.stringify(USER));whoUi()}
+async function flushSync(extra){clearTimeout(syncT);if(!USER||USER.guest||!lsGet(TK)||syncing)return;const s=readSave();if(!s&&!extra)return;syncing=true;const player=USER;
+  try{const d=await api('/api/progress',{method:'PUT',body:Object.assign({save:s||undefined},extra||{})});if(USER!==player)return;RANK=d.rank;Object.assign(USER,d.user);lsSet(MK,JSON.stringify(USER));whoUi()}
   catch(e){if(e.status===401){lsSet(TK,null);news('Сессия аяқталды','Прогресс осы құрылғыда сақталды. Ойынды Химлабтан қайта аш.','#b8392b','!')}}
   finally{syncing=false}}
 addEventListener('visibilitychange',()=>{if(document.hidden)flushSync()});
 $('bIntro').onclick=()=>{au();playIntro(()=>toMenu())};$('aIntro').onclick=()=>{au();playIntro(()=>{toMenu();showAuth()})};
-function restoreUser(){const c=lsGet(CK);if(c==='guest'){setUser(guestU(),true);return true}
-  const me=jget(MK);if(me&&lsGet(TK)){setUser(me);api('/api/me').then(d=>{RANK=d.rank;Object.assign(USER,d.user);USER.prizes=d.prizes||[];afterMe(d);lsSet(MK,JSON.stringify(USER));mergeSave(d.save);whoUi();if(!G||G.demo)menuInfo()}).catch(e=>{if(e.status===401){lsSet(TK,null)}});return true}return false}
-async function boot(){const jt=juzFromUrl();let jd=null;if(jt)jd=await juzEnter(jt);if(!jd)restoreUser();toMenu();if(jd&&!jd.user.cls)setTimeout(()=>openProfile('cls'),350);if(JERR&&USER)setTimeout(()=>{showModal(`<div class="kick sc">Химлаб</div><h2>Химлабтан кіру сәтсіз</h2><p style="text-align:center">${esc(JERR)} Әзірге осы құрылғыдағы прогресіңмен ойнай бер.</p><button class="go sc" id="jOk">Түсіндім</button>`);$('jOk').onclick=closeModal},400);
-  const after=()=>{if(!USER){showAuth();if(JERR)$('aE1').textContent=JERR+' Атыңды жазып ойнай бер.'}};if(!lsGet('himiyaIntro'))playIntro(()=>{toMenu();after()});else after()}
+function restoreUser(){const c=lsGet(CK);if(c==='guest'){if(!lsGet(GC)){$('aN').value=lsGet(GN)||'';return false}setUser(guestU(),true);return true}
+  const me=jget(MK);if(me&&lsGet(TK)){setUser(me);const player=USER;api('/api/me').then(d=>{if(USER!==player)return;RANK=d.rank;Object.assign(USER,d.user);USER.prizes=d.prizes||[];afterMe(d);lsSet(MK,JSON.stringify(USER));mergeSave(d.save);whoUi();if(!G||G.demo)menuInfo()}).catch(e=>{if(e.status===401){lsSet(TK,null)}});return true}return false}
+async function boot(){const jt=juzFromUrl();let jd=null;if(jt)jd=await juzEnter(jt);if(!jd)restoreUser();toMenu();if(JERR&&USER)setTimeout(()=>{showModal(`<div class="kick sc">Химлаб</div><h2>Химлабтан кіру сәтсіз</h2><p style="text-align:center">${esc(JERR)} Әзірге осы құрылғыдағы прогресіңмен ойнай бер.</p><button class="go sc" id="jOk">Түсіндім</button>`);$('jOk').onclick=closeModal},400);
+  const after=()=>{if(!USER){showAuth();if(JERR)$('aE1').textContent=JERR+' Аты-жөнің мен кураторыңды жазып ойнай бер.'}};if(!lsGet('himiyaIntro'))playIntro(()=>{toMenu();after()});else after()}
 
 /* ================= STATUSES & BADGES ================= */
 const STATUS=[[0,'Жас зерттеуші','#7d8f6a'],[3,'Лаборант','#2f8a6a'],[8,'Химик','#2a56b0'],[15,'Аға химик','#7b4fa0'],[24,'Профессор','#b8392b'],[36,'Әлем сақтаушысы','#c79a12']];
@@ -3835,7 +4191,7 @@ function avatarSVG(a,mode){a=Object.assign({},AVD,a||{});const id='w'+(++avN),hd
 /* ================= PROFILE & RATING ================= */
 const AUTHOR={name:'Рустембек Уали Мұратұлы',photo:'img/author.jpg',rows:[['🎓','Түлек','JUZ40 EDUCATION-ның 2025 жылғы БИОХИМ комбинациясы бойынша түлегі'],['🧪','Куратор','SMART ХИМ-21 поток кураторы'],['🏛️','Оқу орны','Астана қ., Т. Шарманов атындағы Қазақ ұлттық медицина университетінің студенті'],['📚','Мамандық','Стоматология']],
   insta:'ualirustembek',wa:'87773446005'};
-let PTAB='me',RSCOPE='all',RCACHE={};
+let PTAB='me',RCACHE={};
 function openProfile(focus){if(!USER)return;closePanels();if(typeof hideTip==='function')hideTip();PTAB=focus==='rating'||focus==='staff'?focus:'me';renderProfile(focus);if(!USER.guest)flushSync()}
 function authorCard(){return`<section class="author"><div class="ah"><img src="${AUTHOR.photo}" alt="${esc(AUTHOR.name)}" loading="lazy"><div><small class="sc">Ойын авторы</small><h3>${esc(AUTHOR.name)}</h3></div></div>
   <ul>${AUTHOR.rows.map(r=>`<li><span>${r[0]}</span><div><small>${esc(r[1])}</small><b>${esc(r[2])}</b></div></li>`).join('')}</ul>
@@ -3846,10 +4202,10 @@ function renderProfile(focus){const s=myStats();s.st9=TP.filter(t=>t.r===8).some
   const tabs=`<div class="ptabs ${stf?'t3':''}"><button class="sc ${PTAB==='me'?'on':''}" data-p="me">Профиль</button><button class="sc ${PTAB==='rating'?'on':''}" data-p="rating">Рейтинг</button>${stf?`<button class="sc stab ${PTAB==='staff'?'on':''}" data-p="staff">${staffName()} кабинеті</button>`:''}</div>`;
   let body='';
   if(PTAB==='me'){
-    const rk=RANK&&!g?`<div class="rk"><div><small>Жалпы рейтинг</small><b>#${RANK.all}</b><span>${RANK.total} оқушы</span></div><div><small>Сыныбымда</small><b>${RANK.cls?'#'+RANK.cls:'—'}</b><span>${RANK.cls?RANK.clsTot+' оқушы':'сыныпты таңда'}</span></div><div><small>Ұпай</small><b>${USER.score||0}</b><span>рейтинг ұпайы</span></div></div>`:
+    const rk=RANK&&!g?`<div class="rk"><div><small>Жалпы рейтинг</small><b>#${RANK.all}</b><span>${RANK.total} оқушы</span></div><div><small>Сынып</small><b>11</b><span>ҰБТ</span></div><div><small>Ұпай</small><b>${USER.score||0}</b><span>рейтинг ұпайы</span></div></div>`:
       g?`<p class="hint">Бұл прогресс тек осы құрылғыда сақталады, сондықтан рейтингке кірмейді. Ойынды Химлабтан ашсаң, нәтижең ортақ рейтингке түседі.</p>`:`<p class="hint">Рейтинг серверден жүктелуде…</p>`;
     body=`<div class="phero" style="--sc:${st.c}"><div class="pav">${avatarSVG(USER.avatar)}<button class="go sc" id="pEdit">Кейіпкерді өзгерту</button></div>
-      <div class="pinfo"><h2>${esc(fullName(USER))}</h2><div class="pcls">${g?'Осы құрылғыда ойнап жүрсің':`<label>Сынып: <select id="pCls"><option value="">таңда</option>${['7','8','9','10','11','Түлек'].map(c=>`<option ${USER.cls===c?'selected':''}>${c}</option>`).join('')}</select></label>`}</div>
+      <div class="pinfo"><h2>${esc(fullName(USER))}</h2><div class="pcls">${stf?'Әкімші':'11-сынып · Куратор — '+esc(USER.curator||'көрсетілмеген')}</div>
       <div class="ribbon"><span class="rseal">${st.i+1}</span><div><small>Статус</small><b>${st.n}</b></div></div>
       <div class="pbar"><i style="width:${Math.round(st.p*100)}%"></i></div><p class="pnext">${st.next?`Келесі статус «${st.next[1]}» — ${st.next[0]} ғимаратта (қазір ${s.built})`:'Ең жоғары статус!'}</p>
       <div class="pstats"><div><b>${s.built}/${TP.length}</b><small>ғимарат</small></div><div><b>${s.stars}</b><small>жұлдыз</small></div><div><b>${s.chk?s.acc+'%':'—'}</b><small>дәлдік</small></div><div><b>${s.found}</b><small>ғажайып</small></div></div></div></div>
@@ -3858,20 +4214,19 @@ function renderProfile(focus){const s=myStats();s.st9=TP.filter(t=>t.r===8).some
       <div id="avEd"></div>${authorCard()}`;
   }else if(PTAB==='staff'){body='<div id="stf"></div>';
   }else{
-    body=`<div class="rscope"><button class="${RSCOPE==='all'?'on':''}" data-s="all">Жалпы</button><button class="${RSCOPE==='cls'?'on':''}" data-s="cls" ${USER.cls?'':'disabled'}>${USER.cls?clsTxt(USER.cls):'Менің сыныбым'}</button></div><div id="rList" class="rlist2"><p class="hint">Жүктелуде…</p></div>${authorCard()}`;
+    body=`<div class="kick sc">11-сынып · жалпы рейтинг</div><div id="rList" class="rlist2"><p class="hint">Жүктелуде…</p></div>${authorCard()}`;
   }
   showModal(`<div class="phead"><div class="kick sc">Химия әлемі</div><button class="x" id="pX" aria-label="Жабу">×</button></div>${tabs}<div class="pbody">${body}</div>`,false,'prof');
   $('pX').onclick=closeModal;$('modal').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{PTAB=b.dataset.p;renderProfile()});
-  if(PTAB==='me'){$('pEdit').onclick=()=>editAvatar();const c=$('pCls');if(c)c.onchange=()=>{USER.cls=c.value;lsSet(MK,JSON.stringify(USER));flushSync({cls:c.value}).then(()=>{if(PTAB==='me'&&modal)renderProfile()});whoUi()};
-    if(focus==='cls'&&c){c.focus();news('Сыныбыңды таңда','Профильде сыныбыңды көрсетсең, сыныптастарыңмен рейтингте жарысасың.','#2c5649','★')}}
+  if(PTAB==='me')$('pEdit').onclick=()=>editAvatar();
   else if(PTAB==='staff')renderStaff();
-  else{$('modal').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{RSCOPE=b.dataset.s;renderProfile()});loadRating()}}
-async function loadRating(){const key=RSCOPE==='cls'?USER.cls:'',el=$('rList');if(!el)return;
+  else loadRating()}
+async function loadRating(){const key='',el=$('rList');if(!el)return;
   const draw=d=>{if(!$('rList'))return;const meId=USER.id;let rows=d.list.map((u,i)=>rrow(u,i+1,u.id===meId)).join('');
-    if(d.me&&!d.list.some(u=>u.id===meId)&&!USER.guest)rows+=`<div class="rsep">…</div>`+rrow(Object.assign({},USER,{built:myStats().built}),RSCOPE==='cls'?d.me.rank.cls:d.me.rank.all,true);
+    if(d.me&&!d.list.some(u=>u.id===meId)&&!USER.guest)rows+=`<div class="rsep">…</div>`+rrow(Object.assign({},USER,{built:myStats().built}),d.me.rank.all,true);
     $('rList').innerHTML=rows||'<p class="hint">Әзірге ешкім жоқ. Бірінші болып ғимарат сал!</p>'};
   if(RCACHE[key])draw(RCACHE[key]);
-  try{const d=await api('/api/rating'+(key?'?cls='+encodeURIComponent(key):''));RCACHE[key]=d;if(d.me)RANK=d.me.rank;draw(d)}catch(e){if(!RCACHE[key]&&$('rList'))$('rList').innerHTML=`<p class="hint">${esc(e.message)}</p>`}}
+  try{const d=await api('/api/rating');RCACHE[key]=d;if(d.me)RANK=d.me.rank;draw(d)}catch(e){if(!RCACHE[key]&&$('rList'))$('rList').innerHTML=`<p class="hint">${esc(e.message)}</p>`}}
 function rrow(u,n,me){const st=STATUS.reduce((a,x)=>u.built>=x[0]?x:a,STATUS[0]),md=n<=3?['🥇','🥈','🥉'][n-1]:'';
   return`<div class="rr ${me?'me':''}"><span class="rn">${md||n}</span><span class="ra">${avatarSVG(u.avatar,'head')}</span><div class="rt"><b>${esc(fullName(u))}${me?' (сен)':''}</b><small style="color:${st[2]}">${st[1]}${u.cls?' · '+clsTxt(u.cls):''}</small></div><div class="rv"><b>${u.score||0}</b><small>${u.built}/36 · ${u.stars}★</small></div></div>`}
 function editAvatar(){const a=Object.assign({},AVD,USER.avatar||{}),box=$('avEd');if(!box)return;
@@ -3880,39 +4235,64 @@ function editAvatar(){const a=Object.assign({},AVD,USER.avatar||{}),box=$('avEd'
   const draw=()=>{box.innerHTML=`<div class="aved"><div class="avprev">${avatarSVG(a)}</div><div class="avopts">${ch('hair',AV.hair,'Шаш үлгісі')}${sw('hc',AV.hc)}${sw('skin',AV.skin)}${sw('eyes',AV.eyes)}${ch('top',AV.top,'Киім')}${sw('tc',AV.tc)}${sw('pants',AV.pants)}${ch('acc',AV.acc,'Аксессуар')}
     <div class="row2"><button class="go sc" id="avNo">Бас тарту</button><button class="go sc" id="avOk">Сақтау</button></div></div></div>`;
     box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{a[b.dataset.k]=b.dataset.v;draw()});
-    $('avNo').onclick=()=>{box.innerHTML=''};$('avOk').onclick=()=>{USER.avatar=a;if(USER.guest)lsSet('himiyaGuestAv',JSON.stringify(a));else{lsSet(MK,JSON.stringify(USER));flushSync({avatar:a})}whoUi();renderProfile()}};
+    $('avNo').onclick=()=>{box.innerHTML=''};$('avOk').onclick=()=>{USER.avatar=a;if(USER.guest)lsSet('himiyaAvatar:'+guestSuffix(USER.fn,USER.curator),JSON.stringify(a));else{lsSet(MK,JSON.stringify(USER));flushSync({avatar:a})}whoUi();renderProfile()}};
   draw();box.scrollIntoView({behavior:'smooth',block:'start'})}
 
 {const _rp=renderProfile;renderProfile=function(...a){_rp.apply(this,a);addBack()}}openProfile=navWrap(openProfile);
 $('bProf').onclick=()=>{au();openProfile()};
 
 /* ================= ADMIN CABINET: every student at a glance ================= */
-let STAFF={admin:null,aq:'',af:'all',acls:'',asort:'seen'};
+function curatorEditor(u){
+  if(u.fromProfile)return `<small>Кураторы — ${esc(u.curator)} · Химлаб</small>`;
+  return `<details class="curatorEdit"><summary>${u.curator?'Кураторы — '+esc(u.curator)+' ✎':'+ Кураторды қосу'}</summary>
+    <form data-curator="${esc(u.id)}"><input aria-label="Куратордың аты" placeholder="Куратордың аты" maxlength="80" required value="${esc(u.curator||'')}">
+    <button type="submit">Сақтау</button><small role="alert"></small></form></details>`;
+}
+function wireCurators(root){
+  root.querySelectorAll('[data-curator]').forEach(form=>form.onsubmit=async e=>{
+    e.preventDefault();
+    const user=form.dataset.curator,btn=form.querySelector('button'),field=form.querySelector('input');
+    const student=STAFF.admin.users.find(u=>u.id===user);
+    btn.disabled=true;
+    try{
+      const d=await api('/api/staff/curator',{method:'POST',body:{user,curator:field.value}});
+      student.curator=d.curator;
+      form.parentElement.outerHTML=curatorEditor(student);
+      wireCurators(root);
+    }catch(err){form.querySelector('small').textContent=err.message;btn.disabled=false}
+  });
+}
+function winnerBoard(list=[]){
+  return `<details class="fbox" open><summary class="sc">Жасырын сөз · ${list.length} / 5 жеңімпаз</summary>
+    ${list.map(w=>`<div class="winEntry"><b>${w.place}. ${esc(w.name)} ${w.guest?'· Қонақ':''}</b>
+      <span>${esc(w.curator||'Куратор көрсетілмеген')} · ${ago(w.finished)}</span><code>${esc(w.code)}</code></div>`).join('')||'<p class="hint">Сөзді толық жинаған оқушылар осында көрінеді.</p>'}</details>`;
+}
+
+let STAFF={admin:null,aq:'',af:'all',asort:'seen'};
 const ago=t=>{if(!t)return'—';const m=Math.round((Date.now()-t)/6e4);if(m<2)return'жаңа ғана';if(m<60)return m+' мин бұрын';const h=Math.round(m/60);if(h<24)return h+' сағ бұрын';const d=Math.round(h/24);return d<30?d+' күн бұрын':new Date(t).toLocaleDateString('kk-KZ')};
 const staffName=()=>'Әкімші';
 function renderStaff(){const el=$('stf');if(!el)return;el.innerHTML='<div id="stfB"></div>';if(!STAFF.admin)return loadAdmin();drawAll()}
 async function loadAdmin(){const b=$('stfB');if(b)b.innerHTML='<p class="hint">Жүктелуде…</p>';try{const[a,f]=await Promise.all([api('/api/staff/admin'),api('/api/staff/finds').catch(()=>({finds:[]}))]);STAFF.admin=a;STAFF.finds=f.finds||[];STAFF.at=Date.now();lsSet(FSK,String(Date.now()))}catch(e){if(b)b.innerHTML=`<p class="hint">${esc(e.message)}</p>`;return}drawAll()}
 function drawAll(){const b=$('stfB');if(!b)return;const A=STAFF.admin,T=A.totals,now=Date.now(),q=STAFF.aq.trim().toLowerCase();
   const F={all:()=>1,day:u=>now-u.seen<864e5,week:u=>now-u.seen<7*864e5,lost:u=>now-u.seen>=7*864e5,zero:u=>!u.built};
-  let L=A.users.filter(u=>u.role!=='admin'&&F[STAFF.af](u)&&(!STAFF.acls||u.cls===STAFF.acls)&&(!q||u.name.toLowerCase().includes(q)));
+  let L=A.users.filter(u=>u.role!=='admin'&&F[STAFF.af](u)&&(!q||(u.name+' '+(u.curator||'')).toLowerCase().includes(q)));
   const S={seen:(a,b)=>b.seen-a.seen,score:(a,b)=>b.score-a.score,built:(a,b)=>b.built-a.built||b.score-a.score,name:(a,b)=>a.name.localeCompare(b.name,'kk'),fresh:(a,b)=>b.created-a.created};L.sort(S[STAFF.asort]);
-  const lost=A.users.filter(u=>u.role!=='admin'&&now-u.seen>=7*864e5).length,cls=[...new Set(A.users.map(u=>u.cls).filter(Boolean))].sort();
+  const lost=A.users.filter(u=>u.role!=='admin'&&now-u.seen>=7*864e5).length;
   const chip=(k,n)=>`<button data-af="${k}" class="${STAFF.af===k?'on':''}">${n}</button>`;
   const FD=STAFF.finds||[];
-  b.innerHTML=`<details class="fbox" ${FD.length?'open':''}><summary class="sc">Олжалар мен сыйлықтар · ${FD.length}</summary>${FD.length?`<div class="flist">${FD.slice(0,60).map(findRow).join('')}</div>`:'<p class="hint">Әзірге ешкім олжа таппады. Оқушы жоғалған әріпті не сирек затты тапқанда, ол осында шығады.</p>'}</details><div class="kpi"><div><b>${T.users}</b><small>барлық оқушы</small></div><div class="g"><b>${T.day}</b><small>бүгін кірді</small></div><div><b>${T.week}</b><small>7 күнде</small></div><div class="r"><b>${lost}</b><small>7+ күн жоқ</small></div><div><b>${T.fresh}</b><small>жаңа (7 күн)</small></div></div>${adminCharts(A.users.filter(u=>u.role!=='admin'),now)}
+  b.innerHTML=`${winnerBoard(A.winners)}<details class="fbox" ${FD.length?'open':''}><summary class="sc">Олжалар мен сыйлықтар · ${FD.length}</summary>${FD.length?`<div class="flist">${FD.slice(0,60).map(findRow).join('')}</div>`:'<p class="hint">Әзірге ешкім олжа таппады. Оқушы сирек затты тапқанда, ол осында шығады.</p>'}</details><div class="kpi"><div><b>${T.users}</b><small>барлық оқушы</small></div><div class="g"><b>${T.day}</b><small>бүгін кірді</small></div><div><b>${T.week}</b><small>7 күнде</small></div><div class="r"><b>${lost}</b><small>7+ күн жоқ</small></div><div><b>${T.fresh}</b><small>жаңа (7 күн)</small></div></div>${adminCharts(A.users.filter(u=>u.role!=='admin'),now)}
    <div class="gchips">${chip('all','Бәрі')}${chip('day','Бүгін белсенді')}${chip('week','7 күнде')}${chip('lost','7+ күн кірмеген')}${chip('zero','Ғимарат салмаған')}</div>
-   <div class="stools"><input id="saQ" type="search" placeholder="Аты бойынша іздеу" value="${esc(STAFF.aq)}">
-    <select id="saC"><option value="">Барлық сынып</option>${cls.map(c=>`<option value="${esc(c)}" ${STAFF.acls===c?'selected':''}>${esc(clsTxt(c))}</option>`).join('')}</select>
+   <div class="stools"><input id="saQ" type="search" placeholder="Аты немесе кураторы бойынша іздеу" value="${esc(STAFF.aq)}">
     <select id="saS">${[['seen','Соңғы кіру'],['score','Ұпай'],['built','Ғимарат'],['fresh','Жаңа тіркелгендер'],['name','Аты (А–Я)']].map(([k,n])=>`<option value="${k}" ${STAFF.asort===k?'selected':''}>${n}</option>`).join('')}</select>
     <button class="chp" id="saCsv">CSV ↓</button><button class="chp" id="saRe" title="Жаңарту">↻</button></div>
    <p class="hint" style="margin:0 0 8px">Көрсетілді: ${L.length} оқушы · тізім ${ago(STAFF.at)} жаңартылды</p>
-   <div class="slist">${L.map(u=>{const off=now-u.seen>=7*864e5;return`<div class="sr ${off?'out':'in'}"><span class="ra">${avatarSVG(u.avatar,'head')}</span><div class="rt"><b>${esc(u.name)}</b><small>${u.cls?esc(clsTxt(u.cls))+' · ':''}${u.logins||1} рет кірді · тіркелді ${ago(u.created)}</small></div><span class="pill">${ago(u.seen)}</span><div class="rv"><b>${u.built}/36</b><small>${u.acc?u.acc+'% · ':''}${u.score} ұпай</small></div><div class="bb"><i style="width:${Math.round(u.built/36*100)}%"></i></div></div>`}).join('')||'<p class="hint">Ешкім табылмады.</p>'}</div>`;
-  wireFinds(b);b.querySelectorAll('[data-af]').forEach(x=>x.onclick=()=>{STAFF.af=x.dataset.af;drawAll()});
+   <div class="slist">${L.map(u=>{const off=now-u.seen>=7*864e5;return`<div class="sr ${off?'out':'in'}"><span class="ra">${avatarSVG(u.avatar,'head')}</span><div class="rt"><b>${esc(u.name)}</b><small>${u.cls?esc(clsTxt(u.cls))+' · ':''}${u.logins||1} рет кірді · тіркелді ${ago(u.created)}</small>${curatorEditor(u)}</div><span class="pill">${ago(u.seen)}</span><div class="rv"><b>${u.built}/36</b><small>${u.acc?u.acc+'% · ':''}${u.score} ұпай</small></div><div class="bb"><i style="width:${Math.round(u.built/36*100)}%"></i></div></div>`}).join('')||'<p class="hint">Ешкім табылмады.</p>'}</div>`;
+  wireCurators(b);wireFinds(b);b.querySelectorAll('[data-af]').forEach(x=>x.onclick=()=>{STAFF.af=x.dataset.af;drawAll()});
   const qi=$('saQ');qi.oninput=()=>{STAFF.aq=qi.value;const p=qi.selectionStart;drawAll();const n=$('saQ');n.focus();try{n.setSelectionRange(p,p)}catch(e){}};
-  $('saC').onchange=e=>{STAFF.acls=e.target.value;drawAll()};$('saS').onchange=e=>{STAFF.asort=e.target.value;drawAll()};
+  $('saS').onchange=e=>{STAFF.asort=e.target.value;drawAll()};
   $('saRe').onclick=()=>{STAFF.admin=null;loadAdmin()};
-  $('saCsv').onclick=()=>csv(['Аты-жөні','Сынып','Кіру саны','Тіркелген','Соңғы кіру','Ғимарат','Жұлдыз','Дәлдік %','Ұпай'],L.map(u=>[u.name,u.cls,u.logins,new Date(u.created).toLocaleString('kk-KZ'),new Date(u.seen).toLocaleString('kk-KZ'),u.built,u.stars,u.acc,u.score]),'himiya-oqushylar.csv')}
-function csv(head,rows,name){const q=v=>{v=v==null?'':String(v);return/[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  $('saCsv').onclick=()=>csv(['Аты-жөні','Сынып','Куратор','Кіру саны','Тіркелген','Соңғы кіру','Ғимарат','Жұлдыз','Дәлдік %','Ұпай'],L.map(u=>[u.name,'11',u.curator,u.logins,new Date(u.created).toLocaleString('kk-KZ'),new Date(u.seen).toLocaleString('kk-KZ'),u.built,u.stars,u.acc,u.score]),'himiya-oqushylar.csv')}
+function csv(head,rows,name){const q=v=>{v=v==null?'':String(v);if(/^\s*[=+@-]/.test(v))v="'"+v;return/[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const blob=new Blob(['﻿'+[head,...rows].map(r=>r.map(q).join(';')).join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 
 /* camera: critically damped spring (no jerky start, no overshoot); zoom eases in log space */
@@ -3926,7 +4306,7 @@ let last=performance.now(),uiT=0,looping=false;
 function frame(ts){if(!document.hidden&&(!INTRO||SW>=700||ts-last>=30))step(ts);requestAnimationFrame(frame)}
 setInterval(()=>{const now=performance.now();if(!document.hidden&&looping&&now-last>140)step(now)},70);
 function step(ts){looping=true;const elapsed=Math.max(0,(ts-last)/1000),dt=Math.min(.05,elapsed);last=ts;CLK+=dt;DT=dt;
-  if(G){simW(dt);G.stations.forEach(s=>{if(s.hold)return;if(s.born<1)s.born=Math.min(1,s.born+dt*1.1);if(s.stage>=2&&s.rv<1)s.rv=Math.min(1,s.rv+dt*.6);if(s.pop>0)s.pop=Math.max(0,s.pop-dt*1.4)});
+  if(G){advanceWeather(dt);simW(dt);G.stations.forEach(s=>{if(s.hold)return;if(s.born<1)s.born=Math.min(1,s.born+dt*1.1);if(s.stage>=2&&s.rv<1)s.rv=Math.min(1,s.rv+dt*.6);if(s.pop>0)s.pop=Math.max(0,s.pop-dt*1.4)});
     if(INTRO)introStep(dt);if(CINE)cineStep(dt);if(!cam.manual&&!G.demo)fitCam(false);if(G.demo&&!INTRO){fitCam(false);if(!RM){cam.tx+=Math.sin(CLK*.07)*SW*.035/cam.ts;cam.ty+=Math.sin(CLK*.053+1)*SH*.03/cam.ts;cam.ts*=1+.025*Math.sin(CLK*.06)}}
     if(opening)advanceUnroll(elapsed);else camSpring(dt);
     toasts.forEach(t=>t.life-=dt);toasts=toasts.filter(t=>t.life>0);mols.forEach(m=>m.life-=dt);mols=mols.filter(m=>m.life>0);waves.forEach(w=>w.t+=dt);waves=waves.filter(w=>w.t<1.4);
@@ -3937,7 +4317,7 @@ function step(ts){looping=true;const elapsed=Math.max(0,(ts-last)/1000),dt=Math.
 addEventListener('resize',resize);resize();
 window.claude?.hot?.snapshot?.(()=>G&&!G.demo?{S:saveObj()}:{});
 function start(data){
-  const go=()=>{buildSprites();if(data&&data.S&&data.S.ver===3&&restoreUser()){loadFrom(data.S);G.unl0=G.unl;enterGame()}else boot();requestAnimationFrame(frame)};
+  const go=()=>{initWeather();buildSprites();if(data&&data.S&&data.S.ver===3&&restoreUser()){loadFrom(data.S);G.unl0=G.unl;enterGame()}else boot();requestAnimationFrame(frame)};
   const fl=document.fonts?Promise.race([Promise.all([document.fonts.load('700 20px Alegreya'),document.fonts.load('italic 20px Alegreya'),document.fonts.load('700 20px "Alegreya SC"'),document.fonts.load('800 20px Alegreya')]),new Promise(r=>setTimeout(r,1800))]):Promise.resolve();
   fl.then(go,go)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

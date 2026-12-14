@@ -137,6 +137,8 @@ async function privateUser(db, u) {
 const OBJECTS = ['geyser','diamond','lab','storm','salt','crater','barge','aurora','fum','balloon'];
 const LETTERS = Array.from('ЭЛЕКТРОЛИТ');
 const PLACES = 5;
+// Әр келесі әріп өтілген сабақ санына байланысты ашылады: 1-әріп 3 сабақтан, 10-әріп 30 сабақтан кейін.
+const LESSONS_PER_LETTER = 3;
 async function wordHunt(req, env) {
   const body = await req.json().catch(() => null);
   const id = body?.object;
@@ -156,9 +158,12 @@ async function wordHunt(req, env) {
     player = me.id;
   }
   const db = env.DB, batch = [];
+  const allowed = Math.min(OBJECTS.length, Math.floor(statsFrom(body?.save).built / LESSONS_PER_LETTER));
   if (id !== undefined) {
     // D1 serializes the transaction. No client save, rank, clock or previous loot can grant a place.
-    batch.push(db.prepare('INSERT OR IGNORE INTO word_letters(player, object_id) VALUES (?,?)').bind(player, id),
+    // The letter is stored only while the player still has an unlocked slot, so parallel requests cannot exceed it.
+    batch.push(db.prepare(`INSERT OR IGNORE INTO word_letters(player, object_id)
+        SELECT ?,? WHERE (SELECT COUNT(*) FROM word_letters WHERE player=?) < ?`).bind(player, id, player, allowed),
       db.prepare(`INSERT INTO word_finishes(player, finished, code, guest_name, guest_curator)
         SELECT ?,?,?,?,? WHERE (SELECT COUNT(*) FROM word_letters WHERE player=?)=?
         ON CONFLICT(player) DO NOTHING`).bind(player, Date.now(), rnd(6).toUpperCase(), name, curator, player, OBJECTS.length));
@@ -168,9 +173,13 @@ async function wordHunt(req, env) {
   const [found, finish] = (await db.batch(batch)).slice(-2);
   const row = finish.results[0], won = !!row && row.place <= PLACES;
   const seen = new Set(found.results.map(r => r.object_id));
+  if (id !== undefined && !seen.has(id)) {
+    const need = (seen.size + 1) * LESSONS_PER_LETTER;
+    return json(req, 403, { error: `Келесі әріп ${need} сабақ өткенде ашылады.`, locked: true, need, allowed });
+  }
   return json(req, 200, {
     tiles: OBJECTS.map((object, i) => seen.has(object) ? { object, letter: LETTERS[i] } : null),
-    complete: !!row, won, ...(won ? { place: row.place, code: row.code } : {}),
+    complete: !!row, won, allowed, per: LESSONS_PER_LETTER, ...(won ? { place: row.place, code: row.code } : {}),
   });
 }
 

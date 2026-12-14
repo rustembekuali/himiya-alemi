@@ -68,7 +68,20 @@ test('Private curator, grade, mixed guest/student first five and repeat attempts
   await request('hunt',a.auth,{object:'unknown'},400);
   const guests = Array.from({length:5},(_,i)=>'Guest '+String(i).repeat(64));
   await request('hunt',guests[0],{},400);
-  const play = (auth,object) => request('hunt',auth,{object,name:'Қонақ',curator:'Самал',place:1,won:true});
+  const saveWith = built => ({ver:3,st:Array.from({length:built},()=>[0,2,0])});
+  // Әріптер сабақ санымен ашылады: 3 сабақ — 1 әріп.
+  const slow = 'Guest '+'f'.repeat(64);
+  const tryLetter = (object,built,status) => request('hunt',slow,{object,name:'Баяу',curator:'Самал',save:saveWith(built)},status);
+  assert.equal((await tryLetter(objects[0],2,403)).need,3);
+  assert.equal((await tryLetter(objects[0],3)).tiles.filter(Boolean).length,1);
+  assert.equal((await tryLetter(objects[0],3)).tiles.filter(Boolean).length,1);
+  const blocked = await tryLetter(objects[1],5,403);
+  assert.equal(blocked.need,6);
+  assert.equal((await request('hunt',slow,{object:objects[1],name:'Баяу',curator:'Самал',save:{ver:3,st:Array(40).fill([0,1,3])}},403)).allowed,0);
+  const raced = await Promise.all(objects.slice(1).map(o=>request('hunt',slow,{object:o,name:'Баяу',curator:'Самал',save:saveWith(6)}).catch(()=>null)));
+  assert.equal((await tryLetter(undefined,6)).tiles.filter(Boolean).length,2);
+  assert.equal(raced.filter(r=>r).length,1);
+  const play = (auth,object) => request('hunt',auth,{object,name:'Қонақ',curator:'Самал',place:1,won:true,save:saveWith(30)});
   const players = [a.auth,guests[0],b.auth,...guests.slice(1)];
   for(const p of players) {
     assert.ok((await play(p)).tiles.every(x=>x===null));

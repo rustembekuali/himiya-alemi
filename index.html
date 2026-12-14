@@ -1497,7 +1497,7 @@ TP.forEach(t=>{const h=HARD[t.id];if(!h)return;const g=t.gen;t.gen=function(){re
 const T={};TP.forEach(t=>{T[t.id]={sym:t.id,n:t.b,c:RG[t.r].c,t:'#fff',k:t.k,pile:t.pile,roof:t.roof}});
 const STG=['Іргетас','Қаңқа','Ғимарат','Жақсарту'];
 const STGD=['Бос алаң. Сабақты бастасаң, құрылыс басталады.','Сабақ өтілді. Екі есепті көмексіз шығарсаң, ғимарат салынады.','Ғимарат салынды! Тексеруді қайта тапсырып, жақсарта аласың.','Ғимарат жақсартылды.'];
-const HINTS=['Жыпылықтаған «Сабақ» белгісін бас — келесі тақырып сені күтіп тұр.','Жарқыраған он нысанда бір-бір әріп бар. «Құпия» батырмасын басып, сөзді жина.','Сол жақ жоғарыдағы дөңгелек белгіні басып, ауа райын таңда.','Ғимаратты бас: сабақты қайталауға, тексеруді қайта тапсыруға болады.','Аралдағы 2 сабақты өтсең, келесі өлке ашылады.','Қате шықса — қорықпа. Ол «Қателер дәптеріне» түседі, кейін қайта шығарасың.','Әр ғимарат 3 рет жақсарады: тексеруді көмексіз қайта тапсыр.','Картаны саусақпен жылжыт, дөңгелекпен жақында.','Жарқыраған жұлдызшалар — химиялық ғажайыптар. Тауып көр!','Салынған ғимараттардың арасында тұрғындар серуендейді: әлем өскен сайын олар көбейеді.'];
+const HINTS=['Жыпылықтаған «Сабақ» белгісін бас — келесі тақырып сені күтіп тұр.','Әр 3 сабақ өткен сайын жасырын сөздің бір әрпі ашылады. Оны жарқыраған нысаннан ал.','Сол жақ жоғарыдағы дөңгелек белгіні басып, ауа райын таңда.','Ғимаратты бас: сабақты қайталауға, тексеруді қайта тапсыруға болады.','Аралдағы 2 сабақты өтсең, келесі өлке ашылады.','Қате шықса — қорықпа. Ол «Қателер дәптеріне» түседі, кейін қайта шығарасың.','Әр ғимарат 3 рет жақсарады: тексеруді көмексіз қайта тапсыр.','Картаны саусақпен жылжыт, дөңгелекпен жақында.','Жарқыраған жұлдызшалар — химиялық ғажайыптар. Тауып көр!','Салынған ғимараттардың арасында тұрғындар серуендейді: әлем өскен сайын олар көбейеді.'];
 
 const ZONES=[[700,440]];
 const PN=['Ақбұлақ','Көктөбе','Тасжол','Қарасай','Жаңатас','Бозарал','Сарыбел','Құмкөл','Ақсу','Шалқар','Ортаауыл','Бестау','Жасылсай','Тереңөзек','Үшқайың','Талды','Майтөбе','Қызылжар','Ақжар','Көлсай','Сұлутөр','Бұлақты','Қоңыртөбе','Белағаш','Шыбындыкөл','Қарабұлақ','Кеңсай','Алтынкөл','Ойжайлау','Тұзтөбе','Тамшы','Жарқын','Сарыарқа','Көкжиек','Ақтоғай','Жезді','Қаражал','Шолақ','Айыртау','Боралдай','Теректі','Жетісу','Арыстан','Мыңбұлақ','Көкпекті','Ақкөл','Сайрам','Ұлытау','Ертіс','Нұрлы','Талдыкөл','Бесқала','Қызылтас','Жаңаарқа','Ақтас','Көктерек'];
@@ -3563,11 +3563,15 @@ function startHunt(){
   if(USER.role!=='admin')syncHunt().catch(()=>{});
 }
 const letterCount=h=>h?h.tiles.filter(Boolean).length:0;
+/* Әр келесі әріп өтілген сабақ санымен ашылады. Сервер де осы ережені тексереді. */
+const HUNT_PER=3;
+const lettersOpen=()=>Math.min(CURN,Math.floor(myStats().built/HUNT_PER));
+const huntSave=()=>(G&&!G.demo)?saveObj():readSave();
 const hasLetter=id=>hunt&&hunt.tiles.some(t=>t&&t.object===id);
 async function syncHunt(object){
   const player=USER;
   const data=await api('/api/hunt',{method:'POST',guestKey:player.guest?huntKey:null,
-    body:player.guest?{object,name:player.fn,curator:player.curator}:{object}});
+    body:player.guest?{object,name:player.fn,curator:player.curator,save:huntSave()}:{object,save:huntSave()}});
   if(USER!==player)return;
   if(!Array.isArray(data.tiles)||data.tiles.length!==CURN)throw new Error('Жарысқа қосылу мүмкін болмады.');
   if(letterCount(data)>=letterCount(hunt))hunt=data;
@@ -3591,11 +3595,16 @@ async function showWord(id){
   const box=$('wordHunt'),student=USER;
   if(!box||!student)return;
   if(student.role==='admin'){box.textContent='Әкімші жарысқа қатыспайды. Нәтижелер әкімші кабинетінде.';return}
-  const fresh=id&&!hasLetter(id);
+  let fresh=id&&!hasLetter(id);
   box.innerHTML='<p class="hint">Әріптер тексеріліп жатыр…</p>';
-  try{if(!hunt||fresh||(!id&&!hunt.complete))await syncHunt(id)}
+  try{
+    if(fresh&&(!hunt||letterCount(hunt)>=lettersOpen())){await syncHunt();fresh=!hasLetter(id)}
+    if(fresh&&letterCount(hunt)>=lettersOpen())return lockedWord(box);
+    if(!hunt||fresh||(!id&&!hunt.complete))await syncHunt(id);
+  }
   catch(e){
     if(!box.isConnected||student!==USER)return;
+    if(e.status===403&&hunt)return lockedWord(box);
     box.innerHTML=`${tilesHtml()}<p class="hint">${esc(e.message)} ${id?'Әріптің сақталғанын тексеру үшін қайта бас.':''}</p><button class="go ghost sc" id="retryHunt">Қайталау</button>`;
     $('retryHunt').onclick=()=>showWord(id);return;
   }
@@ -3604,9 +3613,19 @@ async function showWord(id){
   if(fresh&&tile)snd('level');
   box.innerHTML=`<div class="kick sc">Жасырын сөз · ${letterCount(hunt)} / ${CURN}</div>
     ${tile?`<b class="foundLetter">«${esc(tile.letter)}» ${fresh?'әрпін таптың!':'әрпі жиналған'}</b>`:''}
-    ${tilesHtml(fresh?id:null)}${hunt.complete?huntResult():`<p class="huntHint">Картадағы жарқыраған он нысанды аш. Әрқайсысында бір әріп бар. Сөзді алғаш жинаған бес оқушыға сыйлық беріледі.</p>
-    ${id?'':'<button id="seekObject" class="go ghost sc">Картадан іздеу ⌖</button>'}`}`;
+    ${tilesHtml(fresh?id:null)}${hunt.complete?huntResult():`<p class="huntHint">${huntNext()} Сөзді алғаш жинаған бес оқушыға сыйлық беріледі.</p>
+    ${id||letterCount(hunt)>=lettersOpen()?'':'<button id="seekObject" class="go ghost sc">Картадан іздеу ⌖</button>'}`}`;
   if($('seekObject'))$('seekObject').onclick=seekObject;
+}
+function huntNext(){
+  const have=letterCount(hunt),open=lettersOpen(),built=myStats().built;
+  if(have<open)return `Саған ${open-have} әріп ашық тұр: жарқыраған нысанды тауып, әрпін ал.`;
+  const need=(have+1)*HUNT_PER;
+  return `Әр ${HUNT_PER} сабақ өткен сайын бір әріп ашылады. Келесі әріп ${need} сабақ өткенде ашылады: қазір ${built} / ${need}.`;
+}
+function lockedWord(box){
+  box.innerHTML=`<div class="kick sc">Жасырын сөз · ${letterCount(hunt)} / ${CURN}</div>
+    <b class="foundLetter">Бұл нысанның әрпі әлі жабық 🔒</b>${tilesHtml()}<p class="huntHint">${huntNext()}</p>`;
 }
 function seekObject(){
   const options=Object.keys(CURF).filter(id=>!hasLetter(id));

@@ -2,7 +2,7 @@
 // Оқушы Химлабтағыдай JUZ40 аккаунтымен кіреді: құпиясөз тек JUZ40-қа жіберіледі, біз оны сақтамаймыз.
 // Кіргеннен кейін өз сессия токенімізді береміз (Bearer), прогресс пен рейтинг D1-де сақталады.
 
-import {TPI, lessonPair, wordLevels, parseAns, okNum} from '../.generated/assessment.mjs';
+import {mergeWorld, TPI, lessonPair, wordLevels, parseAns, okNum} from '../.generated/assessment.mjs';
 
 const JUZ40 = 'https://api.juz40-edu.kz';
 const JH = { Accept: 'application/json', 'X-Device-Name': 'WEB', 'Accept-Language': 'kk' };
@@ -247,6 +247,8 @@ function statsFrom(save) {
 }
 
 async function auth(req, env) {
+  const gid=await guestId(req);
+  if(gid)return await env.DB.prepare('SELECT * FROM users WHERE id=?').bind(gid).first()||null;
   const h = req.headers.get('authorization') || '';
   const t = h.startsWith('Bearer ') ? h.slice(7) : '';
   if (!/^[a-f0-9]{64}$/.test(t)) return null;
@@ -276,10 +278,56 @@ function cleanAvatar(a) {
   return o;
 }
 
-async function rank(env, u) {
-  const all = await env.DB.prepare('SELECT COUNT(*) AS n FROM users WHERE score > ?').bind(u.score || 0).first();
-  const tot = await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first();
-  return { all: all.n + 1, total: tot.n, cls: all.n + 1, clsTot: tot.n };
+const guestId=async req=>{
+  const m=/^Guest ([a-f0-9]{64})$/.exec(req.headers.get('authorization')||'');
+  return m?'guest:'+await sha('guest:'+m[1]):null;
+};
+const isGuest=u=>u.id.startsWith('guest:');
+function regionsOf(u){
+  const st=safeJSON(u.stations);
+  return wordLevels(Array.isArray(st)?st.filter(s=>s?.[1]===2).map(s=>s[0]):[]).counts;
+}
+const studentFilter="COALESCE(role,'') != 'admin'";
+async function rank(env,u){
+  if(u.role==='admin')return null;
+  const row=await env.DB.prepare(`SELECT COUNT(*) AS total, 1+COALESCE(SUM(
+    score>? OR (score=? AND (created<? OR (created=? AND id<?)))),0) AS pos
+    FROM users WHERE ${studentFilter}`).bind(u.score||0,u.score||0,u.created,u.created,u.id).first();
+  return {all:row.pos,total:row.total,cls:row.pos,clsTot:row.total};
+}
+async function openGuest(req,env){
+  const id=await guestId(req);
+  if(!id)return json(req,401,{error:'Қонақ кілті жарамсыз.'});
+  const body=await req.json().catch(()=>null);
+  const fn=str(body?.name,40).replace(/\s+/g,' '),curator=str(body?.curator,80).replace(/\s+/g,' ');
+  if(!fn||!curator)return json(req,400,{error:'Аты-жөнің мен кураторыңды жаз.'});
+  const db=env.DB,now=Date.now();
+  const [, ,account]=await db.batch([
+    db.prepare(`INSERT INTO users(id,fn,ln,cls,created,seen,role,logins) VALUES(?,?,'','11',?,?,'',1)
+      ON CONFLICT(id) DO UPDATE SET seen=excluded.seen,logins=COALESCE(users.logins,0)+1`).bind(id,fn,now,now),
+    db.prepare(`INSERT OR IGNORE INTO student_curators(user_id,manual_name) VALUES(?,?)`).bind(id,curator),
+    db.prepare('SELECT * FROM users WHERE id=?').bind(id),
+  ]);
+  let u=account.results[0];
+  if(body.save?.ver===3&&Array.isArray(body.save.st)){
+    await storeWorld(db,u,body.save);
+    u=await db.prepare('SELECT * FROM users WHERE id=?').bind(id).first();
+  }
+  return json(req,200,{user:await privateUser(db,u),save:safeJSON(u.save),rank:await rank(env,u)});
+}
+async function storeWorld(db,me,incoming){
+  // Compare-and-swap prevents an older request or another tab rolling back newly saved stations.
+  let previous=me.save;
+  for(let i=0;i<5;i++){
+    const merged=mergeWorld(safeJSON(previous),incoming),text=JSON.stringify(merged);
+    if(text===previous)return;
+    const s=statsFrom(merged);
+    const r=await db.prepare(`UPDATE users SET save=?,built=?,stars=?,acc=?,score=?,seen=?
+      WHERE id=? AND save IS ?`).bind(text,s.built,s.stars,s.acc,s.score,Date.now(),me.id,previous??null).run();
+    if(r.meta.changes)return;
+    previous=(await db.prepare('SELECT save FROM users WHERE id=?').bind(me.id).first()).save;
+  }
+  throw new Error('Progress write conflict');
 }
 
 export default {
@@ -321,13 +369,22 @@ export default {
         return json(req, 200, { token, user: await privateUser(env.DB, u), save: safeJSON(u.save), rank: await rank(env, u), prizes: await prizesOf(env, id) });
       }
 
+      if (p === '/api/guest' && req.method === 'POST') return await openGuest(req, env);
       if (p === '/api/hunt' && req.method === 'POST') return await wordHunt(req, env);
 
       if (p === '/api/rating' && req.method === 'GET') {
-        const q = env.DB.prepare('SELECT * FROM users ORDER BY score DESC, seen DESC LIMIT 50');
-        const { results } = await q.all();
-        const me = await auth(req, env);
-        return json(req, 200, { list: results.map(pub), me: me ? { id: me.id, rank: await rank(env, me) } : null });
+        const offset=int(url.searchParams.get('offset'),1e7);
+        const me=await auth(req,env),admin=me?.role==='admin';
+        const fields=admin?`, c.profile_name,c.manual_name,CASE WHEN json_valid(u.save) THEN json_extract(u.save,'$.st') END AS stations`:'';
+        const join=admin?'LEFT JOIN student_curators c ON c.user_id=u.id':'';
+        const {results}=await env.DB.prepare(`SELECT u.id,fn,ln,avatar,built,stars,acc,score,role ${fields}
+          FROM users u ${join} WHERE ${studentFilter} ORDER BY score DESC,created ASC,u.id ASC LIMIT 51 OFFSET ?`).bind(offset).all();
+        const list=results.slice(0,50).map(u=>{
+          if(admin)return {...pub(u),guest:isGuest(u),regions:regionsOf(u),curator:u.profile_name||u.manual_name||''};
+          return isGuest(u)?{...pub(u),guest:true,fn:'Зерттеуші '+u.id.slice(-6).toUpperCase(),ln:''}:pub(u);
+        });
+        return json(req,200,{list,offset,more:results.length>50,
+          me:me&&me.role!=='admin'?{id:me.id,rank:await rank(env,me),user:{...pub(me),guest:isGuest(me)}}:null});
       }
 
       const me = await auth(req, env);
@@ -339,17 +396,15 @@ export default {
 
       if (p === '/api/progress' && req.method === 'PUT') {
         const raw = await req.text();
-        if (raw.length > 60000) return json(req, 413, { error: 'Тым үлкен.' });
+        if (raw.length > 120000) return json(req, 413, { error: 'Тым үлкен.' });
         const body = safeJSON(raw) || {};
         const sets = [], vals = [];
-        if (body.save && typeof body.save === 'object' && body.save.ver === 3) {
-          const s = statsFrom(body.save);
-          sets.push('save = ?', 'built = ?', 'stars = ?', 'acc = ?', 'score = ?');
-          vals.push(JSON.stringify(body.save).slice(0, 50000), s.built, s.stars, s.acc, s.score);
+        if (body.save?.ver===3 && Array.isArray(body.save.st)) {
+          await storeWorld(env.DB,me,body.save);
         }
         if (body.avatar) { sets.push('avatar = ?'); vals.push(JSON.stringify(cleanAvatar(body.avatar))); }
         let find = null;
-        if (typeof body.find === 'string' && body.find.startsWith('R:') && ITEM.test(body.find)) {
+        if (!isGuest(me) && typeof body.find === 'string' && body.find.startsWith('R:') && ITEM.test(body.find)) {
           const now = Date.now();
           const ins = await env.DB.prepare('INSERT OR IGNORE INTO finds (user_id, item, t) VALUES (?, ?, ?)').bind(me.id, body.find, now).run();
           const firstRow = await env.DB.prepare('SELECT user_id FROM finds WHERE item = ? ORDER BY t ASC, rowid ASC LIMIT 1').bind(body.find).first();
@@ -360,14 +415,14 @@ export default {
         sets.push('seen = ?'); vals.push(Date.now());
         await env.DB.prepare(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`).bind(...vals, me.id).run();
         const u = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(me.id).first();
-        return json(req, 200, { user: await privateUser(env.DB, u), rank: await rank(env, u), find });
+        return json(req, 200, { user: await privateUser(env.DB, u), rank: await rank(env, u), save:safeJSON(u.save), find });
       }
 
       // ---------- әкімші кабинеті ----------
       if (p === '/api/staff/curator' && req.method === 'POST') {
         if (me.role !== 'admin') return json(req, 403, { error: 'Тек әкімшіге арналған.' });
         const body = await req.json().catch(() => null);
-        const uid = str(body?.user, 64), name = str(body?.curator, 80).replace(/\s+/g, ' ');
+        const uid = str(body?.user, 80), name = str(body?.curator, 80).replace(/\s+/g, ' ');
         if (!name) return json(req, 400, { error: 'Куратордың атын жаз.' });
         const result = await env.DB.prepare(`INSERT INTO student_curators(user_id,manual_name)
           SELECT id, ? FROM users WHERE id=? AND role!='admin'
@@ -379,23 +434,27 @@ export default {
       if (p === '/api/staff/admin' && req.method === 'GET') {
         if (me.role !== 'admin') return json(req, 403, { error: 'Бұл бөлім тек әкімшіге арналған.' });
         const now = Date.now();
-        const n = async (q, ...b) => (await env.DB.prepare(q).bind(...b).first()).n;
+        const { results } = await env.DB.prepare(`SELECT u.id,u.fn,u.ln,u.role,u.created,u.seen,u.logins,u.avatar,
+          u.built,u.stars,u.acc,u.score,c.profile_name,c.manual_name,
+          CASE WHEN json_valid(u.save) THEN json_extract(u.save,'$.st') END AS stations,
+          CASE WHEN json_valid(u.save) THEN json_extract(u.save,'$.unt') END AS best
+          FROM users u LEFT JOIN student_curators c ON c.user_id=u.id
+          WHERE ${studentFilter} ORDER BY u.score DESC,u.created ASC,u.id ASC`).all();
         const totals = {
-          users: await n('SELECT COUNT(*) AS n FROM users'),
-          day: await n('SELECT COUNT(*) AS n FROM users WHERE seen > ?', now - 864e5),
-          week: await n('SELECT COUNT(*) AS n FROM users WHERE seen > ?', now - 7 * 864e5),
-          fresh: await n('SELECT COUNT(*) AS n FROM users WHERE created > ?', now - 7 * 864e5),
-          built: await n('SELECT COALESCE(SUM(built), 0) AS n FROM users'),
+          users:results.length,day:results.filter(x=>x.seen>now-864e5).length,
+          week:results.filter(x=>x.seen>now-7*864e5).length,
+          fresh:results.filter(x=>x.created>now-7*864e5).length,
+          built:results.reduce((n,x)=>n+x.built,0),
         };
-        const { results } = await env.DB.prepare(`SELECT u.*, c.profile_name, c.manual_name FROM users u
-          LEFT JOIN student_curators c ON c.user_id=u.id ORDER BY u.seen DESC LIMIT 2000`).all();
         const winners = await env.DB.prepare(`SELECT w.place, w.code, w.finished,
           COALESCE(w.guest_name, trim(u.fn || ' ' || COALESCE(u.ln,''))) AS name,
           COALESCE(w.guest_curator,NULLIF(c.profile_name,''),c.manual_name,'') AS curator,
           w.guest_name IS NOT NULL AS guest FROM word_finishes w
           LEFT JOIN users u ON u.id=w.player LEFT JOIN student_curators c ON c.user_id=w.player
           WHERE w.place<=? ORDER BY w.place`).bind(PLACES).all();
-        return json(req, 200, { totals, winners: winners.results, users: results.map((u) => ({
+        return json(req, 200, { totals, winners: winners.results, users: results.map((u,i) => ({
+          rank:i+1,guest:isGuest(u),best:int(u.best,100),
+          regions:regionsOf(u),
           id: u.id, name: (u.fn + ' ' + (u.ln || '')).trim(), role: u.role || '', ...brief(u),
           curator: u.profile_name || u.manual_name || '', fromProfile: !!u.profile_name,
         })) });

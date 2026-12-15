@@ -13,7 +13,8 @@ const src = [
   span('const pk=a', 'const T={};TP.forEach'),
   span('const studyBank=[', 'function examSet()'),
   span('function parseAns(', 'function ansTxt('),
-  'export {TP, TPI, lessonPair, parseAns, okNum, wordLevels};',
+  span('function mergeWorld(', '// End shared save merge'),
+  'export {mergeWorld, TP, TPI, lessonPair, parseAns, okNum, wordLevels};',
 ].join('\n');
 mkdirSync(new URL('.generated/',import.meta.url), {recursive:true});
 writeFileSync(new URL('.generated/assessment.mjs',import.meta.url),src);

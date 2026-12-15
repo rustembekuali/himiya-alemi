@@ -184,3 +184,70 @@ test('Previous guest finds and authenticated builds survive an idempotent migrat
   assert.equal(won.code,winnerCode);
   assert.equal(won.tiles.map(t=>t.letter).join(''),'ЭЛЕКТРОЛИТ');
 });
+
+test('Guest cloud restore, stale tabs, private leaderboard and admin analytics',async t=>{
+  const DB=database(),env={DB,ADMINS:'77777777777'};
+  const get=async (path,key,body,method=body?'POST':'GET',status=200)=>{
+    const response=await worker.fetch(new Request('https://test/api/'+path,{headers:{authorization:key},method,body:JSON.stringify(body)}),env);
+    const data=await response.json();
+    assert.equal(response.status,status,JSON.stringify(data).slice(0,160));return data;
+  };
+  const guest='Guest '+'7'.repeat(64),profile={name:'Оқушы А',curator:'Куратор А'};
+  const save=(from,n,edit,epoch=0)=>({ver:3,seed:1443,name:'Карта',epoch,edit,chk:n*2,chkOk:n*2,unt:70,
+    st:TP.map((t,i)=>[t.id,i>=from&&i<from+n?2:0,0]),found:['lab'],rare:['pen'],workDone:['2.4']});
+  const put=(key,save)=>get('progress',key,{save},'PUT');
+  await get('guest','',profile,'POST',401);
+  const opened=await get('guest',guest,profile);
+  assert.equal(opened.save,null);
+  assert.equal(opened.rank.total,1);
+  await put(guest,{ver:3,st:[],testOnly:true,unt:60});
+  assert.equal((await get('me',guest)).save.unt,60);
+  await put(guest,save(0,5,2));
+  await put(guest,{ver:3,st:[],testOnly:true,unt:40});
+  const again=await get('guest',guest,profile);
+  assert.equal(again.user.built,5);
+  assert.equal(again.user.id,opened.user.id);
+  assert.equal(again.user.curator,profile.curator);
+  const large=save(5,1,3);
+  large.mis=Array.from({length:40},()=>({tid:'1.2',q:'test',ex:'a'.repeat(1360)}));
+  await Promise.all([put(guest,save(0,0,1)),put(guest,large)]);
+  const fresh=await get('me',guest);
+  assert.equal(fresh.user.built,6);
+  assert.equal(fresh.save.mis[39].ex.length,1360);
+  assert.equal(fresh.save.unt,70);
+  const other='Guest '+'9'.repeat(64);
+  assert.equal((await get('guest',other,profile)).save,null);
+  await get('staff/admin',guest,undefined,'GET',403);
+  let profileJ={id:'admin',firstname:'Әкімші',phone:env.ADMINS};
+  t.mock.method(globalThis,'fetch',async()=>Response.json(profileJ));
+  const admin='Bearer '+(await get('juz','',{token:'t'.repeat(25)})).token;
+  profileJ={id:'abc',firstname:'Басқа'};
+  const signed='Bearer '+(await get('juz','',{token:'k'.repeat(25)})).token;
+  await put(signed,save(0,2,1));
+  await put(signed,save(0,0,3));
+  assert.equal((await get('me',signed)).user.built,2);
+  for(const key of ['',guest,signed]){
+    const board=await get('rating',key);
+    assert.equal(board.list.length,3);
+    assert.ok(!JSON.stringify(board.list).includes(profile.name));
+    assert.ok(!JSON.stringify(board).includes(profile.curator));
+    assert.ok(!board.list.some(u=>u.role==='admin'));
+    if(key)assert.equal(board.list[board.me.rank.all-1].id,board.me.id);
+  }
+  const detail=await get('rating',admin);
+  assert.equal(detail.list[0].fn,profile.name);
+  assert.equal(detail.list[0].curator,profile.curator);
+  const stats=await get('staff/admin',admin);
+  assert.equal(stats.totals.users,3);
+  assert.equal(stats.users[0].rank,1);
+  assert.deepEqual(stats.users[0].regions,[5,1,0,0,0,0,0,0,0]);
+  await get('staff/curator',admin,{user:opened.user.id,curator:'Өзгерді'});
+  assert.equal((await get('guest',guest,profile)).user.curator,'Өзгерді');
+  await put(guest,save(0,0,5,1));
+  await put(guest,save(0,5,7));
+  assert.equal((await get('me',guest)).user.built,0);
+  for(let i=0;i<50;i++)DB.prepare("INSERT INTO users(id,fn,created) VALUES (?,'Test',?)").bind('x'+i,10+i).run();
+  const head=await get('rating',guest),tail=await get('rating?offset=50',guest);
+  assert.ok(head.more&&!tail.more);
+  assert.equal(new Set([...head.list,...tail.list].map(u=>u.id)).size,53);
+});

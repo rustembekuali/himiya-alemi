@@ -783,6 +783,15 @@ body.inmenu:not(.intro) #cv { transform:translate(-50%,-50%) perspective(1800px)
   .studyRow{grid-template-columns:34px 1fr auto;gap:8px}
   .studyRow b{font-size:17px}
 }
+#profileSync{text-align:center;margin:8px auto;color:#275446}
+#menuSync{display:block;font-size:14px}
+.studentPlace{font-size:17px;color:#74551f;text-align:center}
+.studentLevels{grid-column:2/-1;font-size:14px;color:#405249}
+.studentLevels summary{cursor:pointer;font-weight:700}
+.studentLevels>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:7px 0}
+.studentLevels span{background:#eae1c8;padding:4px 6px;border-radius:4px;display:flex;gap:3px;align-items:center;justify-content:space-between}
+.sr .rt,.rr .rt{min-width:0;overflow-wrap:anywhere}
+@media(max-width:640px){.sr{grid-template-columns:32px minmax(0,1fr) auto;gap:6px}.sr .rv{display:block;grid-area:1/3}.sr .pill{grid-column:2/-1;justify-self:start}.studentLevels>div{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="inmenu">
@@ -804,7 +813,7 @@ body.inmenu:not(.intro) #cv { transform:translate(-50%,-50%) perspective(1800px)
     <button class="mbtn sc" id="bBook0">Формулалар кітабы</button>
     <button class="mbtn sc" id="bIntro">Сюжет: интроны көру</button>
   </div>
-  <div class="foot">9 өлке · 45 тақырып · ҰБТ химиясы · Химлаб сұрақтарымен. <span id="best"></span></div>
+  <div class="foot">9 өлке · 45 тақырып · ҰБТ химиясы · Химлаб сұрақтарымен. <span id="best"></span> <span id="menuSync" role="status"></span></div>
 </div>
 
 <div id="top" class="hide">
@@ -850,7 +859,7 @@ body.inmenu:not(.intro) #cv { transform:translate(-50%,-50%) perspective(1800px)
     <p class="aerr" id="aE1" role="alert"></p>
     <button class="mbtn pri sc" type="submit" id="aGo">Бастау</button>
   </form>
-  <p class="anote">Қонақтың ойыны осы браузерде сақталады. Жасырын сөзді толық жинасаң, атың мен кураторың жүлдені тексеру үшін әкімшіге көрінеді. Химлабтан кірсең, профилің автоматты түрде ашылады.</p>
+  <p class="anote">Прогресс серверде сақталады. Аты-жөнің мен кураторың әкімшіге көрінеді. Ортақ рейтингте қонаққа бүркеншік ат беріледі. Қонақ ретінде ойынды осы браузерде жалғастыр. Басқа құрылғыда ойнау үшін Химлабтан кір.</p>
   <div class="aalt"><button type="button" class="alink" id="aIntro">Сюжетті көру ›</button></div>
 </div></div>
 <div id="intro" class="hide">
@@ -2940,7 +2949,7 @@ const cam={s:1,x:800,y:500,ts:1,tx:800,ty:500,manual:false};
 let SAVEK='atomAlemiSave',UNTK='atomArnaUnt';
 const PCOL=['#2a56b0','#b8392b','#2e8b57','#d08a1e','#7b4fa0','#1f8a8a','#c2185b','#5d8a2f','#3a3a8a','#8a5a2b'],HCOL=['#3a2a1a','#6b4a2b','#c9a36a','#2b2118','#a8622f','#d9a943'];
 const MOLS=[['H₂O','CO₂','CH₄','NH₃'],['O₂','N₂','H₂','Cl₂'],['SO₂','NO₂','CO₂','H₂O'],['H₂O','HCl','NaCl','NH₃'],['SO₃','CO₂','SO₂','N₂'],['CH₄','C₂H₄','CO₂','H₂O'],['O₂','SO₃','CO₂','N₂'],['H₂','Cl₂','O₂','H₂O'],['NH₃','CO₂','CH₄','H₂O']];
-function newState(o){return{ver:3,seed:o.seed||Math.floor(R()*1e9),name:o.name||'Менің әлемім',demo:!!o.demo,stations:[],waterOn:false,workDone:[],mis:[],found:[],lt:[],rare:[],tips:{},score:0,qn:0,qok:0,streak:0,asked:[],nid:1,chk:0,chkOk:0,unl:1,unl0:1}}
+function newState(o){return{ver:3,owner:SAVEK,epoch:0,edit:0,seed:o.seed||Math.floor(R()*1e9),name:o.name||'Менің әлемім',demo:!!o.demo,stations:[],waterOn:false,workDone:[],mis:[],found:[],lt:[],rare:[],tips:{},score:0,qn:0,qok:0,streak:0,asked:[],nid:1,chk:0,chkOk:0,unl:1,unl0:1}}
 const stById=id=>G.stations.find(s=>s.id===id);
 const stOf=tid=>G.stations.find(s=>s.type===tid);
 const inZ=()=>true;
@@ -2962,10 +2971,56 @@ function setWorld(){
 function initStations(){G.stations=TP.map(t=>{const p=W.tp[t.i];return{id:G.nid++,type:t.id,p,x:W.plots[p].x,y:W.plots[p].y,stage:0,lv:0,born:1,rv:0,pop:0}})}
 function calcUnl(){let u=1;for(let r=1;r<RG.length;r++){if(G.stations.filter(s=>TPI[s.type].r===r-1&&s.stage>=1).length>=2)u=r+1;else break}return u}
 function nextSt(){const o=G.stations.filter(s=>regOpen(TPI[s.type].r));return o.find(s=>s.stage===0)||o.find(s=>s.stage===1)||null}
-function saveObj(){return{ver:3,seed:G.seed,name:G.name,st:G.stations.map(s=>[s.type,s.stage,s.lv]),mis:G.mis,waterOn:G.waterOn,workDone:G.workDone,found:G.found,lt:G.lt,rare:G.rare,tips:G.tips,score:G.score,qn:G.qn,qok:G.qok,chk:G.chk,chkOk:G.chkOk}}
-function saveG(){if(!G||G.demo)return;try{localStorage.setItem(SAVEK,JSON.stringify(saveObj()))}catch(e){}queueSync()}
-function readSave(){try{const d=JSON.parse(localStorage.getItem(SAVEK)||'null');return d&&d.ver===3&&d.st?d:null}catch(e){return null}}
-function loadFrom(d){G=newState({seed:d.seed,name:d.name});['mis','waterOn','workDone','found','lt','rare','tips','score','qn','qok','chk','chkOk'].forEach(k=>{if(d[k]!=null)G[k]=d[k]});setWorld();initStations();
+function saveObj(){return{ver:3,epoch:G.epoch||0,edit:G.edit||0,unt:Number(lsGet(UNTK))||0,seed:G.seed,name:G.name,st:G.stations.map(s=>[s.type,s.stage,s.lv]),mis:G.mis,waterOn:G.waterOn,workDone:G.workDone,found:G.found,lt:G.lt,rare:G.rare,tips:G.tips,score:G.score,qn:G.qn,qok:G.qok,chk:G.chk,chkOk:G.chkOk}}
+// Shared by the game and the Worker. A reset is the only way to decrease a station.
+function mergeWorld(a,b){
+  if(a?.ver!==3||!Array.isArray(a.st))a=null;
+  if(b?.ver!==3||!Array.isArray(b.st))b=null;
+  if(!a&&!b)return null;
+  const best=Math.min(100,Math.max(Number(a?.unt)||0,Number(b?.unt)||0));
+  // A pupil may take the practice exam from the menu before naming a world.
+  if(a?.testOnly&&a.st.length===0)a=null;
+  if(b?.testOnly&&b.st.length===0)b=null;
+  if(!a&&!b)return {ver:3,st:[],testOnly:true,unt:best};
+  const num=x=>Number.isSafeInteger(x)&&x>0?x:0;
+  const epoch=Math.max(num(a?.epoch),num(b?.epoch));
+  if(num(a?.epoch)<epoch)a=null;
+  if(num(b?.epoch)<epoch)b=null;
+  const worlds=[a,b].filter(Boolean),base=worlds[0];
+  const latest=worlds.reduce((x,y)=>num(y.edit)>=num(x.edit)?y:x);
+  const max=k=>Math.max(...worlds.map(d=>num(d[k])));
+  const arrays=(d,k)=>Array.isArray(d[k])?d[k]:[];
+  const union=k=>[...new Set(worlds.flatMap(d=>arrays(d,k)).filter(x=>typeof x==='string'&&x.length<64))].sort();
+  const byId=new Map();
+  for(const d of worlds)for(const row of d.st){
+    if(!Array.isArray(row))continue;
+    const [id,stage,lv]=row;
+    if(typeof id!=='string'||!Object.hasOwn(TPI,id)||![0,1,2].includes(stage))continue;
+    const level=stage===2?Math.min(3,num(lv)):0,prev=byId.get(id);
+    if(!prev||stage>prev[1]||level>prev[2])byId.set(id,[id,stage,level]);
+  }
+  const st=TP.map(t=>byId.get(t.id)||[t.id,0,0]);
+  const tips={};
+  for(const d of worlds)for(const k of ['first','frame','region','built','fin'])if(d.tips?.[k])tips[k]=1;
+  const mis=arrays(latest,'mis').filter(m=>m&&typeof m.q==='string'&&Object.hasOwn(TPI,m.tid)).slice(0,40);
+  return {ver:3,epoch,edit:max('edit'),seed:num(base.seed)||1,name:String(base.name||'Менің әлемім').slice(0,28),
+    st,mis,waterOn:worlds.some(d=>d.waterOn),workDone:union('workDone'),found:union('found'),lt:union('lt'),
+    rare:union('rare'),tips,score:max('score'),qn:max('qn'),qok:max('qok'),chk:max('chk'),chkOk:max('chkOk'),unt:best};
+}
+// End shared save merge
+function saveG(){
+  if(!G||G.demo||!SYNC||G.owner!==SAVEK)return;
+  const prev=readSave();
+  if((prev?.epoch||0)>(G.epoch||0))return;
+  G.edit=Math.max(Date.now(),(G.edit||0)+1,(prev?.edit||0)+1);
+  writeLocal(mergeWorld(prev,saveObj()));queueSync();
+}
+function readSave(){
+  if(SYNC?.localOnly)return SYNC.copy;
+  const d=jget(SAVEK);
+  return d?.ver===3&&Array.isArray(d.st)?d:SYNC?.copy||null;
+}
+function loadFrom(d){G=newState({seed:d.seed,name:d.name});['epoch','edit','mis','waterOn','workDone','found','lt','rare','tips','score','qn','qok','chk','chkOk'].forEach(k=>{if(d[k]!=null)G[k]=d[k]});setWorld();initStations();
   d.st.forEach(([tid,st,lv])=>{const s=stOf(tid);if(s){s.stage=st|0;s.lv=lv|0;s.rv=s.stage>=2?1:0}});G.unl=calcUnl();walkers=[];syncWalkers(true)}
 /* A single world-space reveal, independent of the simulation and saved region locks. */
 let opening = null;
@@ -3058,7 +3113,7 @@ addEventListener('keydown',event=>{
   }
 },true);
 
-function newGame(name){G=newState({name});setWorld();initStations();G.unl=1;walkers=[];toasts=[];parts=[];mols=[];waves=[];saveG();enterGame(openWaterStation)}
+function newGame(name){const old=readSave();G=newState({name});G.epoch=old?(old.epoch||0)+1:0;setWorld();initStations();G.unl=1;walkers=[];toasts=[];parts=[];mols=[];waves=[];saveG();enterGame(openWaterStation)}
 function enterGame(after) {
   initWeather();
   if(!modal && !document.querySelector('.departingSheet'))fadeSheet();
@@ -3848,7 +3903,7 @@ function ring(v,lab){const r=24,L=2*Math.PI*r;return`<svg class="ring" viewBox="
 function adminCharts(U,now){const D=864e5,B=[['бүгін',0,1],['1–2 к',1,3],['3–6 к',3,7],['1–2 ап',7,14],['2–4 ап',14,30],['30+ к',30,1e9]];
   const cnt=B.map(([,a,b])=>U.filter(u=>{const d=(now-u.seen)/D;return d>=a&&d<b}).length),mx=Math.max(1,...cnt);
   const bars=`<div class="chart"><h5>Соңғы кіру уақыты</h5><div class="bars">${B.map((b,i)=>`<div><b>${cnt[i]}</b><i style="height:${Math.max(3,cnt[i]/mx*70)}px;animation-delay:${i*.06}s"></i><small>${b[0]}</small></div>`).join('')}</div></div>`;
-  const tot=U.length||1,grp=[['Ғимарат жоқ',U.filter(u=>!u.built).length,'#d8cba8'],['1–11',U.filter(u=>u.built>=1&&u.built<12).length,'#e7b25a'],['12–23',U.filter(u=>u.built>=12&&u.built<24).length,'#5fa86f'],['24–36',U.filter(u=>u.built>=24).length,'#2b6f9e']];
+  const tot=U.length||1,grp=[['Ғимарат жоқ',U.filter(u=>!u.built).length,'#d8cba8'],['1–11',U.filter(u=>u.built>=1&&u.built<12).length,'#e7b25a'],['12–23',U.filter(u=>u.built>=12&&u.built<24).length,'#5fa86f'],['24–45',U.filter(u=>u.built>=24).length,'#2b6f9e']];
   let acc=0;const r=15.9155,segs=grp.map(([,n,c])=>{const p=n/tot*100,s=`<circle r="${r}" cx="21" cy="21" fill="none" stroke="${c}" stroke-width="7" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${25-acc}"/>`;acc+=p;return s}).join('');
   const donut=`<div class="chart"><h5>Салған ғимараттары</h5><div class="donut"><svg viewBox="0 0 42 42"><circle r="${r}" cx="21" cy="21" fill="none" stroke="#eadfc2" stroke-width="7"/>${segs}<text x="21" y="21" text-anchor="middle" dominant-baseline="central" style="font:800 8px Alegreya,serif;fill:#2b2118">${U.length}</text></svg><ul>${grp.map(([n,v,c])=>`<li><i style="background:${c}"></i>${n}: <b>${v}</b></li>`).join('')}</ul></div></div>`;
   return`<div class="charts">${bars}${donut}</div>`}
@@ -3891,10 +3946,18 @@ function lsWire(){const L=LS,t=L.t,m=$('modal'),on=(id,f)=>{const e=$(id);if(e)e
     m.querySelectorAll('.mr').forEach(b=>b.onclick=()=>{if(L.msel==null){b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');return}const r=+b.dataset.r;
       if(r===L.msel){L.md.push(r);L.msel=null;snd(L.md.length===t.match.length?'ok':'pop');lsRender()}else{L.miss[3]=1;snd('bad');b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad')}})}
   if(L.step===4)m.querySelectorAll('.ers button').forEach(b=>b.onclick=()=>{const i=+b.dataset.e;if(i===t.err.bad){L.eok=true;snd('ok')}else{L.ebad=L.ebad||{};L.ebad[i]=1;L.miss[4]=1;snd('bad')}lsRender()});
-  if((L.step===5||L.step===6)&&!L.ans[L.step-5]){const i=L.step-5,q=L.q[i];chkWire(q,res=>{L.ans[i]=res;G.chk++;G.qn++;if(res.ok){G.chkOk++;G.qok++;lootRoll(t)}else addMis(t,q,res);snd(res.ok?'ok':'bad');saveG();lsRender()})}
+  if((L.step===5||L.step===6)&&!L.ans[L.step-5]){const i=L.step-5,q=L.q[i];chkWire(q,res=>{L.ans[i]=res;G.chk++;G.qn++;if(res.ok){G.chkOk++;G.qok++;lootRoll(t)}else addMis(t,q,res);snd(res.ok?'ok':'bad');saveG();if(i===1)finishAssessment(L);lsRender()})}
   if(L.step===7){on('lHome',()=>lsExit());on('lAgain',()=>{const s=L.s;lsExit(true);lesson(s,L.allOk?'full':(s.stage>=2?'up':'chk'))})}}
+function finishAssessment(L){
+  if(L.applied||!L.ans.every(a=>a&&a.ok))return;
+  L.applied=1;
+  const s=L.s;
+  if(s.stage<2){s.stage=2;L.ev='build'}
+  else if(s.lv<MAXLV){s.lv++;L.ev='up'}
+  G.unl=Math.max(G.unl,calcUnl());saveG();queueSync(true);creditLesson(L);
+}
 function lsResult(){const L=LS,t=L.t,s=L.s,ok=L.ans.every(a=>a&&a.ok);L.allOk=ok;
-  if(!L.applied){L.applied=1;if(ok){if(s.stage<2){s.stage=2;L.ev='build'}else if(s.lv<MAXLV){s.lv++;L.ev='up'}creditLesson(L)}G.unl=Math.max(G.unl,calcUnl());saveG()}
+  finishAssessment(L)
   const pr=L.mode==='full'?[2,3,4].filter(i=>!L.miss[i]).length:null,ck=L.ans.filter(a=>a&&a.ok).length;
   const title=L.ev==='build'?'Ғимарат салынды!':L.ev==='up'?'Ғимарат жақсартылды!':ok?'Тамаша, бәрі дұрыс!':s.stage===1?'Қаңқа тұр':'Тағы бір талпыныс';
   const sub=L.ev==='build'?`Екі тапсырманы да көмексіз шығардың. «${t.b}» әлеміңде бой көтерді.`:L.ev==='up'?`Ғимарат деңгейі: ${'★'.repeat(s.lv)}. ${s.lv<MAXLV?'Тағы жақсартуға болады.':'Ең жоғары деңгей!'}`:ok?'Бұл ғимарат ең жоғары деңгейде.':`Ғимарат салу үшін екі тапсырманы да бірінші реттен шығару керек. Қате кеткен есептер «Қателер дәптеріне» түсті.`;
@@ -3988,7 +4051,7 @@ function openHelp(){showModal(`<div class="kick sc">Қалай ойнаймыз<
 <li><b>Жасырын сөз.</b> Алғашқы ғимарат үшін бір әріп ашылады. Әр өлкенің 5 ғимаратын түгел салғанда тағы бір әріп ашылады. Оны «Құпия» бөлімінен ізде. Қаңқа мен жұлдыздар қосымша әріп бермейді.</li>
 <li><b>Жаңа өлкелер.</b> Бір өлкеде 2 сабақты өтсең, келесі өлке ашылады.</li>
 <li><b>Қателер дәптері.</b> Тексеруде қате кеткен есептер сақталады. Оларды кейін қайта шығарып, дәптерден өшір.</li></ol>
-<p class="hint">Прогресс осы құрылғыда сақталады.</p><button class="go sc" id="hC">Түсіндім</button>`,true);$('hC').onclick=closeModal}
+<p class="hint">Ойын осы құрылғыда және интернет болғанда серверде сақталады.</p><button class="go sc" id="hC">Түсіндім</button>`,true);$('hC').onclick=closeModal}
 let qTimer=null;
 function quizModal(q,opt,done){
   const order=shuffle([0,1,2,3]),L='ABCD';let answered=false;
@@ -4004,7 +4067,7 @@ function quizModal(q,opt,done){
   $('modal').querySelectorAll('.qb').forEach(b=>b.onclick=()=>fin(+b.dataset.o));
   clearTimeout(qTimer);qTimer=setTimeout(()=>fin(-1),QTIME*1000)}
 function practice(){const qs=examSet(),res=[];let i=0;G.streak=0;
-  const step=()=>{if(i>=qs.length){const ok=res.filter(Boolean).length,pc=Math.round(ok/qs.length*100);let best=0;try{best=+localStorage.getItem(UNTK)||0;if(pc>best)localStorage.setItem(UNTK,pc)}catch(e){}
+  const step=()=>{if(i>=qs.length){const ok=res.filter(Boolean).length,pc=Math.round(ok/qs.length*100);let best=0;try{best=+localStorage.getItem(UNTK)||0;if(pc>best){lsSet(UNTK,String(pc));const d=readSave();if(d){d.unt=pc;writeLocal(d)}queueSync(true)}}catch(e){}
       showModal(`<div class="kick sc">ҰБТ жаттығуының нәтижесі</div><h2>${ok} / ${qs.length}</h2><div class="stats"><div><b class="sc">Дұрыс</b><span>${pc}%</span></div><div><b class="sc">Рекорд</b><span>${Math.max(best,pc)}%</span></div></div><p style="text-align:center">${pc>=80?'Керемет! Емтиханға дайынсың.':pc>=50?'Жаман емес. Түсіндірмелерді қайта оқып шық.':'Формулалар кітабын қарап, тағы бір рет байқап көр.'}</p><div class="row2"><button class="go sc" id="pA">Тағы бір рет</button><button class="go sc" id="pB">${G.demo?'Мәзір':'Әлемге оралу'}</button></div>`,true);
       $('pA').onclick=()=>{closeModal();practice()};$('pB').onclick=()=>{closeModal();if(G.demo)menuInfo()};return}
     const prog=`<div class="prog">${qs.map((q,j)=>`<i class="${j<i?(res[j]?'ok':'bad'):j===i?'cur':''}"></i>`).join('')}</div>`;
@@ -4015,12 +4078,12 @@ function practice(){const qs=examSet(),res=[];let i=0;G.streak=0;
 function menuInfo(){const d=readSave();let u=0;try{u=+localStorage.getItem(UNTK)||0}catch(e){}
   const b=d?d.st.filter(x=>x[1]>=2).length:0;$('bNew').textContent=d?'Әлемге оралу':'Әлемді бастау';$('bReset').classList.toggle('hide',!d);
   $('best').textContent=(d?`«${d.name}»: ${b} / ${TP.length} ғимарат салынды. `:'')+(u?`ҰБТ жаттығуы: ${u}%.`:'')}
-function toMenu(){huntTarget='';initWeather();whoUi();closePanels();hideTip();tipQ=[];clearNews();GAMEUI.forEach(i=>$(i).classList.add('hide'));$('bFit').classList.add('hide');$('sc').classList.add('hide');$('menu').classList.remove('hide');document.body.classList.add('inmenu');TILT=0;cam.manual=false;demoGame();menuInfo()}
+function toMenu(){huntTarget='';initWeather();whoUi();closePanels();hideTip();tipQ=[];clearNews();GAMEUI.forEach(i=>$(i).classList.add('hide'));$('bFit').classList.add('hide');$('sc').classList.add('hide');$('menu').classList.remove('hide');document.body.classList.add('inmenu');TILT=0;cam.manual=false;demoGame();menuInfo();syncUI()}
 function askName(){showModal(`<div class="kick sc">Жаңа әлем</div><h2>Әлеміңе ат қой</h2><p style="text-align:center">Бұл — сенің жеке әлемің. Әр меңгерген тақырып оған бір ғимарат қосады.</p><div class="ans" style="max-width:420px;margin:12px auto"><input id="nmI" maxlength="28" value="Менің әлемім" aria-label="Әлемнің аты"></div><button class="go sc" id="nmGo">Бастау</button>`,true);
   const i=$('nmI');i.select();const go=()=>{const n=i.value.trim()||'Менің әлемім';fadeSheet();closeModal();newGame(n)};$('nmGo').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()}}
 $('bNew').onclick=()=>{au();if(!USER){showAuth();return}const d=readSave();if(d){loadFrom(d);G.unl0=G.unl;enterGame()}else askName()};
 $('bReset').onclick=()=>{showModal(`<h2>Жаңа әлем бастау?</h2><p style="text-align:center">Қазіргі әлемдегі барлық ғимараттар мен қателер дәптері өшіріледі. Мұны қайтару мүмкін емес.</p><div class="row2"><button class="go sc" id="rN">Жоқ, қалсын</button><button class="go sc danger" id="rY">Иә, жаңадан бастау</button></div>`,true);
-  $('rN').onclick=closeModal;$('rY').onclick=()=>{try{localStorage.removeItem(SAVEK)}catch(e){}closeModal();askName()}};
+  $('rN').onclick=closeModal;$('rY').onclick=()=>{closeModal();askName()}};
 $('bUnt').onclick=()=>{au();practice()};$('bHelp0').onclick=openHelp;$('bBook0').onclick=()=>openBook(true);
 $('bHelp').onclick=openHelp;$('bBook').onclick=()=>openBook(false);$('bFit').onclick=()=>{huntTarget='';cam.manual=false};
 $('tNext').onclick=()=>{const n=nextSt();if(n){focusOn(n.x,n.y-40,Math.max(cam.s,.8));lesson(n,n.stage===0?'full':'chk')}else openPractice()};
@@ -4041,7 +4104,7 @@ function lootRoll(){
   if(!left.length||R()>=.04)return;
   const key=pk(left)[0],id='R:'+key,item={id,first:null};
   G.rare.push(key);G.score+=8;LOOTQ.push(item);saveG();
-  if(USER&&!USER.guest&&lsGet(TK))api('/api/progress',{method:'PUT',body:{find:id,save:readSave()||undefined}}).then(d=>{if(d.find)item.first=!!d.find.first;if(USER&&d.user&&d.user.id===USER.id){Object.assign(USER,d.user);lsSet(MK,JSON.stringify(USER))}}).catch(()=>{});
+  if(USER&&!USER.guest&&lsGet(TK))api('/api/progress',{method:'PUT',body:{find:id}}).then(d=>{if(d.find)item.first=!!d.find.first;}).catch(()=>{});
 }
 function showLootQ(){if(!LOOTQ.length)return;if(!G||G.demo||modal||CINE||INTRO){setTimeout(showLootQ,900);return}const it=LOOTQ.shift(),id=it.id;snd('level');
   const x=RAREI[id.slice(2)],body=`<div class="kick sc">Сирек олжа · ${(G.rare||[]).filter(k=>RAREI[k]).length} / ${RARE.length}</div><div class="ic">${x[1]}</div><h2>${esc(x[2])}</h2><p style="text-align:center">${esc(x[3])}</p><p class="hint" style="text-align:center">Мұндай заттар өте сирек түседі — тек есепті көмексіз дұрыс шығарғанда.</p>`;
@@ -4387,19 +4450,26 @@ $('iSkip').onclick=endIntro;$('iGo').onclick=()=>{au();endIntro()};
 
 /* ================= ONLINE: JUZ40 login via our Cloudflare server ================= */
 const API='https://himiya-alemi.rustembekuali.workers.dev';
-const TK='himiyaTok',MK='himiyaMe',CK='himiyaCur';let USER=null,RANK=null,syncT=null,syncing=false;
+const TK='himiyaTok',MK='himiyaMe',CK='himiyaCur';let USER=null,RANK=null,SYNC=null;
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 const jget=k=>{try{return JSON.parse(lsGet(k)||'null')}catch(e){return null}};
-async function api(path,opt){opt=opt||{};const h={'Content-Type':'application/json'};const t=lsGet(TK);if(opt.guestKey)h.Authorization='Guest '+opt.guestKey;else if(t)h.Authorization='Bearer '+t;
+async function api(path,opt){opt=opt||{};const h={'Content-Type':'application/json'};const t=SYNC?.token,guestKey=opt.guestKey||(USER?.guest&&huntKey);
+  if(path!=='/api/juz'){if(guestKey)h.Authorization='Guest '+guestKey;else if(t)h.Authorization='Bearer '+t}
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
-  try{const r=await fetch(API+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined,signal:ctl.signal});const d=await r.json().catch(()=>({}));clearTimeout(to);if(!r.ok)throw Object.assign(new Error(d.error||'Қате'),{status:r.status});return d}
+  try{const r=await fetch(API+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined,signal:ctl.signal,keepalive:!!opt.keepalive});const d=await r.json().catch(()=>({}));clearTimeout(to);if(!r.ok)throw Object.assign(new Error(d.error||'Қате'),{status:r.status});return d}
   catch(e){clearTimeout(to);if(e.status)throw e;throw Object.assign(new Error('Серверге қосылу мүмкін болмады. Интернетті тексер.'),{status:0})}}
-function setUser(u,guest){USER=Object.assign({},u,{guest:!!guest,cls:'11'});const owner=guest?guestSuffix(u.fn,u.curator):u.id;
+function setUser(u,guest){
+  if(SYNC)clearTimeout(SYNC.timer);
+  USER=Object.assign({},u,{guest:!!guest,cls:'11'});
+  const owner=guest?guestSuffix(u.fn,u.curator):u.id;
   SAVEK='himiyaSave:'+owner;UNTK='himiyaUnt:'+owner;
+  SYNC={token:guest?'':lsGet(TK),timer:null,ready:false,loading:true,busy:false,delay:1500,extra:{},copy:null};
+  RANK=null;
   if(guest)USER.avatar=jget('himiyaAvatar:'+owner);
   startHunt();
   if(!guest)lsSet(MK,JSON.stringify(u));
-  lsSet(CK,guest?'guest':u.id);return true}
+  lsSet(CK,guest?'guest':u.id);return true
+}
 const fullName=u=>(u.fn||'')+(u.ln?' '+u.ln:'');
 const clsTxt=()=>'11-сынып';
 function whoUi(){const w=$('who');if(!USER){w.classList.add('hide');return}w.classList.remove('hide');{const k=JSON.stringify(USER.avatar||null);if($('whoA').dataset.k!==k){$('whoA').innerHTML=avatarSVG(USER.avatar,'head');$('whoA').dataset.k=k}}$('whoN').textContent=fullName(USER);$('who').classList.toggle('staff',USER.role==='admin');$('whoC').textContent=USER.role==='admin'?'Әкімші · кабинетті ашу':('11-сынып · Куратор — '+(USER.curator||'көрсетілмеген'));
@@ -4417,16 +4487,16 @@ $('aF1').onsubmit=e=>{e.preventDefault();au();const n=$('aN').value.replace(/\s+
     }
     if(lsGet('himiyaGuestAv'))lsSet('himiyaAvatar:'+owner,lsGet('himiyaGuestAv'));
   }
-  lsSet(GN,n);lsSet(GC,curator);setUser({...guestU(),fn:n,curator},true);loginDone()};
+  lsSet(GN,n);lsSet(GC,curator);setUser({...guestU(),fn:n,curator},true);loginDone();resumeCloud()};
 /* Химлабтан келу: сілтеме #juz=<JUZ40 токені>. Токенді сервер JUZ40-та тексереді, біз оны сақтамаймыз. */
 function juzFromUrl(){const m=(location.hash+'&'+location.search).match(/[#?&]juz=([A-Za-z0-9._~+\/=-]{20,3800})/);if(!m)return null;
   try{history.replaceState(null,'',location.pathname)}catch(e){}return decodeURIComponent(m[1])}
 async function juzEnter(tok){
   const guest=lsGet(CK)==='guest'?guestU():null;
   const gs=guest&&lsGet('himiyaSave:'+(guest.curator?guestSuffix(guest.fn,guest.curator):'guest'));
-  try{const d=await api('/api/juz',{method:'POST',body:{token:tok}});lsSet(TK,d.token);RANK=d.rank;setUser(d.user);USER.prizes=d.prizes||[];setTimeout(()=>{if(USER?.id===d.user.id)afterMe(d)},600);
-    if(!d.save&&!readSave()&&gs&&[d.user.fn,fullName(d.user)].includes(guest.fn))try{localStorage.setItem(SAVEK,gs)}catch(e){}
-    mergeSave(d.save);return d}catch(e){JERR=e.message||'Байланыс болмады.';return null}}
+  try{const d=await api('/api/juz',{method:'POST',body:{token:tok}});lsSet(TK,d.token);setUser(d.user);SYNC.ready=true;SYNC.loading=false;RANK=d.rank;USER.prizes=d.prizes||[];setTimeout(()=>{if(USER?.id===d.user.id)afterMe(d)},600);
+    if((!d.save||d.save.testOnly)&&!readSave()&&gs&&[d.user.fn,fullName(d.user)].includes(guest.fn))try{localStorage.setItem(SAVEK,gs)}catch(e){}
+    if(mergeSave(d.save))queueSync(true);syncUI();return d}catch(e){JERR=e.message||'Байланыс болмады.';return null}}
 let JERR='';
 function afterMe(d){showPrizes((d.prizes||[]).filter(p=>!p.seen));if(USER&&USER.role==='admin')adminFinds()}
 const FSK='himiyaFindSeen';
@@ -4439,21 +4509,186 @@ function wireFinds(root){root.querySelectorAll('.frow .fz').forEach(b=>b.onclick
   const inp=row.querySelector('input'),sb=row.querySelector('.fs');inp.focus();const send=async()=>{const note=inp.value.trim();if(!note){inp.focus();return}sb.disabled=true;sb.textContent='…';
     try{await api('/api/staff/prize',{method:'POST',body:{user:row.dataset.u,item:row.dataset.it,note}});const f=(STAFF.finds||[]).find(x=>x.user===row.dataset.u&&x.item===row.dataset.it);if(f)f.prize=note;row.outerHTML=findRow(Object.assign({},f||{user:row.dataset.u,item:row.dataset.it,name:'',t:Date.now()},{prize:note}))}
     catch(e){sb.disabled=false;sb.textContent='Жіберу';inp.placeholder=e.message}};sb.onclick=send;inp.onkeydown=e=>{if(e.key==='Enter')send()}})}
-function mergeSave(srv){const loc=readSave();if(!srv||srv.ver!==3){if(loc)queueSync(true);return}
-  const n=d=>d?d.st.filter(x=>x[1]>=2).length*10+d.st.filter(x=>x[1]>=1).length+(d.chk||0)*.01:-1;
-  if(n(srv)>=n(loc))try{localStorage.setItem(SAVEK,JSON.stringify(srv))}catch(e){}else queueSync(true)}
+// Keep credentials, timers and in-flight writes tied to one player, even across logout.
+function syncLabel(){
+  if(!USER||!SYNC)return '';
+  if(SYNC.expired)return 'Химлаб сессиясы аяқталды. Прогресс осы құрылғыда. Химлабтан қайта кір.';
+  if(SYNC.failed)return 'Сервермен байланыс жоқ. Байланыс орнағанда қайта сақтаймыз.';
+  if(SYNC.loading)return 'Прогресс жүктелуде…';
+  if(SYNC.dirty||SYNC.busy)return 'Серверге сақталуда…';
+  if(SYNC.localOnly)return 'Браузер жады қолжетімсіз. Шығар алдында серверге сақталғанын тексер.';
+  return 'Сервермен синхрондалды';
+}
+function syncUI(){
+  for(const id of ['menuSync','profileSync'])if($(id))$(id).textContent=syncLabel();
+  if($('profileRank'))$('profileRank').textContent=RANK?'#'+RANK.all:'—';
+  if($('profileTotal'))$('profileTotal').textContent=RANK?RANK.total+' оқушы':'';
+  if($('profilePoints'))$('profilePoints').textContent=USER?.score||0;
+  const wait=!!SYNC?.loading&&!readSave();
+  $('bNew').disabled=wait;$('bReset').disabled=!!SYNC?.loading;
+}
+function writeLocal(d){
+  if(!SYNC||!d)return;
+  SYNC.copy=d;
+  try{localStorage.setItem(SAVEK,JSON.stringify(d));SYNC.localOnly=false}
+  catch(e){SYNC.localOnly=true}
+  if(d.unt>Number(lsGet(UNTK)||0))lsSet(UNTK,String(d.unt));
+}
+function mergeSave(srv){
+  const local=readSave(),d=mergeWorld(srv,local);
+  if(!local&&(!d||d.testOnly)){
+    const best=Number(lsGet(UNTK))||0;
+    if(d?.unt>best){lsSet(UNTK,String(d.unt));if(!G||G.demo)menuInfo()}
+    return best>(d?.unt||0);
+  }
+  if(!d)return;
+  d.unt=Math.max(d.unt,Number(lsGet(UNTK))||0);
+  writeLocal(d);
+  // A second tab may have finished a different lesson. Keep the current view and camera.
+  if(G&&!G.demo&&G.owner===SAVEK&&d.epoch===(G.epoch||0)){
+    let changed=false;
+    for(const [id,stage,lv] of d.st){
+      const s=stOf(id);
+      if(s&&(stage>s.stage||lv>s.lv)){s.stage=stage;s.lv=lv;s.rv=stage===2?1:0;changed=true}
+    }
+    for(const k of ['chk','chkOk','qn','qok','score'])G[k]=Math.max(G[k]||0,d[k]);
+    for(const k of ['found','workDone','rare','lt'])G[k]=[...new Set([...G[k],...d[k]])];
+    G.waterOn ||=d.waterOn;
+    if(changed){G.unl=calcUnl();syncWalkers(true);ui()}
+  }
+  if(!G||G.demo)menuInfo();
+  return JSON.stringify(d)!==JSON.stringify(mergeWorld(null,srv));
+}
+function gotAccount(d){
+  RANK=d.rank;
+  if(USER.guest){
+    const avatar=USER.avatar;
+    Object.assign(USER,d.user);
+    if(avatar&&!USER.avatar){USER.avatar=avatar;SYNC.extra.avatar=avatar}
+  }else{
+    Object.assign(USER,d.user);
+    if(lsGet(CK)===USER.id)lsSet(MK,JSON.stringify(USER));
+  }
+  if(SYNC.extra.avatar)USER.avatar=SYNC.extra.avatar;
+  whoUi();
+}
+function retrySync(s,e){
+  if(s!==SYNC)return;
+  if(e.status===401&&!USER.guest){s.expired=true;syncUI();return}
+  if(e.status===401&&USER.guest)s.ready=false;
+  s.failed=true;
+  clearTimeout(s.timer);
+  s.timer=setTimeout(()=>{if(s===SYNC)flushSync()},s.delay);
+  s.delay=Math.min(30000,s.delay*2);
+}
+async function resumeCloud(){
+  const s=SYNC;
+  if(!s||s.busy||s.expired)return;
+  s.busy=true;s.loading=true;syncUI();
+  try{
+    const data=USER.guest?await api('/api/guest',{method:'POST',body:{name:USER.fn,curator:USER.curator,...progressPayload(s)}})
+      :await api('/api/me');
+    if(s!==SYNC)return;
+    s.ready=true;s.failed=false;s.delay=1500;
+    gotAccount(data);
+    if(!USER.guest){USER.prizes=data.prizes||[];afterMe(data)}
+    if(mergeSave(data.save)||s.extra.avatar)s.dirty=true;
+  }catch(e){retrySync(s,e)}
+  finally{
+    if(s===SYNC){
+      s.loading=s.busy=false;syncUI();
+      if(s.ready&&s.dirty&&!s.failed)await flushSync();
+    }
+  }
+}
+function queueSync(now=false){
+  const s=SYNC;if(!s||!USER)return;
+  s.dirty=true;syncUI();
+  if(s.busy||s.expired)return;
+  clearTimeout(s.timer);
+  s.timer=setTimeout(()=>{if(s===SYNC)flushSync()},now?0:450);
+}
+function progressPayload(s){
+  const unt=Number(lsGet(UNTK))||0;
+  const save=readSave()||(unt?{ver:3,st:[],testOnly:true,unt}:undefined);
+  return {save,...s.extra};
+}
+async function flushSync(extra){
+  const s=SYNC;if(!s||!USER||s.expired)return;
+  if(extra){Object.assign(s.extra,extra);s.dirty=true}
+  if(s.busy)return s.inflight;
+  if(!s.ready)return resumeCloud();
+  if(!s.dirty)return;
+  clearTimeout(s.timer);s.busy=true;syncUI();
+  s.inflight=(async()=>{
+    while(s===SYNC&&s.dirty){
+      const payload=progressPayload(s);s.dirty=false;
+      try{
+        const d=await api('/api/progress',{method:'PUT',body:payload});
+        if(s!==SYNC)return;
+        if(payload.avatar&&s.extra.avatar===payload.avatar)delete s.extra.avatar;
+        s.failed=false;s.delay=1500;
+        gotAccount(d);
+        if(d.save)mergeSave(d.save);
+      }catch(e){s.dirty=true;retrySync(s,e);break}
+    }
+  })();
+  try{await s.inflight}finally{if(s===SYNC){s.busy=false;syncUI()}}
+}
+function saveBeforeHide(){
+  const s=SYNC;if(!USER||!s||s.expired||(!s.dirty&&!s.busy))return;
+  const payload=progressPayload(s);
+  if(!payload.save&&!payload.avatar)return;
+  const body=JSON.stringify(payload);
+  if(s.lastSent===body&&Date.now()-s.lastAt<1000)return;
+  s.lastSent=body;s.lastAt=Date.now();
+  const opt={method:'PUT',body:payload,keepalive:true};
+  if(USER.guest&&!s.ready){
+    opt.method='POST';Object.assign(payload,{name:USER.fn,curator:USER.curator});
+    api('/api/guest',opt).catch(()=>{});
+  }else api('/api/progress',opt).catch(()=>{});
+}
+function resumeTab(){
+  if(!USER||!SYNC||SYNC.expired)return;
+  if(SYNC.failed||SYNC.dirty)flushSync();
+  else if(!SYNC.busy&&!USER.guest)resumeCloud();
+  else if(USER.guest&&!SYNC.busy)refreshGuest();
+}
+async function refreshGuest(){
+  const s=SYNC;
+  try{const d=await api('/api/me');if(s===SYNC&&!s.busy){gotAccount(d);if(mergeSave(d.save))queueSync();syncUI()}}
+  catch(e){if(s===SYNC&&e.status===401){s.ready=false;resumeCloud()}}
+}
+addEventListener('online',resumeTab);
+addEventListener('pagehide',saveBeforeHide);
+addEventListener('pageshow',e=>{if(e.persisted)resumeTab()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveBeforeHide();else resumeTab()});
+addEventListener('storage',e=>{
+  if(SYNC&&e.key===SAVEK&&e.newValue){
+    const d=jget(SAVEK);
+    if(d&&JSON.stringify(d)!==JSON.stringify(SYNC.copy))mergeSave(d);
+  }
+});
 function loginDone(){$('auth').classList.add('hide');toMenu()}
-$('bOut').onclick=e=>{e.stopPropagation();saveG();flushSync();if(USER&&!USER.guest)api('/api/logout',{method:'POST'}).catch(()=>{});USER=null;hunt=null;huntKey='';STAFF.admin=null;STAFF.finds=[];$('aF1').reset();RANK=null;SAVEK='-';UNTK='-';lsSet(TK,null);lsSet(MK,null);lsSet(CK,null);whoUi();clearNews();showAuth()};
+$('bOut').onclick=async e=>{e.stopPropagation();
+  const player=USER;saveG();saveBeforeHide();$('bOut').disabled=true;
+  await flushSync();$('bOut').disabled=false;
+  if(USER!==player)return;
+  if(!USER.guest)api('/api/logout',{method:'POST'}).catch(()=>{});
+  clearTimeout(SYNC.timer);SYNC=null;USER=null;hunt=null;huntKey='';STAFF.admin=null;STAFF.finds=[];$('aF1').reset();RANK=null;SAVEK='-';UNTK='-';if(lsGet(CK)===(player.guest?'guest':player.id)){lsSet(TK,null);lsSet(MK,null);lsSet(CK,null)}whoUi();clearNews();showAuth()};
 $('who').onclick=()=>{if(USER)openProfile(USER.role==='admin'?'staff':'')};
-function queueSync(now){if(!USER||USER.guest||!lsGet(TK))return;clearTimeout(syncT);syncT=setTimeout(flushSync,now?300:4000)}
-async function flushSync(extra){clearTimeout(syncT);if(!USER||USER.guest||!lsGet(TK)||syncing)return;const s=readSave();if(!s&&!extra)return;syncing=true;const player=USER;
-  try{const d=await api('/api/progress',{method:'PUT',body:Object.assign({save:s||undefined},extra||{})});if(USER!==player)return;RANK=d.rank;Object.assign(USER,d.user);lsSet(MK,JSON.stringify(USER));whoUi()}
-  catch(e){if(e.status===401){lsSet(TK,null);news('Сессия аяқталды','Прогресс осы құрылғыда сақталды. Ойынды Химлабтан қайта аш.','#b8392b','!')}}
-  finally{syncing=false}}
-addEventListener('visibilitychange',()=>{if(document.hidden)flushSync()});
 $('bIntro').onclick=()=>{au();playIntro(()=>toMenu())};$('aIntro').onclick=()=>{au();playIntro(()=>{toMenu();showAuth()})};
-function restoreUser(){const c=lsGet(CK);if(c==='guest'){if(!lsGet(GC)){$('aN').value=lsGet(GN)||'';return false}setUser(guestU(),true);return true}
-  const me=jget(MK);if(me&&lsGet(TK)){setUser(me);const player=USER;api('/api/me').then(d=>{if(USER!==player)return;RANK=d.rank;Object.assign(USER,d.user);USER.prizes=d.prizes||[];afterMe(d);lsSet(MK,JSON.stringify(USER));mergeSave(d.save);whoUi();if(!G||G.demo)menuInfo()}).catch(e=>{if(e.status===401){lsSet(TK,null)}});return true}return false}
+function restoreUser(){
+  const c=lsGet(CK);
+  if(c==='guest'){
+    if(!lsGet(GC)){$('aN').value=lsGet(GN)||'';return false}
+    setUser(guestU(),true);
+  }else{
+    const me=jget(MK);if(!me||c!==me.id||!lsGet(TK))return false;
+    setUser(me);
+  }
+  resumeCloud();return true;
+}
 async function boot(){const jt=juzFromUrl();let jd=null;if(jt)jd=await juzEnter(jt);if(!jd)restoreUser();toMenu();if(JERR&&USER)setTimeout(()=>{showModal(`<div class="kick sc">Химлаб</div><h2>Химлабтан кіру сәтсіз</h2><p style="text-align:center">${esc(JERR)} Әзірге осы құрылғыдағы прогресіңмен ойнай бер.</p><button class="go sc" id="jOk">Түсіндім</button>`);$('jOk').onclick=closeModal},400);
   const after=()=>{if(!USER){showAuth();if(JERR)$('aE1').textContent=JERR+' Аты-жөнің мен кураторыңды жазып ойнай бер.'}};if(!lsGet('himiyaIntro'))playIntro(()=>{toMenu();after()});else after()}
 
@@ -4533,8 +4768,8 @@ function avatarSVG(a,mode){a=Object.assign({},AVD,a||{});const id='w'+(++avN),hd
 /* ================= PROFILE & RATING ================= */
 const AUTHOR={name:'Рустембек Уали Мұратұлы',photo:'img/author.jpg',rows:[['🎓','Түлек','JUZ40 EDUCATION-ның 2025 жылғы БИОХИМ комбинациясы бойынша түлегі'],['🧪','Куратор','SMART ХИМ-21 поток кураторы'],['🏛️','Оқу орны','Астана қ., Т. Шарманов атындағы Қазақ ұлттық медицина университетінің студенті'],['📚','Мамандық','Стоматология']],
   insta:'ualirustembek',wa:'87773446005'};
-let PTAB='me',RCACHE={};
-function openProfile(focus){if(!USER)return;closePanels();if(typeof hideTip==='function')hideTip();PTAB=focus==='rating'||focus==='staff'?focus:'me';renderProfile(focus);if(!USER.guest)flushSync()}
+let PTAB='me';
+function openProfile(focus){if(!USER)return;closePanels();if(typeof hideTip==='function')hideTip();PTAB=focus==='rating'||focus==='staff'?focus:'me';renderProfile(focus);flushSync()}
 function authorCard(){return`<section class="author"><div class="ah"><img src="${AUTHOR.photo}" alt="${esc(AUTHOR.name)}" loading="lazy"><div><small class="sc">Ойын авторы</small><h3>${esc(AUTHOR.name)}</h3></div></div>
   <ul>${AUTHOR.rows.map(r=>`<li><span>${r[0]}</span><div><small>${esc(r[1])}</small><b>${esc(r[2])}</b></div></li>`).join('')}</ul>
   <p class="aq">Сұрақтарың болса:</p><div class="ac"><a href="https://instagram.com/${AUTHOR.insta}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>@${AUTHOR.insta}</a><a href="https://wa.me/7${AUTHOR.wa.slice(1)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 1-2.3.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.3 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.1 1.4z"/></svg>${AUTHOR.wa}</a></div></section>`}
@@ -4544,8 +4779,11 @@ function renderProfile(focus){const s=myStats();s.st9=TP.filter(t=>t.r===8).some
   const tabs=`<div class="ptabs ${stf?'t3':''}"><button class="sc ${PTAB==='me'?'on':''}" data-p="me">Профиль</button><button class="sc ${PTAB==='rating'?'on':''}" data-p="rating">Рейтинг</button>${stf?`<button class="sc stab ${PTAB==='staff'?'on':''}" data-p="staff">${staffName()} кабинеті</button>`:''}</div>`;
   let body='';
   if(PTAB==='me'){
-    const rk=RANK&&!g?`<div class="rk"><div><small>Жалпы рейтинг</small><b>#${RANK.all}</b><span>${RANK.total} оқушы</span></div><div><small>Сынып</small><b>11</b><span>ҰБТ</span></div><div><small>Ұпай</small><b>${USER.score||0}</b><span>рейтинг ұпайы</span></div></div>`:
-      g?`<p class="hint">Бұл прогресс тек осы құрылғыда сақталады, сондықтан рейтингке кірмейді. Ойынды Химлабтан ашсаң, нәтижең ортақ рейтингке түседі.</p>`:`<p class="hint">Рейтинг серверден жүктелуде…</p>`;
+    const rk=`<p id="profileSync" class="hint" role="status">${syncLabel()}</p>${stf?'':`<div class="rk">
+      <div><small>Жалпы рейтинг</small><b id="profileRank">${RANK?'#'+RANK.all:'—'}</b><span id="profileTotal">${RANK?RANK.total+' оқушы':''}</span></div>
+      <div><small>Өлке</small><b>${s.regs.filter(Boolean).length} / ${RG.length}</b><span>аяқталды</span></div>
+      <div><small>Ұпай</small><b id="profilePoints">${USER.score||0}</b><span>рейтинг ұпайы</span></div></div>`}
+      ${g?'<p class="hint">Қонақ ретінде осы браузерде жалғастыр. Жеке кілт браузерде сақталады. Басқа құрылғыдан кіру үшін Химлаб аккаунтын қолдан.</p>':''}`;
     body=`<div class="phero" style="--sc:${st.c}"><div class="pav">${avatarSVG(USER.avatar)}<button class="go sc" id="pEdit">Кейіпкерді өзгерту</button></div>
       <div class="pinfo"><h2>${esc(fullName(USER))}</h2><div class="pcls">${stf?'Әкімші':'11-сынып · Куратор — '+esc(USER.curator||'көрсетілмеген')}</div>
       <div class="ribbon"><span class="rseal">${st.i+1}</span><div><small>Статус</small><b>${st.n}</b></div></div>
@@ -4556,28 +4794,54 @@ function renderProfile(focus){const s=myStats();s.st9=TP.filter(t=>t.r===8).some
       <div id="avEd"></div>${authorCard()}`;
   }else if(PTAB==='staff'){body='<div id="stf"></div>';
   }else{
-    body=`<div class="kick sc">11-сынып · жалпы рейтинг</div><div id="rList" class="rlist2"><p class="hint">Жүктелуде…</p></div>${authorCard()}`;
+    body=`<div class="kick sc">11-сынып · жалпы рейтинг <button id="reloadRating" class="chp">Жаңарту ↻</button></div><div id="rList" class="rlist2"><p class="hint">Жүктелуде…</p></div>${authorCard()}`;
   }
   showModal(`<div class="phead"><div class="kick sc">Химия әлемі</div><button class="x" id="pX" aria-label="Жабу">×</button></div>${tabs}<div class="pbody">${body}</div>`,false,'prof');
   $('pX').onclick=closeModal;$('modal').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{PTAB=b.dataset.p;renderProfile()});
   if(PTAB==='me')$('pEdit').onclick=()=>editAvatar();
   else if(PTAB==='staff')renderStaff();
-  else loadRating()}
-async function loadRating(){const key='',el=$('rList');if(!el)return;
-  const draw=d=>{if(!$('rList'))return;const meId=USER.id;let rows=d.list.map((u,i)=>rrow(u,i+1,u.id===meId)).join('');
-    if(d.me&&!d.list.some(u=>u.id===meId)&&!USER.guest)rows+=`<div class="rsep">…</div>`+rrow(Object.assign({},USER,{built:myStats().built}),d.me.rank.all,true);
-    $('rList').innerHTML=rows||'<p class="hint">Әзірге ешкім жоқ. Бірінші болып ғимарат сал!</p>'};
-  if(RCACHE[key])draw(RCACHE[key]);
-  try{const d=await api('/api/rating');RCACHE[key]=d;if(d.me)RANK=d.me.rank;draw(d)}catch(e){if(!RCACHE[key]&&$('rList'))$('rList').innerHTML=`<p class="hint">${esc(e.message)}</p>`}}
-function rrow(u,n,me){const st=STATUS.reduce((a,x)=>u.built>=x[0]?x:a,STATUS[0]),md=n<=3?['🥇','🥈','🥉'][n-1]:'';
-  return`<div class="rr ${me?'me':''}"><span class="rn">${md||n}</span><span class="ra">${avatarSVG(u.avatar,'head')}</span><div class="rt"><b>${esc(fullName(u))}${me?' (сен)':''}</b><small style="color:${st[2]}">${st[1]}${u.cls?' · '+clsTxt(u.cls):''}</small></div><div class="rv"><b>${u.score||0}</b><small>${u.built}/36 · ${u.stars}★</small></div></div>`}
+  else{$('reloadRating').onclick=()=>renderProfile();loadRating()}}
+async function loadRating(){
+  const el=$('rList'),owner=USER;if(!el)return;
+  const list=[];let loading=false;
+  async function fetchPage(){
+    if(loading)return;
+    loading=true;
+    try{
+      if(!list.length)await flushSync();
+      if(!el.isConnected||USER!==owner)return;
+      const d=await api('/api/rating?offset='+list.length);
+      if(!el.isConnected||USER!==owner)return;
+      if(d.me)RANK=d.me.rank;
+      list.push(...d.list);
+      const rows=list.map((u,i)=>rrow(u,i+1,u.id===d.me?.id));
+      if(d.me&&!list.some(u=>u.id===d.me.id))rows.unshift(rrow(d.me.user,d.me.rank.all,true));
+      el.innerHTML=(rows.join('')||'<p class="hint">Әзірге ешкім жоқ. Бірінші болып ғимарат сал!</p>')+
+        (d.more?'<button class="go ghost sc" id="moreRanks">Келесі 50 оқушы</button>':'');
+      if($('moreRanks'))$('moreRanks').onclick=fetchPage;
+    }catch(e){
+      if(!el.isConnected)return;
+      el.innerHTML=`<p class="hint">${esc(e.message)}</p><button id="retryRanks" class="chp">Қайталау</button>`;
+      $('retryRanks').onclick=loadRating;
+    }finally{loading=false}
+  }
+  await fetchPage();
+}
+function regionCount(u){return (u.regions||[]).filter((n,i)=>n===RGN[i]).length}
+function rrow(u,n,me){
+  const st=STATUS.reduce((a,x)=>u.built>=x[0]?x:a,STATUS[0]),md=n<=3?['🥇','🥈','🥉'][n-1]:'';
+  return `<div class="rr ${me?'me':''}"><span class="rn">${md||n}</span><span class="ra">${avatarSVG(u.avatar,'head')}</span>
+    <div class="rt"><b>${esc(fullName(u))}${me?' (сен)':''}</b><small style="color:${st[2]}">${st[1]} · ${u.guest?'Қонақ':'Химлаб'}</small>
+    ${u.regions?`<small>${regionCount(u)} / ${RG.length} өлке · ${esc(u.curator||'Куратор көрсетілмеген')}</small>`:''}</div>
+    <div class="rv"><b>${u.score||0}</b><small>${u.built}/${TP.length} · ${u.stars}★</small></div></div>`
+}
 function editAvatar(){const a=Object.assign({},AVD,USER.avatar||{}),box=$('avEd');if(!box)return;
   const sw=(k,list)=>`<div class="avrow"><small>${{skin:'Тері',hc:'Шаш түсі',tc:'Киім түсі',pants:'Шалбар',eyes:'Көз'}[k]}</small><div>${list.map(c=>`<button class="swc ${a[k]===c?'on':''}" data-k="${k}" data-v="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}</div></div>`;
   const ch=(k,list,l)=>`<div class="avrow"><small>${l}</small><div>${list.map(([v,n])=>`<button class="chp ${a[k]===v?'on':''}" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div></div>`;
   const draw=()=>{box.innerHTML=`<div class="aved"><div class="avprev">${avatarSVG(a)}</div><div class="avopts">${ch('hair',AV.hair,'Шаш үлгісі')}${sw('hc',AV.hc)}${sw('skin',AV.skin)}${sw('eyes',AV.eyes)}${ch('top',AV.top,'Киім')}${sw('tc',AV.tc)}${sw('pants',AV.pants)}${ch('acc',AV.acc,'Аксессуар')}
     <div class="row2"><button class="go sc" id="avNo">Бас тарту</button><button class="go sc" id="avOk">Сақтау</button></div></div></div>`;
     box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{a[b.dataset.k]=b.dataset.v;draw()});
-    $('avNo').onclick=()=>{box.innerHTML=''};$('avOk').onclick=()=>{USER.avatar=a;if(USER.guest)lsSet('himiyaAvatar:'+guestSuffix(USER.fn,USER.curator),JSON.stringify(a));else{lsSet(MK,JSON.stringify(USER));flushSync({avatar:a})}whoUi();renderProfile()}};
+    $('avNo').onclick=()=>{box.innerHTML=''};$('avOk').onclick=()=>{USER.avatar=a;if(USER.guest)lsSet('himiyaAvatar:'+guestSuffix(lsGet(GN),lsGet(GC)),JSON.stringify(a));else lsSet(MK,JSON.stringify(USER));flushSync({avatar:a});whoUi();renderProfile()}};
   draw();box.scrollIntoView({behavior:'smooth',block:'start'})}
 
 {const _rp=renderProfile;renderProfile=function(...a){_rp.apply(this,a);addBack()}}openProfile=navWrap(openProfile);
@@ -4610,30 +4874,39 @@ function winnerBoard(list=[]){
       <span>${esc(w.curator||'Куратор көрсетілмеген')} · ${ago(w.finished)}</span><code>${esc(w.code)}</code></div>`).join('')||'<p class="hint">Сөзді толық жинаған оқушылар осында көрінеді.</p>'}</details>`;
 }
 
-let STAFF={admin:null,aq:'',af:'all',asort:'seen'};
+let STAFF={admin:null,aq:'',af:'all',asort:'score'};
 const ago=t=>{if(!t)return'—';const m=Math.round((Date.now()-t)/6e4);if(m<2)return'жаңа ғана';if(m<60)return m+' мин бұрын';const h=Math.round(m/60);if(h<24)return h+' сағ бұрын';const d=Math.round(h/24);return d<30?d+' күн бұрын':new Date(t).toLocaleDateString('kk-KZ')};
 const staffName=()=>'Әкімші';
-function renderStaff(){const el=$('stf');if(!el)return;el.innerHTML='<div id="stfB"></div>';if(!STAFF.admin)return loadAdmin();drawAll()}
-async function loadAdmin(){const b=$('stfB');if(b)b.innerHTML='<p class="hint">Жүктелуде…</p>';try{const[a,f]=await Promise.all([api('/api/staff/admin'),api('/api/staff/finds').catch(()=>({finds:[]}))]);STAFF.admin=a;STAFF.finds=f.finds||[];STAFF.at=Date.now();lsSet(FSK,String(Date.now()))}catch(e){if(b)b.innerHTML=`<p class="hint">${esc(e.message)}</p>`;return}drawAll()}
+function renderStaff(){const el=$('stf');if(!el)return;el.innerHTML='<div id="stfB"></div>';loadAdmin()}
+async function loadAdmin(){const owner=USER,b=$('stfB');if(b)b.innerHTML='<p class="hint">Жүктелуде…</p>';try{const[a,f]=await Promise.all([api('/api/staff/admin'),api('/api/staff/finds').catch(()=>({finds:[]}))]);if(USER!==owner||!b?.isConnected)return;STAFF.admin=a;STAFF.finds=f.finds||[];STAFF.at=Date.now();lsSet(FSK,String(Date.now()))}catch(e){if(b)b.innerHTML=`<p class="hint">${esc(e.message)}</p>`;return}drawAll()}
 function drawAll(){const b=$('stfB');if(!b)return;const A=STAFF.admin,T=A.totals,now=Date.now(),q=STAFF.aq.trim().toLowerCase();
-  const F={all:()=>1,day:u=>now-u.seen<864e5,week:u=>now-u.seen<7*864e5,lost:u=>now-u.seen>=7*864e5,zero:u=>!u.built};
+  const F={all:()=>1,guest:u=>u.guest,juz:u=>!u.guest,day:u=>now-u.seen<864e5,week:u=>now-u.seen<7*864e5,lost:u=>now-u.seen>=7*864e5,zero:u=>!u.built};
   let L=A.users.filter(u=>u.role!=='admin'&&F[STAFF.af](u)&&(!q||(u.name+' '+(u.curator||'')).toLowerCase().includes(q)));
-  const S={seen:(a,b)=>b.seen-a.seen,score:(a,b)=>b.score-a.score,built:(a,b)=>b.built-a.built||b.score-a.score,name:(a,b)=>a.name.localeCompare(b.name,'kk'),fresh:(a,b)=>b.created-a.created};L.sort(S[STAFF.asort]);
+  const S={seen:(a,b)=>b.seen-a.seen,score:(a,b)=>a.rank-b.rank,built:(a,b)=>b.built-a.built||b.score-a.score,name:(a,b)=>a.name.localeCompare(b.name,'kk'),fresh:(a,b)=>b.created-a.created};L.sort(S[STAFF.asort]);
   const lost=A.users.filter(u=>u.role!=='admin'&&now-u.seen>=7*864e5).length;
   const chip=(k,n)=>`<button data-af="${k}" class="${STAFF.af===k?'on':''}">${n}</button>`;
   const FD=STAFF.finds||[];
   b.innerHTML=`${winnerBoard(A.winners)}<details class="fbox" ${FD.length?'open':''}><summary class="sc">Олжалар мен сыйлықтар · ${FD.length}</summary>${FD.length?`<div class="flist">${FD.slice(0,60).map(findRow).join('')}</div>`:'<p class="hint">Әзірге ешкім олжа таппады. Оқушы сирек затты тапқанда, ол осында шығады.</p>'}</details><div class="kpi"><div><b>${T.users}</b><small>барлық оқушы</small></div><div class="g"><b>${T.day}</b><small>бүгін кірді</small></div><div><b>${T.week}</b><small>7 күнде</small></div><div class="r"><b>${lost}</b><small>7+ күн жоқ</small></div><div><b>${T.fresh}</b><small>жаңа (7 күн)</small></div></div>${adminCharts(A.users.filter(u=>u.role!=='admin'),now)}
-   <div class="gchips">${chip('all','Бәрі')}${chip('day','Бүгін белсенді')}${chip('week','7 күнде')}${chip('lost','7+ күн кірмеген')}${chip('zero','Ғимарат салмаған')}</div>
+   <div class="gchips">${chip('all','Бәрі')}${chip('juz','Химлаб')}${chip('guest','Қонақ')}${chip('day','Бүгін белсенді')}${chip('week','7 күнде')}${chip('lost','7+ күн кірмеген')}${chip('zero','Ғимарат салмаған')}</div>
    <div class="stools"><input id="saQ" type="search" placeholder="Аты немесе кураторы бойынша іздеу" value="${esc(STAFF.aq)}">
-    <select id="saS">${[['seen','Соңғы кіру'],['score','Ұпай'],['built','Ғимарат'],['fresh','Жаңа тіркелгендер'],['name','Аты (А–Я)']].map(([k,n])=>`<option value="${k}" ${STAFF.asort===k?'selected':''}>${n}</option>`).join('')}</select>
+    <select id="saS">${[['seen','Соңғы кіру'],['score','Рейтинг'],['built','Ғимарат'],['fresh','Жаңа тіркелгендер'],['name','Аты (А–Я)']].map(([k,n])=>`<option value="${k}" ${STAFF.asort===k?'selected':''}>${n}</option>`).join('')}</select>
     <button class="chp" id="saCsv">CSV ↓</button><button class="chp" id="saRe" title="Жаңарту">↻</button></div>
    <p class="hint" style="margin:0 0 8px">Көрсетілді: ${L.length} оқушы · тізім ${ago(STAFF.at)} жаңартылды</p>
-   <div class="slist">${L.map(u=>{const off=now-u.seen>=7*864e5;return`<div class="sr ${off?'out':'in'}"><span class="ra">${avatarSVG(u.avatar,'head')}</span><div class="rt"><b>${esc(u.name)}</b><small>${u.cls?esc(clsTxt(u.cls))+' · ':''}${u.logins||1} рет кірді · тіркелді ${ago(u.created)}</small>${curatorEditor(u)}</div><span class="pill">${ago(u.seen)}</span><div class="rv"><b>${u.built}/36</b><small>${u.acc?u.acc+'% · ':''}${u.score} ұпай</small></div><div class="bb"><i style="width:${Math.round(u.built/36*100)}%"></i></div></div>`}).join('')||'<p class="hint">Ешкім табылмады.</p>'}</div>`;
+   <div class="slist">${L.map(u=>{const off=now-u.seen>=7*864e5;
+     const status=STATUS.reduce((a,x)=>u.built>=x[0]?x:a,STATUS[0]);
+     return`<div class="sr ${off?'out':'in'}">
+     <b class="studentPlace">#${u.rank}</b>
+     <div class="rt"><b>${esc(u.name)}</b><small>${u.guest?'Қонақ':'Химлаб'} · ${status[1]} · ${u.logins||1} рет кірді</small>${curatorEditor(u)}</div>
+     <span class="pill">${ago(u.seen)}</span><div class="rv"><b>${u.score} ұпай</b><small>${u.built}/${TP.length} ғимарат</small></div>
+     <details class="studentLevels"><summary>${regionCount(u)}/${RG.length} өлке · ${u.stars}★ · дәлдік ${u.acc}%</summary>
+       <div>${RG.map((rg,i)=>`<span>${esc(rg.n)} <b>${u.regions[i]}/${RGN[i]}</b></span>`).join('')}</div>
+       <small>ҰБТ рекорды ${u.best}% · Тіркелді ${ago(u.created)}</small></details>
+     <div class="bb"><i style="width:${Math.round(u.built/TP.length*100)}%"></i></div></div>`}).join('')||'<p class="hint">Ешкім табылмады.</p>'}</div>`;
   wireCurators(b);wireFinds(b);b.querySelectorAll('[data-af]').forEach(x=>x.onclick=()=>{STAFF.af=x.dataset.af;drawAll()});
   const qi=$('saQ');qi.oninput=()=>{STAFF.aq=qi.value;const p=qi.selectionStart;drawAll();const n=$('saQ');n.focus();try{n.setSelectionRange(p,p)}catch(e){}};
   $('saS').onchange=e=>{STAFF.asort=e.target.value;drawAll()};
   $('saRe').onclick=()=>{STAFF.admin=null;loadAdmin()};
-  $('saCsv').onclick=()=>csv(['Аты-жөні','Сынып','Куратор','Кіру саны','Тіркелген','Соңғы кіру','Ғимарат','Жұлдыз','Дәлдік %','Ұпай'],L.map(u=>[u.name,'11',u.curator,u.logins,new Date(u.created).toLocaleString('kk-KZ'),new Date(u.seen).toLocaleString('kk-KZ'),u.built,u.stars,u.acc,u.score]),'himiya-oqushylar.csv')}
+  $('saCsv').onclick=()=>csv(['Орын','Кіру түрі','Өлке','Аты-жөні','Сынып','Куратор','Кіру саны','Тіркелген','Соңғы кіру','Ғимарат','Жұлдыз','Дәлдік %','Ұпай','ҰБТ %',...RG.map(r=>r.n)],L.map(u=>[u.rank,u.guest?'Қонақ':'Химлаб',regionCount(u),u.name,'11',u.curator,u.logins,new Date(u.created).toLocaleString('kk-KZ'),new Date(u.seen).toLocaleString('kk-KZ'),u.built,u.stars,u.acc,u.score,u.best,...u.regions]),'himiya-oqushylar.csv')}
 function csv(head,rows,name){const q=v=>{v=v==null?'':String(v);if(/^\s*[=+@-]/.test(v))v="'"+v;return/[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const blob=new Blob(['﻿'+[head,...rows].map(r=>r.map(q).join(';')).join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 

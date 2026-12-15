@@ -38,3 +38,13 @@ CREATE TABLE IF NOT EXISTS word_finishes (
   code TEXT NOT NULL UNIQUE,
   guest_name TEXT, guest_curator TEXT
 );
+-- Independent, permanent lesson credit. No changes to letters, places, codes or game saves.
+CREATE TABLE IF NOT EXISTS word_mastery (
+  player TEXT NOT NULL,
+  topic TEXT NOT NULL,
+  PRIMARY KEY(player,topic)
+);
+CREATE TABLE IF NOT EXISTS word_legacy (
+  player TEXT PRIMARY KEY,
+  imported INTEGER NOT NULL DEFAULT 0
+);

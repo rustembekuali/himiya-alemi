@@ -737,6 +737,13 @@ body.inmenu:not(.intro) #cv { transform:translate(-50%,-50%) perspective(1800px)
 #wordHunt .winner{background:#214c42;color:#fff5d2}
 #wordHunt .winner :is(p,b){color:#fff1bd;margin:6px 0}
 #wordHunt .winner a{background:#ffdf8f;color:#38220b}
+.levelTrack{margin:14px auto 0;max-width:430px;color:#4b3924;font-size:15px}
+.levelTrack>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0}
+.levelTrack span{padding:5px 6px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px;border:1px solid #b49a6b;border-radius:5px;background:#f3e4c7}
+.levelTrack .done{background:#28584a;color:#fff5d2;border-color:#1a4937}
+#wordHunt .levelTrack p{font-size:15px;line-height:1.35;margin:10px 0}
+#tray #tLoot.ready #nLoot{color:#fffde7;background:#256044;box-shadow:0 0 0 2px #ffdc73,0 0 10px #ffcc54}
+@media(max-width:470px){.levelTrack>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .foundLetter{display:block;color:#275548;font-size:22px}
 .loot.huntTiles{display:grid;grid-template-columns:repeat(10,minmax(0,36px));gap:clamp(2px,.7vw,5px);max-width:420px;margin:12px auto}
 .huntTiles span{width:auto;min-width:0;height:clamp(34px,9vw,44px);font-size:clamp(17px,4vw,23px)}
@@ -870,7 +877,8 @@ body.inmenu:not(.intro) #cv { transform:translate(-50%,-50%) perspective(1800px)
 {
 const $=id=>document.getElementById(id);
 const rng=seed=>{let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647};
-const R=Math.random;
+let lessonRandom=null;
+const R=()=>lessonRandom?lessonRandom():Math.random();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const elB=t=>{const x=T[t]&&!ITEM[t]?{c:T[t].c,t:T[t].t,s:T[t].sym}:ITEM[t]?{c:ITEM[t].c,t:ITEM[t].t,s:isym(t)}:{c:'#e4d6b3',t:INK,s:t};return`<span class="el" style="background:${x.c};color:${x.t}">${x.s}</span>`};
 const d2=(a,b,c,d)=>Math.hypot(a-c,b-d);
@@ -884,7 +892,7 @@ const mkC=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Ma
 const WW=2800,WH=1800,PS=1.15,SPR=innerWidth<700?2:2.5,QTIME=45,MAXLV=3;
 const CX0=WW/2,CY0=WH/2;
 const ELC={H:'#eef3f6',O:'#c8432f',Na:'#8a5bb0',Cl:'#5f9a3c',C:'#38332e',N:'#3c63a8',S:'#e0b73b',Fe:'#a8622f',V:'#7a8a9a',Pt:'#c9c9cf'};
-const pk=a=>a[Math.floor(Math.random()*a.length)];
+const pk=a=>a[Math.floor(R()*a.length)];
 const fmt=x=>String(Math.round(x*1000)/1000).replace('.',',');
 const SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹',sup=n=>String(n).split('').map(c=>SUPD[+c]).join(''),SUBD='₀₁₂₃₄₅₆₇₈₉',sb=n=>n===1?'':String(n).split('').map(c=>SUBD[+c]).join('');
 const RG=[
@@ -1497,7 +1505,7 @@ TP.forEach(t=>{const h=HARD[t.id];if(!h)return;const g=t.gen;t.gen=function(){re
 const T={};TP.forEach(t=>{T[t.id]={sym:t.id,n:t.b,c:RG[t.r].c,t:'#fff',k:t.k,pile:t.pile,roof:t.roof}});
 const STG=['Іргетас','Қаңқа','Ғимарат','Жақсарту'];
 const STGD=['Бос алаң. Сабақты бастасаң, құрылыс басталады.','Сабақ өтілді. Екі есепті көмексіз шығарсаң, ғимарат салынады.','Ғимарат салынды! Тексеруді қайта тапсырып, жақсарта аласың.','Ғимарат жақсартылды.'];
-const HINTS=['Жыпылықтаған «Сабақ» белгісін бас — келесі тақырып сені күтіп тұр.','Әр 3 сабақ өткен сайын жасырын сөздің бір әрпі ашылады. Оны жарқыраған нысаннан ал.','Сол жақ жоғарыдағы дөңгелек белгіні басып, ауа райын таңда.','Ғимаратты бас: сабақты қайталауға, тексеруді қайта тапсыруға болады.','Аралдағы 2 сабақты өтсең, келесі өлке ашылады.','Қате шықса — қорықпа. Ол «Қателер дәптеріне» түседі, кейін қайта шығарасың.','Әр ғимарат 3 рет жақсарады: тексеруді көмексіз қайта тапсыр.','Картаны саусақпен жылжыт, дөңгелекпен жақында.','Жарқыраған жұлдызшалар — химиялық ғажайыптар. Тауып көр!','Салынған ғимараттардың арасында тұрғындар серуендейді: әлем өскен сайын олар көбейеді.'];
+const HINTS=['Жыпылықтаған «Сабақ» белгісін бас — келесі тақырып сені күтіп тұр.','Бірінші ғимаратты салғанда бір әріп ашылады. Әр өлкенің 5 ғимаратын толық салсаң, тағы бір әріп табасың.','Сол жақ жоғарыдағы дөңгелек белгіні басып, ауа райын таңда.','Ғимаратты бас: сабақты қайталауға, тексеруді қайта тапсыруға болады.','Аралдағы 2 сабақты өтсең, келесі өлке ашылады.','Қате шықса — қорықпа. Ол «Қателер дәптеріне» түседі, кейін қайта шығарасың.','Әр ғимарат 3 рет жақсарады: тексеруді көмексіз қайта тапсыр.','Картаны саусақпен жылжыт, дөңгелекпен жақында.','Жарқыраған жұлдызшалар — химиялық ғажайыптар. Тауып көр!','Салынған ғимараттардың арасында тұрғындар серуендейді: әлем өскен сайын олар көбейеді.'];
 
 const ZONES=[[700,440]];
 const PN=['Ақбұлақ','Көктөбе','Тасжол','Қарасай','Жаңатас','Бозарал','Сарыбел','Құмкөл','Ақсу','Шалқар','Ортаауыл','Бестау','Жасылсай','Тереңөзек','Үшқайың','Талды','Майтөбе','Қызылжар','Ақжар','Көлсай','Сұлутөр','Бұлақты','Қоңыртөбе','Белағаш','Шыбындыкөл','Қарабұлақ','Кеңсай','Алтынкөл','Ойжайлау','Тұзтөбе','Тамшы','Жарқын','Сарыарқа','Көкжиек','Ақтоғай','Жезді','Қаражал','Шолақ','Айыртау','Боралдай','Теректі','Жетісу','Арыстан','Мыңбұлақ','Көкпекті','Ақкөл','Сайрам','Ұлытау','Ертіс','Нұрлы','Талдыкөл','Бесқала','Қызылтас','Жаңаарқа','Ақтас','Көктерек'];
@@ -1734,6 +1742,22 @@ function assessmentPair(t){
   let second=t.gen();
   for(let n=0;second.q===first.q&&n<12;n++)second=t.gen();
   return [first,second];
+}
+// Replay the same two end-of-lesson questions in the Worker. Leave world randomness alone.
+function lessonPair(t,owner,attempt){
+  let seed=attempt;
+  for(const ch of owner+'@'+t.id)seed=Math.imul(seed^ch.charCodeAt(0),16777619)>>>0;
+  const before=lessonRandom;
+  lessonRandom=rng(seed);
+  try{return assessmentPair(t)}finally{lessonRandom=before}
+}
+// The first building and each fully restored region give one separate find.
+function wordLevels(topics){
+  const done=new Set(topics);
+  const counts=RG.map(()=>0);
+  for(const t of TP)if(done.has(t.id))counts[t.r]++;
+  const full=counts.filter((n,i)=>n===RGN[i]).length;
+  return {counts,full,allowed:Number(counts.some(n=>n>0))+full};
 }
 function examSet(){
   const selected=[],topics=new Set();
@@ -2785,7 +2809,7 @@ function curPos(id){if(!W)return null;if(W.cur[id]){const c=W.cur[id];return{x:c
   if(id==='balloon'){const x=CX0+520*Math.cos(CLK*.031),y=CY0-30+250*Math.sin(CLK*.047);return{x,y,hy:y-95}}
   if(id==='storm'){const x=WW/2-(WW/2-125)*Math.cos(CLK*.015),y=CY0-200+90*Math.sin(CLK*.05);return{x,y,hy:y-150}}
   if(id==='barge'){const u=.08+((CLK*.007)%1)*.84,r=riverAt(u);return{x:r[0],y:r[1],hy:r[1]-8,a:r[2]}}}
-function glint(x,y,k,id){if(hasLetter(id))return;const s=(4+1.8*Math.sin(CLK*3+id.length))*Math.max(k,.8/cam.s),a=CLK*1.5;cx.save();cx.translate(x,y);cx.rotate(a);cx.fillStyle='rgba(255,230,120,.95)';cx.beginPath();for(let i=0;i<8;i++){const r=i%2?s*.35:s*1.6,b=i*Math.PI/4;cx.lineTo(Math.cos(b)*r,Math.sin(b)*r)}cx.closePath();cx.fill();cx.restore()}
+function glint(x,y,k,id){if(!G.demo&&(!canFind()||hasLetter(id)))return;const s=(4+1.8*Math.sin(CLK*3+id.length))*Math.max(k,.8/cam.s),a=CLK*1.5;cx.save();cx.translate(x,y);cx.rotate(a);cx.fillStyle='rgba(255,230,120,.95)';cx.beginPath();for(let i=0;i<8;i++){const r=i%2?s*.35:s*1.6,b=i*Math.PI/4;cx.lineTo(Math.cos(b)*r,Math.sin(b)*r)}cx.closePath();cx.fill();cx.restore()}
 function drawCurGround(k){const c=W.cur;
   {const p=c.geyser,ph=(CLK*.14)%1,h=ph<.35?Math.sin(ph/.35*Math.PI)*42:0;cx.fillStyle='#8a7d6a';for(let i=0;i<7;i++){const a=i/7*6.283;cx.beginPath();cx.arc(p.x+Math.cos(a)*11,p.y+Math.sin(a)*5,3.2,0,6.283);cx.fill()}cx.fillStyle='#7fc4d6';cx.beginPath();cx.ellipse(p.x,p.y,8,3.5,0,0,6.283);cx.fill();
     if(h>1){cx.fillStyle='rgba(225,245,252,.85)';cx.beginPath();cx.moveTo(p.x-3,p.y);cx.quadraticCurveTo(p.x-6,p.y-h*.6,p.x,p.y-h);cx.quadraticCurveTo(p.x+6,p.y-h*.6,p.x+3,p.y);cx.fill()}
@@ -3098,17 +3122,17 @@ function medPos(s,k) {
 cv.addEventListener('pointerdown',e=>{
   if(!G||G.demo||modal||CINE||opening)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}
   ptrs.set(e.pointerId,[e.clientX,e.clientY]);
-  if(ptrs.size===2){const a=[...ptrs.values()];drag={mode:'pinch',d0:Math.max(10,d2(a[0][0],a[0][1],a[1][0],a[1][1])),s0:cam.s};return}
+  if(ptrs.size===2){huntTarget='';const a=[...ptrs.values()];drag={mode:'pinch',d0:Math.max(10,d2(a[0][0],a[0][1],a[1][0],a[1][1])),s0:cam.s};return}
   const[px,py]=evPt(e);drag={mode:'pan',sx:px,sy:py,x0:cam.x,y0:cam.y,moved:false}});
 cv.addEventListener('pointermove',e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(!drag)return;
   if(drag.mode==='pinch'){if(ptrs.size<2)return;const a=[...ptrs.values()];cam.s=cam.ts=clampS(drag.s0*d2(a[0][0],a[0][1],a[1][0],a[1][1])/drag.d0);cam.manual=true;return}
-  const[px,py]=evPt(e),dx=px-drag.sx,dy=py-drag.sy;if(!drag.moved&&Math.hypot(dx,dy)>6){drag.moved=true;cam.manual=true}
+  const[px,py]=evPt(e),dx=px-drag.sx,dy=py-drag.sy;if(!drag.moved&&Math.hypot(dx,dy)>6){drag.moved=true;huntTarget='';cam.manual=true}
   if(drag.moved){cam.x=cam.tx=clampX(drag.x0-dx/cam.s);cam.y=cam.ty=clampY(drag.y0-dy/cam.s)}});
 cv.addEventListener('pointerup',e=>{ptrs.delete(e.pointerId);if(!drag)return;const d=drag;drag=null;if(d.mode==='pinch')return;if(!d.moved){const[px,py]=evPt(e);clickAt(px,py)}});
 cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null});
-cv.addEventListener('wheel',e=>{if(!G||G.demo||modal||CINE||opening)return;e.preventDefault();const[px,py]=evPt(e),[wx,wy]=toW(px,py),s=clampS(cam.s*Math.exp(-e.deltaY*.0015));cam.s=cam.ts=s;cam.x=cam.tx=clampX(wx-(px-CW/2)/s);cam.y=cam.ty=clampY(wy-(py-CH0/2)/s);cam.manual=true},{passive:false});
+cv.addEventListener('wheel',e=>{if(!G||G.demo||modal||CINE||opening)return;huntTarget='';e.preventDefault();const[px,py]=evPt(e),[wx,wy]=toW(px,py),s=clampS(cam.s*Math.exp(-e.deltaY*.0015));cam.s=cam.ts=s;cam.x=cam.tx=clampX(wx-(px-CW/2)/s);cam.y=cam.ty=clampY(wy-(py-CH0/2)/s);cam.manual=true},{passive:false});
 function clickAt(px,py){const[wx,wy]=toW(px,py),k=K();
-  if(huntTarget&&CLK<huntUntil){
+  if(huntTarget&&canFind()&&CLK<huntUntil){
     const p=curPos(huntTarget);
     if(p&&d2(p.x,p.hy,wx,wy)<Math.max(36,20/cam.s)){openCur(huntTarget);return}
   }
@@ -3497,13 +3521,13 @@ function acc(){return G.chk?Math.round(G.chkOk/G.chk*100)+'%':'—'}
 function ui(){if(!G||G.demo)return;const b=builtN();
   setNum('yrN',b);setNum('sc0',b+'/'+TP.length);setNum('sc1',stars());setNum('sc2',acc());$('emb').style.setProperty('--p',(b/TP.length*100).toFixed(1)+'%');
   $('wName').textContent=G.name;const n=nextSt();$('wReg').textContent=n?RG[TPI[n.type].r].n:'Әлем толық салынды';
-  setNum('nTop',G.stations.filter(s=>s.stage>=1).length+'/'+TP.length);setNum('nMis',G.mis.length);$('tMis').classList.toggle('zero',!G.mis.length);setNum('nBook',G.stations.filter(s=>s.stage>=1).length);setNum('nLoot',letterCount(hunt)+'/'+CURN);
+  setNum('nTop',G.stations.filter(s=>s.stage>=1).length+'/'+TP.length);setNum('nMis',G.mis.length);$('tMis').classList.toggle('zero',!G.mis.length);setNum('nBook',G.stations.filter(s=>s.stage>=1).length);setNum('nLoot',letterCount(hunt)+'/'+CURN);$('tLoot').classList.toggle('ready',canFind());
   $('tNextL').textContent=n?(n.stage?'Ғимаратты сал':'Келесі сабақ'):'Жаттығу';renderChips();if(openS)renderSt()}
 let chipsKey='';
 function renderChips(){if(!G||G.demo)return;const key=RG.map((rg,r)=>regOpen(r)+':'+G.stations.filter(s=>TPI[s.type].r===r&&s.stage>=2).length).join('|');if(key===chipsKey)return;chipsKey=key;
   $('chips').innerHTML=RG.map((rg,r)=>{const open=regOpen(r),n=G.stations.filter(s=>TPI[s.type].r===r&&s.stage>=2).length;
     return`<button class="chip${open?'':' lock'}" data-r="${r}" style="--c:${rg.c}" aria-label="${esc(rg.n)}"><span class="rn">${r+1}</span><b>${open?n+'/'+RGN[r]:LOCKSVG}</b><small>${esc(rg.s)}</small></button>`}).join('');
-  $('chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const r=+b.dataset.r,p=W.reg[r];focusOn(p.x,p.y+170,Math.max(cam.s,.7));snd('ui');if(!regOpen(r))news(RG[r].n,`Бұл өлке әлі жабық. «${RG[r-1].n}» өлкесінде 2 сабақты өткенде ашылады.`,RG[r].c,String(r+1))})}
+  $('chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const r=+b.dataset.r,p=W.reg[r];huntTarget='';focusOn(p.x,p.y+170,Math.max(cam.s,.7));snd('ui');if(!regOpen(r))news(RG[r].n,`Бұл өлке әлі жабық. «${RG[r-1].n}» өлкесінде 2 сабақты өткенде ашылады.`,RG[r].c,String(r+1))})}
 $('bAtlas').onclick=()=>{au();openAtlas()};
 function closePanels(){openS=null;$('sc').classList.add('hide')}
 function openStation(s){openS=s.id;$('sc').classList.remove('hide');renderSt()}
@@ -3542,7 +3566,7 @@ function hideTip(){tipKey=null;$('tip').classList.add('hide');if(tipQ.length&&!m
 $('tipB').onclick=hideTip;
 
 /* ================= MODALS ================= */
-function showModal(html,sm,cls){modal=true;drag=null;ptrs.clear();const m=$('modal');m.innerHTML=`<div class="sheet ${sm?'sm':''} ${cls||''}">${html}</div>`;m.classList.remove('hide');if(!matchMedia('(pointer:coarse)').matches)m.querySelector('button')?.focus({preventScroll:true})}
+function showModal(html,sm,cls){huntTarget='';modal=true;drag=null;ptrs.clear();const m=$('modal');m.innerHTML=`<div class="sheet ${sm?'sm':''} ${cls||''}">${html}</div>`;m.classList.remove('hide');if(!matchMedia('(pointer:coarse)').matches)m.querySelector('button')?.focus({preventScroll:true})}
 function closeModal(){clearTimeout(qTimer);modal=false;LS=null;NAV=[];CURP=null;$('modal').classList.add('hide');$('modal').innerHTML='';if(!tipKey&&tipQ.length)showTip(tipQ.shift(),true)}
 function sheet(html,cls){const sh=$('modal').querySelector('.sheet');if(modal&&sh&&sh.classList.contains(cls)){sh.innerHTML=html;sh.scrollTop=0;return}showModal(html,false,cls)}
 /* Жасырын сөз. Ойынның сақталған күйі мен жарыс нәтижесі бір-бірінен тәуелсіз. */
@@ -3560,21 +3584,50 @@ function startHunt(){
       lsSet(key,huntKey);
     }
   }
+  restoreChecks();
   if(USER.role!=='admin')syncHunt().catch(()=>{});
 }
 const letterCount=h=>h?h.tiles.filter(Boolean).length:0;
-/* Әр келесі әріп өтілген сабақ санымен ашылады. Сервер де осы ережені тексереді. */
-const HUNT_PER=3;
-const lettersOpen=()=>Math.min(CURN,Math.floor(myStats().built/HUNT_PER));
-const huntSave=()=>(G&&!G.demo)?saveObj():readSave();
+const lettersOpen=()=>hunt?.allowed||0;
+const canFind=()=>lettersOpen()>letterCount(hunt);
 const hasLetter=id=>hunt&&hunt.tiles.some(t=>t&&t.object===id);
+const huntOwner=()=>USER?.guest?huntKey:USER?.id||'';
+let checks={},legacySave=null;
+function restoreChecks(){
+  checks=jget(SAVEK+':checks')||{};
+  const prior=USER.guest&&!lsGet(SAVEK+':levels')&&readSave();
+  legacySave=prior?{ver:3,st:prior.st,chk:prior.chk,chkOk:prior.chkOk}:null;
+}
+function creditLesson(L){
+  if(!USER||USER.role==='admin'||G.demo||hunt?.complete||hunt?.topics.includes(L.t.id))return;
+  const id=L.t.id;
+  checks[id]=[id,L.attempt,...L.ans.map((a,i)=>L.q[i].o?a.pick:a.your)];
+  lsSet(SAVEK+':checks',JSON.stringify(checks));
+  const before=Math.max(lettersOpen(),letterCount(hunt)),owner=USER;
+  syncHunt().then(()=>{
+    if(owner!==USER||!canFind()||lettersOpen()<=before)return;
+    const first=lettersOpen()===1;
+    news('Жаңа әріп ашылды!',(first?'Алғашқы ғимаратың салынды.':'«'+RG[L.t.r].n+'» өлкесі толық аяқталды.')+' «Құпия» бөлімінен әріпті ізде.','#946510','✦');
+  }).catch(()=>{}); // Kept locally. Retry on reconnect, next lesson or when opening the hunt.
+}
+addEventListener('online',()=>{if(USER&&USER.role!=='admin'&&Object.keys(checks).length)syncHunt().catch(()=>{})});
 async function syncHunt(object){
   const player=USER;
-  const data=await api('/api/hunt',{method:'POST',guestKey:player.guest?huntKey:null,
-    body:player.guest?{object,name:player.fn,curator:player.curator,save:huntSave()}:{object,save:huntSave()}});
+  const body={object,checks:Object.values(checks),legacy:legacySave};
+  if(player.guest)Object.assign(body,{name:player.fn,curator:player.curator});
+  const data=await api('/api/hunt',{method:'POST',guestKey:player.guest?huntKey:null,body});
   if(USER!==player)return;
-  if(!Array.isArray(data.tiles)||data.tiles.length!==CURN)throw new Error('Жарысқа қосылу мүмкін болмады.');
-  if(letterCount(data)>=letterCount(hunt))hunt=data;
+  if(!Array.isArray(data.tiles)||data.tiles.length!==CURN||!Array.isArray(data.topics))throw new Error('Жарысқа қосылу мүмкін болмады.');
+  if(player.guest){legacySave=null;lsSet(SAVEK+':levels','1')}
+  for(const id of data.topics)delete checks[id];
+  lsSet(SAVEK+':checks',Object.keys(checks).length?JSON.stringify(checks):null);
+  // A slow background response must not hide an already confirmed lesson or find.
+  if(hunt){
+    data.topics=[...new Set([...hunt.topics,...data.topics])];
+    data.allowed=Math.max(data.allowed,hunt.allowed);
+    if(letterCount(data)<letterCount(hunt))Object.assign(data,{tiles:hunt.tiles,complete:hunt.complete,won:hunt.won,code:hunt.code,place:hunt.place});
+  }
+  hunt=data;
   if(G&&!G.demo)ui();
 }
 function tilesHtml(id){
@@ -3595,49 +3648,67 @@ async function showWord(id){
   const box=$('wordHunt'),student=USER;
   if(!box||!student)return;
   if(student.role==='admin'){box.textContent='Әкімші жарысқа қатыспайды. Нәтижелер әкімші кабинетінде.';return}
-  let fresh=id&&!hasLetter(id);
   box.innerHTML='<p class="hint">Әріптер тексеріліп жатыр…</p>';
+  let fresh=false;
   try{
-    if(fresh&&(!hunt||letterCount(hunt)>=lettersOpen())){await syncHunt();fresh=!hasLetter(id)}
-    if(fresh&&letterCount(hunt)>=lettersOpen())return lockedWord(box);
-    if(!hunt||fresh||(!id&&!hunt.complete))await syncHunt(id);
-  }
-  catch(e){
+    if(!hunt||!id||!canFind())await syncHunt();
     if(!box.isConnected||student!==USER)return;
-    if(e.status===403&&hunt)return lockedWord(box);
-    box.innerHTML=`${tilesHtml()}<p class="hint">${esc(e.message)} ${id?'Әріптің сақталғанын тексеру үшін қайта бас.':''}</p><button class="go ghost sc" id="retryHunt">Қайталау</button>`;
+    if(id&&!hasLetter(id)&&canFind()){
+      try{await syncHunt(id);fresh=!!hasLetter(id)}
+      catch(e){if(e.status!==403)throw e;await syncHunt()}
+    }
+  }catch(e){
+    if(!box.isConnected||student!==USER)return;
+    box.innerHTML=`${tilesHtml()}<p class="hint">${esc(e.message)} Өткен сабақтарың сақталды.</p><button class="go ghost sc" id="retryHunt">Қайталау</button>`;
     $('retryHunt').onclick=()=>showWord(id);return;
   }
   if(!box.isConnected||student!==USER||!hunt)return;
   const tile=id&&hunt.tiles.find(t=>t?.object===id);
-  if(fresh&&tile)snd('level');
+  if(fresh)snd('level');
+  const status=tile?`«${esc(tile.letter)}» ${fresh?'әрпін таптың!':'әрпі жиналған'}`:id?'Келесі әріп әлі жабық':'';
   box.innerHTML=`<div class="kick sc">Жасырын сөз · ${letterCount(hunt)} / ${CURN}</div>
-    ${tile?`<b class="foundLetter">«${esc(tile.letter)}» ${fresh?'әрпін таптың!':'әрпі жиналған'}</b>`:''}
-    ${tilesHtml(fresh?id:null)}${hunt.complete?huntResult():`<p class="huntHint">${huntNext()} Сөзді алғаш жинаған бес оқушыға сыйлық беріледі.</p>
-    ${id||letterCount(hunt)>=lettersOpen()?'':'<button id="seekObject" class="go ghost sc">Картадан іздеу ⌖</button>'}`}`;
+    ${status?`<b class="foundLetter">${status}</b>`:''}
+    ${tilesHtml(fresh?id:null)}${hunt.complete?huntResult():huntNext(!id)}`;
   if($('seekObject'))$('seekObject').onclick=seekObject;
+  const review=$('confirmTopic');
+  if(review)review.onclick=()=>{const s=stOf(review.dataset.tid);closeModal();lesson(s,'chk')};
 }
-function huntNext(){
-  const have=letterCount(hunt),open=lettersOpen(),built=myStats().built;
-  if(have<open)return `Саған ${open-have} әріп ашық тұр: жарқыраған нысанды тауып, әрпін ал.`;
-  const need=(have+1)*HUNT_PER;
-  return `Әр ${HUNT_PER} сабақ өткен сайын бір әріп ашылады. Келесі әріп ${need} сабақ өткенде ашылады: қазір ${built} / ${need}.`;
-}
-function lockedWord(box){
-  box.innerHTML=`<div class="kick sc">Жасырын сөз · ${letterCount(hunt)} / ${CURN}</div>
-    <b class="foundLetter">Бұл нысанның әрпі әлі жабық 🔒</b>${tilesHtml()}<p class="huntHint">${huntNext()}</p>`;
+function huntNext(details){
+  const have=letterCount(hunt),available=lettersOpen()-have,{counts,full}=wordLevels(hunt.topics);
+  let msg;
+  if(available>0)msg=`Картада ${available} әріп ашылды. Жарқыраған нысанды басып, әріпті ал.`;
+  else if(have>0&&have>lettersOpen())msg=`Бұрын жинаған әріптерің сақталды. Келесі әріп үшін барлығы ${have} өлкені толық аяқта. Қазір ${full} өлке дайын.`;
+  else if(!have)msg='Алғашқы әріп үшін бір ғимарат сал. Сабақ соңындағы екі тапсырманы да дұрыс орында.';
+  else{
+    const r=counts.indexOf(Math.max(...counts.filter((n,i)=>n<RGN[i])));
+    msg=`Келесі әріп үшін бір өлкені толық аяқта. «${esc(RG[r].n)}» өлкесінде ${counts[r]} / ${RGN[r]} ғимарат дайын.`;
+  }
+  const missing=G&&!G.demo&&G.stations.find(s=>s.stage===2&&!hunt.topics.includes(s.type)&&regOpen(TPI[s.type].r));
+  return `<p class="huntHint">${msg}</p>
+    ${available>0?'<button id="seekObject" class="go sc">Картадан іздеу ⌖</button>':''}
+    ${details?`<div class="levelTrack"><b>Аяқталған өлкелер · ${full} / ${RG.length}</b>
+      <div>${RG.map((r,i)=>`<span class="${counts[i]===RGN[i]?'done':''}" title="${esc(r.n)}">${esc(r.s)} <b>${counts[i]===RGN[i]?'✓':counts[i]+'/'+RGN[i]}</b></span>`).join('')}</div>
+      <p>Бірінші ғимаратқа бір әріп, толық аяқталған әр өлкеге тағы бір әріп беріледі. Барлығы жиналғанда әріптер өз орнына тұрады. Алғашқы бес оқушыға сыйлық бар.</p></div>`:''}
+    ${missing?`<p class="huntHint">«${esc(TPI[missing.type].n)}» ғимараты сақталған. Жарысқа есептеу үшін екі тапсырманы қайта орында.</p>
+      <button class="go ghost sc" id="confirmTopic" data-tid="${missing.type}">${missing.type} · Тексеруді тапсыру</button>`:''}`;
 }
 function seekObject(){
+  if(!canFind())return;
   const options=Object.keys(CURF).filter(id=>!hasLetter(id));
   const id=options.find(o=>{const p=curPos(o);return p&&p.x>40&&p.x<WW-40})||options[0];
   if(!id)return;
-  closeModal();huntTarget=id;huntUntil=CLK+18;
-  const p=curPos(id);
-  focusOn(clamp(p.x,45,WW-45),p.hy,1.36);
+  hideTip();closeModal();huntTarget=id;huntUntil=CLK+18;
+  followFind();
   news(CURF[id][0],'Алтын белгі тұрған нысанды бас.','#906216','✦');
 }
+function followFind(){
+  if(!huntTarget||modal||G.demo||INTRO||CINE||drag)return;
+  if(CLK>huntUntil||!canFind()){huntTarget='';return}
+  const p=curPos(huntTarget);
+  if(p)focusOn(clamp(p.x,45,WW-45),p.hy,1.36);
+}
 function huntMarker(){
-  if(!huntTarget||G.demo||INTRO||CLK>huntUntil)return;
+  if(!huntTarget||!canFind()||G.demo||INTRO||CLK>huntUntil)return;
   const p=curPos(huntTarget);if(!p)return;
   const x=clamp(p.x,35,WW-35),y=p.hy;
   cx.save();cx.translate(x,y);
@@ -3784,8 +3855,9 @@ function adminCharts(U,now){const D=864e5,B=[['бүгін',0,1],['1–2 к',1,3]
 /* ----- lesson: 8 steps ----- */
 const LSN=['түсін','мысалды талда','формуланы құрастыр','сәйкестендір','ақауды тап','өзіңді тексер · көмексіз','өзіңді тексер · көмексіз','нәтиже'];
 function lesson(s,mode){closePanels();hideTip();const t=TPI[s.type];if(!regOpen(t.r))return;au();
-  const [q1,q2]=assessmentPair(t);
-  LS={s,t,mode,step:mode==='full'?0:5,miss:{},q:[q1,q2],ans:[null,null],ord:[q1,q2].map(q=>q.o?shuffle([0,1,2,3]):null),rv:1,ev:null,prev:[s.stage,s.lv]};
+  const attempt=crypto.getRandomValues(new Uint32Array(1))[0];
+  const [q1,q2]=lessonPair(t,huntOwner(),attempt);
+  LS={s,t,mode,attempt,step:mode==='full'?0:5,miss:{},q:[q1,q2],ans:[null,null],ord:[q1,q2].map(q=>q.o?shuffle(q.o.map((_,i)=>i)):null),rv:1,ev:null,prev:[s.stage,s.lv]};
   if(mode!=='full')LS.miss={};lsRender()}
 function lsHead(){const L=LS,mn=L.mode==='full'?0:5,mx=Math.max(L.max||0,L.step);const bar=LSN.map((n,i)=>{let c='';if(L.mode!=='full'&&i<5)c='skip';else if(i<L.step)c=(L.miss[i]||(i>=5&&i<=6&&L.ans[i-5]&&!L.ans[i-5].ok))?'miss':'done';if(i===L.step)c='cur';const g=i>=mn&&i<=mx&&i!==L.step;return`<i class="${c}${g?' gt':''}"${g?` data-go="${i}" title="${esc(LSN[i])}"`:''}></i>`}).join('');
   return`<div class="lsh">${L.step>mn?'<button class="bk" id="lB" aria-label="Алдыңғы қадамға">← Артқа</button>':''}<b class="sc">${esc(L.t.id)} · ${esc(L.t.n)}</b><span>қадам ${L.step+1} / 8</span><button class="x" id="lX" aria-label="Сабақтан шығу">×</button></div><div class="lbar">${bar}</div><div class="sbadge"><u>${L.step+1}</u>${sIco(L.step)}${L.step+1}-қадам · ${LSN[L.step]}</div>`}
@@ -3822,7 +3894,7 @@ function lsWire(){const L=LS,t=L.t,m=$('modal'),on=(id,f)=>{const e=$(id);if(e)e
   if((L.step===5||L.step===6)&&!L.ans[L.step-5]){const i=L.step-5,q=L.q[i];chkWire(q,res=>{L.ans[i]=res;G.chk++;G.qn++;if(res.ok){G.chkOk++;G.qok++;lootRoll(t)}else addMis(t,q,res);snd(res.ok?'ok':'bad');saveG();lsRender()})}
   if(L.step===7){on('lHome',()=>lsExit());on('lAgain',()=>{const s=L.s;lsExit(true);lesson(s,L.allOk?'full':(s.stage>=2?'up':'chk'))})}}
 function lsResult(){const L=LS,t=L.t,s=L.s,ok=L.ans.every(a=>a&&a.ok);L.allOk=ok;
-  if(!L.applied){L.applied=1;if(ok){if(s.stage<2){s.stage=2;L.ev='build'}else if(s.lv<MAXLV){s.lv++;L.ev='up'}}G.unl=Math.max(G.unl,calcUnl());saveG()}
+  if(!L.applied){L.applied=1;if(ok){if(s.stage<2){s.stage=2;L.ev='build'}else if(s.lv<MAXLV){s.lv++;L.ev='up'}creditLesson(L)}G.unl=Math.max(G.unl,calcUnl());saveG()}
   const pr=L.mode==='full'?[2,3,4].filter(i=>!L.miss[i]).length:null,ck=L.ans.filter(a=>a&&a.ok).length;
   const title=L.ev==='build'?'Ғимарат салынды!':L.ev==='up'?'Ғимарат жақсартылды!':ok?'Тамаша, бәрі дұрыс!':s.stage===1?'Қаңқа тұр':'Тағы бір талпыныс';
   const sub=L.ev==='build'?`Екі тапсырманы да көмексіз шығардың. «${t.b}» әлеміңде бой көтерді.`:L.ev==='up'?`Ғимарат деңгейі: ${'★'.repeat(s.lv)}. ${s.lv<MAXLV?'Тағы жақсартуға болады.':'Ең жоғары деңгей!'}`:ok?'Бұл ғимарат ең жоғары деңгейде.':`Ғимарат салу үшін екі тапсырманы да бірінші реттен шығару керек. Қате кеткен есептер «Қателер дәптеріне» түсті.`;
@@ -3912,7 +3984,8 @@ function openHelp(){showModal(`<div class="kick sc">Қалай ойнаймыз<
 <li><b>Сабақ 8 қадамнан тұрады.</b> Түсін (ереже мен формула), мысалды қадамдап аш, формуланы құрастыр, сәйкестендір, ақауды тап. Бұл бөлімде қателесуге болады.</li>
 <li><b>Өзіңді тексер.</b> Соңында екі есепті көмексіз, бірінші реттен шығарасың. Сабақты өтсең — қаңқа тұрады. Екі есеп те дұрыс болса — ғимарат салынады.</li>
 <li><b>Жақсарту.</b> Салынған ғимаратты басып, тексеруді қайта тапсыр: әр жолы жаңа есептер. Ғимарат 3 жұлдызға дейін өседі.</li>
-<li><b>Әлем тірі.</b> Ғимарат салынған сайын карта түске боялады, жолдар пайда болады, тұрғындар көбейеді. Жұлдызшалар — химиялық ғажайыптар: оларды тауып көр.</li>
+<li><b>Әлем тірі.</b> Ғимарат салынған сайын карта түске боялады, жолдар пайда болады, тұрғындар көбейеді. Жұлдызша жарқыраса, нысанда жасырын әріп бар.</li>
+<li><b>Жасырын сөз.</b> Алғашқы ғимарат үшін бір әріп ашылады. Әр өлкенің 5 ғимаратын түгел салғанда тағы бір әріп ашылады. Оны «Құпия» бөлімінен ізде. Қаңқа мен жұлдыздар қосымша әріп бермейді.</li>
 <li><b>Жаңа өлкелер.</b> Бір өлкеде 2 сабақты өтсең, келесі өлке ашылады.</li>
 <li><b>Қателер дәптері.</b> Тексеруде қате кеткен есептер сақталады. Оларды кейін қайта шығарып, дәптерден өшір.</li></ol>
 <p class="hint">Прогресс осы құрылғыда сақталады.</p><button class="go sc" id="hC">Түсіндім</button>`,true);$('hC').onclick=closeModal}
@@ -3942,14 +4015,14 @@ function practice(){const qs=examSet(),res=[];let i=0;G.streak=0;
 function menuInfo(){const d=readSave();let u=0;try{u=+localStorage.getItem(UNTK)||0}catch(e){}
   const b=d?d.st.filter(x=>x[1]>=2).length:0;$('bNew').textContent=d?'Әлемге оралу':'Әлемді бастау';$('bReset').classList.toggle('hide',!d);
   $('best').textContent=(d?`«${d.name}»: ${b} / ${TP.length} ғимарат салынды. `:'')+(u?`ҰБТ жаттығуы: ${u}%.`:'')}
-function toMenu(){initWeather();whoUi();closePanels();hideTip();tipQ=[];clearNews();GAMEUI.forEach(i=>$(i).classList.add('hide'));$('bFit').classList.add('hide');$('sc').classList.add('hide');$('menu').classList.remove('hide');document.body.classList.add('inmenu');TILT=0;cam.manual=false;demoGame();menuInfo()}
+function toMenu(){huntTarget='';initWeather();whoUi();closePanels();hideTip();tipQ=[];clearNews();GAMEUI.forEach(i=>$(i).classList.add('hide'));$('bFit').classList.add('hide');$('sc').classList.add('hide');$('menu').classList.remove('hide');document.body.classList.add('inmenu');TILT=0;cam.manual=false;demoGame();menuInfo()}
 function askName(){showModal(`<div class="kick sc">Жаңа әлем</div><h2>Әлеміңе ат қой</h2><p style="text-align:center">Бұл — сенің жеке әлемің. Әр меңгерген тақырып оған бір ғимарат қосады.</p><div class="ans" style="max-width:420px;margin:12px auto"><input id="nmI" maxlength="28" value="Менің әлемім" aria-label="Әлемнің аты"></div><button class="go sc" id="nmGo">Бастау</button>`,true);
   const i=$('nmI');i.select();const go=()=>{const n=i.value.trim()||'Менің әлемім';fadeSheet();closeModal();newGame(n)};$('nmGo').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()}}
 $('bNew').onclick=()=>{au();if(!USER){showAuth();return}const d=readSave();if(d){loadFrom(d);G.unl0=G.unl;enterGame()}else askName()};
 $('bReset').onclick=()=>{showModal(`<h2>Жаңа әлем бастау?</h2><p style="text-align:center">Қазіргі әлемдегі барлық ғимараттар мен қателер дәптері өшіріледі. Мұны қайтару мүмкін емес.</p><div class="row2"><button class="go sc" id="rN">Жоқ, қалсын</button><button class="go sc danger" id="rY">Иә, жаңадан бастау</button></div>`,true);
   $('rN').onclick=closeModal;$('rY').onclick=()=>{try{localStorage.removeItem(SAVEK)}catch(e){}closeModal();askName()}};
 $('bUnt').onclick=()=>{au();practice()};$('bHelp0').onclick=openHelp;$('bBook0').onclick=()=>openBook(true);
-$('bHelp').onclick=openHelp;$('bBook').onclick=()=>openBook(false);$('bFit').onclick=()=>{cam.manual=false};
+$('bHelp').onclick=openHelp;$('bBook').onclick=()=>openBook(false);$('bFit').onclick=()=>{huntTarget='';cam.manual=false};
 $('tNext').onclick=()=>{const n=nextSt();if(n){focusOn(n.x,n.y-40,Math.max(cam.s,.8));lesson(n,n.stage===0?'full':'chk')}else openPractice()};
 /* ---------- Олжалар: жоғалған әріптер мен сирек заттар ---------- */
 const LOOTQ=[];
@@ -4577,7 +4650,7 @@ setInterval(()=>{const now=performance.now();if(!document.hidden&&looping&&now-l
 function step(ts){looping=true;const elapsed=Math.max(0,(ts-last)/1000),dt=Math.min(.05,elapsed);last=ts;CLK+=dt;DT=dt;
   if(G){advanceWeather(dt);simW(dt);G.stations.forEach(s=>{if(s.hold)return;if(s.born<1)s.born=Math.min(1,s.born+dt*1.1);if(s.stage>=2&&s.rv<1)s.rv=Math.min(1,s.rv+dt*.6);if(s.pop>0)s.pop=Math.max(0,s.pop-dt*1.4)});
     if(INTRO)introStep(dt);if(CINE)cineStep(dt);if(!cam.manual&&!G.demo)fitCam(false);if(G.demo&&!INTRO){fitCam(false);if(!RM){cam.tx+=Math.sin(CLK*.07)*SW*.035/cam.ts;cam.ty+=Math.sin(CLK*.053+1)*SH*.03/cam.ts;cam.ts*=1+.025*Math.sin(CLK*.06)}}
-    if(opening)advanceUnroll(elapsed);else camSpring(dt);
+    if(opening)advanceUnroll(elapsed);else{followFind();camSpring(dt)}
     toasts.forEach(t=>t.life-=dt);toasts=toasts.filter(t=>t.life>0);mols.forEach(m=>m.life-=dt);mols=mols.filter(m=>m.life>0);waves.forEach(w=>w.t+=dt);waves=waves.filter(w=>w.t<1.4);
     parts.forEach(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=160*dt*p.m;p.vx*=.98});parts=parts.filter(p=>p.life>0);
     if(newsL.length&&!modal){newsL.forEach(n=>n.t-=dt);newsL.filter(n=>n.t<=0).forEach(dropNews)}

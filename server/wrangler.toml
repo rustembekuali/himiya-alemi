@@ -9,3 +9,6 @@ database_id = "8155db45-93af-4d37-a245-a1c570ba311b"
 
 [triggers]
 crons = ["0 3 * * *"]
+
+[build]
+command = "node build.mjs"

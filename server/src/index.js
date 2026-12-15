@@ -2,6 +2,8 @@
 // Оқушы Химлабтағыдай JUZ40 аккаунтымен кіреді: құпиясөз тек JUZ40-қа жіберіледі, біз оны сақтамаймыз.
 // Кіргеннен кейін өз сессия токенімізді береміз (Bearer), прогресс пен рейтинг D1-де сақталады.
 
+import {TPI, lessonPair, wordLevels, parseAns, okNum} from '../.generated/assessment.mjs';
+
 const JUZ40 = 'https://api.juz40-edu.kz';
 const JH = { Accept: 'application/json', 'X-Device-Name': 'WEB', 'Accept-Language': 'kk' };
 const SESSION_DAYS = 60;
@@ -137,8 +139,40 @@ async function privateUser(db, u) {
 const OBJECTS = ['geyser','diamond','lab','storm','salt','crater','barge','aurora','fum','balloon'];
 const LETTERS = Array.from('ЭЛЕКТРОЛИТ');
 const PLACES = 5;
-// Әр келесі әріп өтілген сабақ санына байланысты ашылады: 1-әріп 3 сабақтан, 10-әріп 30 сабақтан кейін.
-const LESSONS_PER_LETTER = 3;
+// A stage number, stars, a local score or a claimed level cannot earn a new letter.
+function passed(pair,owner){
+  if(!Array.isArray(pair)||pair.length!==4)return false;
+  const [id,attempt,...answers]=pair;
+  if(typeof id!=='string'||!Object.hasOwn(TPI,id)||!Number.isInteger(attempt)||attempt<0||attempt>0xffffffff)return false;
+  return lessonPair(TPI[id],owner,attempt).every((q,i)=>{
+    const a=answers[i];
+    return q.o ? Number.isInteger(a)&&a===q.c : typeof a==='string'&&a.length<=100&&okNum(q,parseAns(a));
+  });
+}
+
+async function mastered(db,player,owner,body) {
+  const proofs=Array.isArray(body?.checks)?body.checks.slice(0,TOPICS):[];
+  const earned=new Set(proofs.filter(p=>passed(p,owner)).map(p=>p[0]));
+  const batch=[];
+  if(earned.size)batch.push(db.prepare(`INSERT OR IGNORE INTO word_mastery(player,topic)
+    SELECT ?,value FROM json_each(?)`).bind(player,JSON.stringify([...earned])));
+  // Only guests on the pre-migration roster may bring across a pre-upgrade local save.
+  const old=body?.legacy;
+  if(player.startsWith('guest:')&&old?.ver===3&&Array.isArray(old.st)&&old.st.length===TOPICS){
+    const valid=old.st.every(s=>Array.isArray(s)&&typeof s[0]==='string'&&Object.hasOwn(TPI,s[0])&&[0,1,2].includes(s[1]));
+    const built=old.st.filter(s=>s?.[1]===2).map(s=>s[0]);
+    if(valid&&new Set(old.st.map(s=>s[0])).size===TOPICS&&Number.isInteger(old.chkOk)&&old.chkOk>=2*built.length&&old.chkOk<=old.chk){
+      batch.push(db.prepare(`INSERT OR IGNORE INTO word_mastery(player,topic)
+        SELECT ?,value FROM json_each(?) WHERE EXISTS
+        (SELECT 1 FROM word_legacy WHERE player=? AND imported=0)`).bind(player,JSON.stringify(built),player),
+        db.prepare('UPDATE word_legacy SET imported=1 WHERE player=? AND imported=0').bind(player));
+    }
+  }
+  const query=db.prepare('SELECT topic FROM word_mastery WHERE player=? ORDER BY topic').bind(player);
+  const {results}=batch.length?(await db.batch([...batch,query])).at(-1):await query.all();
+  return results.map(x=>x.topic);
+}
+
 async function wordHunt(req, env) {
   const body = await req.json().catch(() => null);
   const id = body?.object;
@@ -158,7 +192,8 @@ async function wordHunt(req, env) {
     player = me.id;
   }
   const db = env.DB, batch = [];
-  const allowed = Math.min(OBJECTS.length, Math.floor(statsFrom(body?.save).built / LESSONS_PER_LETTER));
+  const topics = await mastered(db,player,guest ? guest[1] : player,body);
+  const {allowed} = wordLevels(topics);
   if (id !== undefined) {
     // D1 serializes the transaction. No client save, rank, clock or previous loot can grant a place.
     // The letter is stored only while the player still has an unlocked slot, so parallel requests cannot exceed it.
@@ -174,12 +209,13 @@ async function wordHunt(req, env) {
   const row = finish.results[0], won = !!row && row.place <= PLACES;
   const seen = new Set(found.results.map(r => r.object_id));
   if (id !== undefined && !seen.has(id)) {
-    const need = (seen.size + 1) * LESSONS_PER_LETTER;
-    return json(req, 403, { error: `Келесі әріп ${need} сабақ өткенде ашылады.`, locked: true, need, allowed });
+    return json(req, 403, {error: 'Келесі әріп әлі ашылмады. Өлкедегі барлық ғимаратты салып, «Құпия» бөлімін тексер.', locked:true, allowed});
   }
+  const tiles=OBJECTS.map((object,i)=>seen.has(object)?{object,letter:LETTERS[i]}:null);
+  // Keep the spelling hidden until the last find, including in the API response.
   return json(req, 200, {
-    tiles: OBJECTS.map((object, i) => seen.has(object) ? { object, letter: LETTERS[i] } : null),
-    complete: !!row, won, allowed, per: LESSONS_PER_LETTER, ...(won ? { place: row.place, code: row.code } : {}),
+    tiles: row ? tiles : [4,7,2,5,9,1,8,6,0,3].map(i=>tiles[i]),
+    complete: !!row, won, allowed, topics, ...(won ? { place: row.place, code: row.code } : {}),
   });
 }
 

@@ -5,7 +5,11 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
-const { default: worker } = await import('data:text/javascript;base64,' + Buffer.from(read('src/index.js')).toString('base64'));
+import {runInNewContext} from 'node:vm';
+import {createHash} from 'node:crypto';
+import '../build.mjs';
+const {default:worker}=await import('../src/index.js');
+const {TP,lessonPair}=await import('../.generated/assessment.mjs');
 function database() {
   const db = new DatabaseSync(':memory:');
   db.exec(read('schema.sql'));
@@ -20,7 +24,7 @@ function database() {
       run: () => ({ meta: stmt.run(...args) }),
     };
   };
-  return { prepare, batch(statements) {
+  return { prepare, exec:sql=>db.exec(sql), batch(statements) {
     db.exec('BEGIN');
     try {
       const result = statements.map(stmt => stmt.all());
@@ -68,29 +72,54 @@ test('Private curator, grade, mixed guest/student first five and repeat attempts
   await request('hunt',a.auth,{object:'unknown'},400);
   const guests = Array.from({length:5},(_,i)=>'Guest '+String(i).repeat(64));
   await request('hunt',guests[0],{},400);
-  const saveWith = built => ({ver:3,st:Array.from({length:built},()=>[0,2,0])});
-  // Әріптер сабақ санымен ашылады: 3 сабақ — 1 әріп.
   const slow = 'Guest '+'f'.repeat(64);
-  const tryLetter = (object,built,status) => request('hunt',slow,{object,name:'Баяу',curator:'Самал',save:saveWith(built)},status);
-  assert.equal((await tryLetter(objects[0],2,403)).need,3);
-  assert.equal((await tryLetter(objects[0],3)).tiles.filter(Boolean).length,1);
-  assert.equal((await tryLetter(objects[0],3)).tiles.filter(Boolean).length,1);
-  const blocked = await tryLetter(objects[1],5,403);
-  assert.equal(blocked.need,6);
-  assert.equal((await request('hunt',slow,{object:objects[1],name:'Баяу',curator:'Самал',save:{ver:3,st:Array(40).fill([0,1,3])}},403)).allowed,0);
-  const raced = await Promise.all(objects.slice(1).map(o=>request('hunt',slow,{object:o,name:'Баяу',curator:'Самал',save:saveWith(6)}).catch(()=>null)));
-  assert.equal((await tryLetter(undefined,6)).tiles.filter(Boolean).length,2);
-  assert.equal(raced.filter(r=>r).length,1);
-  const play = (auth,object) => request('hunt',auth,{object,name:'Қонақ',curator:'Самал',place:1,won:true,save:saveWith(30)});
-  const players = [a.auth,guests[0],b.auth,...guests.slice(1)];
-  for(const p of players) {
-    assert.ok((await play(p)).tiles.every(x=>x===null));
-    for(const obj of [...objects.slice(0,-1).reverse(),objects[0]]) {
+  const owner = auth=>auth===a.auth?a.id:auth===b.auth?b.id:auth.slice(6);
+  const proof=(auth,t,attempt=144)=>{
+    const pair=lessonPair(t,owner(auth),attempt);
+    return [t.id,attempt,...pair.map(q=>q.o?q.c:String(q.a).replace('.',','))];
+  };
+  const play=(auth,object,checks=[],status=200,extra={})=>request('hunt',auth,
+    {name:'Қонақ',curator:'Самал',object,checks,place:1,won:true,...extra},status);
+  const all=TP.map(t=>proof(slow,t));
+  const fakeSave={ver:3,chk:90,chkOk:90,st:TP.map(t=>[t.id,2,3])};
+  assert.equal((await play(slow,objects[0],[],403,{save:fakeSave,legacy:fakeSave})).allowed,0);
+  await request('progress',a.auth,{save:fakeSave},200,'PUT');
+  assert.equal((await play(a.auth,objects[0],[],403,{save:fakeSave})).allowed,0);
+  assert.equal((await play(slow,objects[0],[[...all[0].slice(0,3),null],['bogus',1,2,3]],403)).allowed,0);
+  const one=await play(slow,objects[0],[all[0]]);
+  assert.equal(one.allowed,1);
+  assert.equal(one.tiles.filter(Boolean).length,1);
+  assert.equal((await play(slow,objects[0],[all[0],all[0]])).allowed,1);
+  assert.equal((await play(slow,objects[1],all.slice(0,4),403)).allowed,1);
+  const scattered=all.filter((_,i)=>i%5!==4);
+  assert.equal((await play(slow,objects[1],scattered,403)).allowed,1);
+  const two=await play(slow,undefined,[all[4]]);
+  assert.equal(two.allowed,2);
+  const raced=await Promise.all(objects.slice(1).map(async object=>{
+    const res=await worker.fetch(new Request('https://test/api/hunt',{method:'POST',headers:{authorization:slow},
+      body:JSON.stringify({object,name:'Оқушы',curator:'Самал'})}),env);
+    assert.ok([200,403].includes(res.status));return res.status;
+  }));
+  assert.equal(raced.filter(r=>r===200).length,1);
+  for(let i=1;i<=7;i++)assert.equal((await play(slow,objects[i+1],[all[5*i+4]])).allowed,i+2);
+  const almost=await play(slow,undefined);
+  assert.equal(almost.topics.length,44);
+  assert.equal(almost.tiles.filter(Boolean).length,9);
+  assert.equal(almost.complete,false);
+  assert.equal((await play(slow,objects.at(-1),[],403)).allowed,9);
+  assert.equal((await play(slow,undefined,[all[44]])).allowed,10);
+  const players=[a.auth,guests[0],b.auth,...guests.slice(1)];
+  for(const p of players){
+    const open=await play(p,undefined,TP.map(t=>proof(p,t)));
+    assert.ok(open.tiles.every(x=>x===null));
+    assert.equal(open.allowed,10);
+    for(const obj of objects.slice(0,-1).reverse()) {
       const x=await play(p,obj);
       assert.equal(x.complete,false);
       assert.ok(!x.code);
     }
   }
+
   const results = await Promise.all([...players,...players].map(p=>play(p,objects.at(-1))));
   const wins = new Set();
   for(const [i,r] of results.entries()){
@@ -107,4 +136,51 @@ test('Private curator, grade, mixed guest/student first five and repeat attempts
   assert.equal(report.winners.length,5);
   assert.ok(report.winners.some(w=>w.guest && w.curator==='Самал'));
   assert.ok(report.winners.every(w=>results.some(r=>r.code===w.code && r.place===w.place)));
+});
+
+test('Front end and Worker agree for every topic and all nine level boundaries',()=>{
+  const js=read('../index.html').split('<script>\n')[1].split('/* End topic practice data */')[0];
+  const ui=runInNewContext(js+'\n;({TP,lessonPair,wordLevels});}',{innerWidth:375});
+  assert.equal(ui.TP.length,45);
+  const owner='a'.repeat(64);
+  for(const [i,t] of ui.TP.entries()){
+    const done=ui.TP.slice(0,i+1).map(t=>t.id);
+    assert.equal(ui.wordLevels(done).allowed,1+Math.floor((i+1)/5));
+    for(let n=1;n<=100;n++){
+      const seed=(n*37894613)>>>0;
+      const pair=ui.lessonPair(t,owner,seed);
+      assert.equal(JSON.stringify(pair),JSON.stringify(lessonPair(TP[i],owner,seed)));
+    }
+  }
+});
+
+test('Previous guest finds and authenticated builds survive an idempotent migration',async()=>{
+  const DB=database(),token='c'.repeat(64);
+  const player='guest:'+createHash('sha256').update('guest:'+token).digest('hex');
+  const save={ver:3,chk:10,chkOk:10,st:TP.map((t,i)=>[t.id,i<5?2:0,0])};
+  DB.prepare('INSERT INTO users (id,fn,save) VALUES (?,?,?)').bind('old','Тест',JSON.stringify(save)).run();
+  DB.prepare('INSERT INTO word_letters(player,object_id) VALUES (?,?)').bind(player,objects[0]).run();
+  DB.exec(read('migrate-6.sql'));
+  DB.exec(read('migrate-6.sql'));
+  assert.equal(DB.prepare('SELECT COUNT(*) AS n FROM word_mastery WHERE player=?').bind('old').first().n,5);
+  const post=async legacy=>{
+    const res=await worker.fetch(new Request('https://test/api/hunt',{method:'POST',headers:{authorization:'Guest '+token},
+      body:JSON.stringify({legacy,name:'Оқушы',curator:'Самал'})}),{DB});
+    assert.equal(res.status,200);return res.json();
+  };
+  const first=await post(save);
+  assert.equal(first.allowed,2);
+  assert.equal(first.tiles.filter(Boolean).length,1);
+  const all={ver:3,chk:90,chkOk:90,st:TP.map(t=>[t.id,2,0])};
+  assert.deepEqual(await post(all),first);
+  DB.exec(read('migrate-6.sql'));
+  assert.deepEqual(await post(all),first);
+  const winnerCode='TESTONLY';
+  DB.prepare('INSERT INTO word_finishes(place,player,code,finished) VALUES (?,?,?,?)').bind(2,player,winnerCode,1).run();
+  for(const obj of objects.slice(1))DB.prepare('INSERT INTO word_letters(player,object_id) VALUES (?,?)').bind(player,obj).run();
+  const won=await post();
+  assert.ok(won.complete&&won.won);
+  assert.equal(won.place,2);
+  assert.equal(won.code,winnerCode);
+  assert.equal(won.tiles.map(t=>t.letter).join(''),'ЭЛЕКТРОЛИТ');
 });

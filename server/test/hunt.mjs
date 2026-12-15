@@ -76,7 +76,7 @@ test('Private curator, grade, mixed guest/student first five and repeat attempts
   const owner = auth=>auth===a.auth?a.id:auth===b.auth?b.id:auth.slice(6);
   const proof=(auth,t,attempt=144)=>{
     const pair=lessonPair(t,owner(auth),attempt);
-    return [t.id,attempt,...pair.map(q=>q.o?q.c:String(q.a).replace('.',','))];
+    return [t.id,attempt,...pair.map(q=>q.fields?q.fields.map(f=>String(f[2]).replace('.',',')):q.o?q.c:String(q.a).replace('.',',')),2];
   };
   const play=(auth,object,checks=[],status=200,extra={})=>request('hunt',auth,
     {name:'Қонақ',curator:'Самал',object,checks,place:1,won:true,...extra},status);
@@ -85,7 +85,11 @@ test('Private curator, grade, mixed guest/student first five and repeat attempts
   assert.equal((await play(slow,objects[0],[],403,{save:fakeSave,legacy:fakeSave})).allowed,0);
   await request('progress',a.auth,{save:fakeSave},200,'PUT');
   assert.equal((await play(a.auth,objects[0],[],403,{save:fakeSave})).allowed,0);
-  assert.equal((await play(slow,objects[0],[[...all[0].slice(0,3),null],['bogus',1,2,3]],403)).allowed,0);
+  assert.equal((await play(slow,objects[0],[[...all[0].slice(0,3),null,2],['bogus',1,2,3]],403)).allowed,0);
+  const partial=structuredClone(all[0]);
+  assert.equal(partial[3].length,3);
+  partial[3][2]='0';
+  assert.equal((await play(slow,objects[0],[partial],403)).allowed,0);
   const one=await play(slow,objects[0],[all[0]]);
   assert.equal(one.allowed,1);
   assert.equal(one.tiles.filter(Boolean).length,1);
@@ -250,4 +254,49 @@ test('Guest cloud restore, stale tabs, private leaderboard and admin analytics',
   const head=await get('rating',guest),tail=await get('rating?offset=50',guest);
   assert.ok(head.more&&!tail.more);
   assert.equal(new Set([...head.list,...tail.list].map(u=>u.id)).size,53);
+});
+
+test('Lesson challenges require every value and stay out of the timed quiz',async()=>{
+  const js=read('../index.html').split('<script>\n')[1].split('/* End topic practice data */')[0];
+  const ui=runInNewContext(js+'\n;({TP,lessonPair,studyBank,fullProblems,examSet});}',{innerWidth:375});
+  const {fieldsOK}=await import('../.generated/assessment.mjs');
+  const prompts=new Set(ui.fullProblems.map(q=>q.q));
+  const subjects=new Set(ui.fullProblems.map(q=>q.tid));
+  assert.equal(new Set(ui.studyBank.map(q=>q.q)).size,137);
+  assert.equal(subjects.size,29);
+  assert.equal(prompts.size,49);
+  assert.equal(ui.fullProblems.filter(q=>q.fields.length>1).length,31);
+  for(const q of ui.fullProblems){
+    const inputs=q.fields.map(f=>String(f[2]));
+    assert.ok(!q.o && q.ex);
+    assert.ok(fieldsOK(q,inputs));
+    assert.ok(fieldsOK(q,inputs.map(x=>x.replace('.',','))));
+    assert.ok(!fieldsOK(q,inputs.slice(1)));
+    assert.ok(!fieldsOK(q,[...inputs,'0']));
+    for(const i of inputs.keys()){
+      for(const bad of ['',' ','9999','1/0','NaN',null]){
+        const wrong=inputs.slice();
+        wrong[i]=bad;
+        assert.ok(!fieldsOK(q,wrong));
+      }
+    }
+  }
+  const drawn=new Set();
+  for(const t of ui.TP){
+    for(let n=1;n<=120;n++){
+      const [a,b]=ui.lessonPair(t,'a'.repeat(64),n*33733913);
+      assert.ok(a.q && b.q && a.q!==b.q);
+      if(t.id!=='9.5')assert.equal(b.tid,t.id);
+      if(subjects.has(t.id)){
+        assert.ok(b.fields);
+        drawn.add(b.q);
+      }
+    }
+  }
+  assert.deepEqual(drawn,prompts);
+  for(let n=0;n<500;n++){
+    const set=ui.examSet();
+    assert.equal(set.length,10);
+    assert.ok(set.every(q=>!prompts.has(q[2])&&Array.isArray(q[3])));
+  }
 });

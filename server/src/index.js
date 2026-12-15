@@ -2,7 +2,7 @@
 // Оқушы Химлабтағыдай JUZ40 аккаунтымен кіреді: құпиясөз тек JUZ40-қа жіберіледі, біз оны сақтамаймыз.
 // Кіргеннен кейін өз сессия токенімізді береміз (Bearer), прогресс пен рейтинг D1-де сақталады.
 
-import {mergeWorld, TPI, lessonPair, wordLevels, parseAns, okNum} from '../.generated/assessment.mjs';
+import {fieldsOK, mergeWorld, TPI, lessonPair, wordLevels, parseAns, okNum} from '../.generated/assessment.mjs';
 
 const JUZ40 = 'https://api.juz40-edu.kz';
 const JH = { Accept: 'application/json', 'X-Device-Name': 'WEB', 'Accept-Language': 'kk' };
@@ -141,11 +141,12 @@ const LETTERS = Array.from('ЭЛЕКТРОЛИТ');
 const PLACES = 5;
 // A stage number, stars, a local score or a claimed level cannot earn a new letter.
 function passed(pair,owner){
-  if(!Array.isArray(pair)||pair.length!==4)return false;
+  if(!Array.isArray(pair)||!(pair.length===4||(pair.length===5&&pair[4]===2)))return false;
   const [id,attempt,...answers]=pair;
   if(typeof id!=='string'||!Object.hasOwn(TPI,id)||!Number.isInteger(attempt)||attempt<0||attempt>0xffffffff)return false;
-  return lessonPair(TPI[id],owner,attempt).every((q,i)=>{
+  return lessonPair(TPI[id],owner,attempt,pair.length===5?2:1).every((q,i)=>{
     const a=answers[i];
+    if(q.fields)return fieldsOK(q,a);
     return q.o ? Number.isInteger(a)&&a===q.c : typeof a==='string'&&a.length<=100&&okNum(q,parseAns(a));
   });
 }
